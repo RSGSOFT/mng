@@ -140,6 +140,12 @@ Other
 - Tasks: one "my work" list per employee, fed both by tasks the app creates from the work (collect, deliver, enter serials, send счёт-фактура) and by tasks added by hand.
 - Fiscal receipt: if HIPPO does not answer, the sale closes with the status "not fiscal" and is not sent to 1C until the fiscal receipt has been issued.
 - Hikvision attendance: for now only store the device's events in the database; no screens or reports yet.
+- Attendance check at sign-in (decided 2026-11-20, to build after the Hikvision events are being stored):
+  - If the employee has not passed the attendance device today, they are still let in and see a warning; it never blocks work.
+  - The director gets a Telegram message at once when someone works in the app without having passed the device.
+  - The admin can mark a person "no attendance check" (drivers, people working outside the office, the director); such a person is never warned or reported.
+  - The check may run several times a day, not only at sign-in. For each employee and day, attendance is the first pass (arrival) and the last pass (leaving).
+  - If the device cannot be read, everyone signs in normally with no warning, nobody is treated as "not passed", and the admin is told the device does not answer.
 
 Resolved without a question (only one answer fits the decisions above): remove the CRM's inbound 1C API, tokens, outbox feed and API docs page; remove the portal, bid links and customer requisitions; `OrderStatus` becomes the fulfilment track and `OrderPaymentStatus` the payment track; the payment gate moves from start of collection to hand-over; one hand-over per order (no partial delivery); till sales are rows in `orders` with source "pos"; keep app-side stock reservations; 1C references keep the CRM's `external_id` naming (not `*_ref`); remove item and customer file import (keep serial file import); fix the theme to the light RSG look.
 
