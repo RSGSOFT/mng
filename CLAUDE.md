@@ -8,6 +8,15 @@ Price tags print from the browser through the Windows printer driver: mainly lab
 
 Company-wide 1C settings (decided 2026-11-20, replacing the earlier "price type per location"): the admin sets, once for the whole company, the one 1C price type that is the sell price, the one main warehouse and the one firm. Every till, price checker, price tag and order uses them. Locations still exist, but only to group tills and price checkers; they do not carry a price type, warehouse or firm. (The brief stores these on each till; ignore that.)
 
+Price checker decisions (2026-11-20). The copied CRM's price checker (`app/Livewire/PriceChecker`, `app/Support/PriceChecker`, Settings → price checker devices and design) is kept and adjusted:
+
+- One design for all devices (as the CRM has it); no per-location or per-device design.
+- No stock on the checker at all: remove the "show stock" option and the stock lookup, so the checker never depends on 1C being up.
+- Item pictures are uploaded in this app (as the CRM has it), not taken from 1C.
+- Idle screen: logo and a short text the admin can change (as the CRM has it); no slideshow.
+- After a scan, the screen also shows a QR code with the item's web link when the item has one (the same per-item link typed in this app that price tags use).
+- The devices are 10-inch Windows machines: the checker runs in Chrome or Edge in kiosk mode with a keyboard-type scanner.
+
 Price tag decisions:
 
 - Sizes: 58 × 40 mm and 58 × 30 mm on rolls, plus other sizes; a template can be any size in millimetres.
@@ -76,6 +85,8 @@ If code and brief disagree, ask which is right; do not silently pick one.
 
 On 2026-11-20 the whole CRM code base (its commit `0d440bd`) was copied into this folder: Laravel 13, Livewire 4, Tailwind 4, PHPUnit, PHP 8.4. Its 1,308 tests passed here right after the copy. So the code in this repository is still the CRM's: leads, offers, orders, agreements, accounting, stock, tenders, portal, price checker, label designer, Telegram, and the CRM's inbound 1C API. Nothing specific to this project is built yet: no OData client (`app/Dalion`), no `/pos` till, no multi-role users, no 1C sign-in.
 
+The task list is `docs/TASKS.md`: tick a task there when it is built, tested and confirmed by the owner, and add new tasks as they are decided.
+
 "Copy" means merge, not replace: keep the CRM logic that fits, merge in the decisions recorded in this file, and remove what does not apply. When CRM code and this file disagree, this file describes the target; change the code step by step, with the owner's yes for each step, and keep the tests passing.
 
 Already decided about what to drop or change from the CRM:
@@ -97,6 +108,25 @@ Already decided about what to drop or change from the CRM:
 7. Error messages name the 1C object and say what to do (publish it, give rights, check the address).
 8. Towards 1C the app may only read and create. It never deletes and never changes existing 1C data: `ODataClient` must have no way to send `DELETE`, `PATCH` or `PUT`, and nothing may set `DeletionMark`. The only writes are creating a `Документ.Счет` and creating a customer in `Контрагенты`. This is a hard rule with no exceptions; if a task seems to need more, stop and ask. The one permitted action besides create is `Post()` on a Счёт the app has just created: it is posted when the customer already exists in 1C with an agreement (contract); for a new customer or one without an agreement the Счёт is left unposted.
 9. Never log passwords or `Authorization` headers. Cashier 1C passwords are stored only encrypted and never sent to the browser.
+
+## 1C demo base (verified 2026-11-20 by real read-only requests)
+
+Address: `http://192.168.1.219:8080/demo/odata/standard.odata` (Basic auth; the owner's login is `Botir`; the password is not stored anywhere in the project — ask the owner, never write it into a file or commit). It answers in well under a second.
+
+Confirmed on this base:
+
+- 736 objects are published, including all 11 the brief needs. Sizes: 3,011 items, 886 customers, 2,826 barcodes.
+- The brief's item `$select`, the price form `InformationRegister_ЦеныНоменклатуры_RecordType/SliceLast(Condition='КатегорияЦен_Key eq guid'…'')` and `AccumulationRegister_ОстаткиНоменклатуры/Balance()` all work as written. Stock rows carry `Фирма_Key, Склад_Key, Номенклатура_Key, ХарактеристикаНоменклатуры_Key, КоличествоBalance`.
+- Item (`Catalog_Номенклатура`) fields that matter beyond the brief's list: `НаименованиеПолное` (the long name for price tags), `СтавкаНДС`, `ТаснифКод_Key` (looks like the tax classifier code needed for fiscal receipts — confirm), `ОсновноеИзображение_Key`, `МаксСкидкаИспользовать` / `МаксСкидкаЗначение`, `КатегорияТовара_Key`.
+- Barcode register fields: `Номенклатура_Key, ХарактеристикаНоменклатуры_Key, ЕдиницаИзмерения_Key, Штрихкод, ТипШтрихкода_Key, НеИспользуется`. Unit fields: `Owner` (the item), `Description`, `Коэффициент`.
+- Customer (`Catalog_Контрагенты`) also has `ЮридическийАдрес`, `ПочтовыйАдрес`, `ОсновнойСчетКонтрагента_Key` (bank account), `ПлательщикНДС`, `АдресЭлектроннойПочты`, `ДоговорДляЗаказов_Key`, so the buyer details an agreement needs can largely come from 1C.
+- `Document_Счет` also has `Автор_Key`, `Статус`, `СтатусОплачен`, `СтатусРезерв`, `Курьер_Key`, `АдресДоставки`, `ДатаОплаты`, `ДокументОснование_Key`, and the table parts `Товары` and `Услуги`.
+- Price categories: Закупочная, Розничная, Закупочная USD, Розничная USD. Warehouses: ICETEC, Списание, Основные средства, Торговый зал. Firms: ICETEC, Основная фирма.
+- The goods arrival document is `Document_ПриходнаяНакладная`. Payment documents: `Document_ПриходныйКассовыйОрдер` (cash in), `Document_ПлатежноеПоручение` (bank). Their fields have not been read yet — read a real row before using them.
+
+Only GET requests have been sent to this base so far. Nothing has been created in it.
+
+`docs/1c-data-map.md` lists every 1C object and field the app reads or creates, where it lands in the app, and a status (decided, proposed, later, not planned) the owner sets. Keep it in step with any change to what is loaded from or sent to 1C.
 
 ## Merge decisions (owner, 2026-11-20)
 
