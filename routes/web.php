@@ -107,6 +107,8 @@ use App\Livewire\Service\AssetShow as ServiceAssetShow;
 use App\Livewire\Service\Tickets as ServiceTickets;
 use App\Livewire\Service\TicketShow as ServiceTicketShow;
 use App\Livewire\Settings\Accounting as AccountingSettings;
+use App\Livewire\Settings\AgreementBlockEditor;
+use App\Livewire\Settings\AgreementBlocks;
 use App\Livewire\Settings\AgreementTemplateEditor;
 use App\Livewire\Settings\AgreementTemplates;
 use App\Livewire\Settings\Appearance;
@@ -407,6 +409,8 @@ Route::middleware(['auth', EnsureUserIsActive::class, EnsureInternalUser::class,
     Route::livewire('/settings/label-templates/{template}', LabelTemplateEditor::class)->name('settings.label-templates.edit')->can('manageLabelTemplates');
     Route::livewire('/settings/agreement-templates', AgreementTemplates::class)->name('settings.agreement-templates')->can('manage', AgreementTemplate::class);
     Route::livewire('/settings/agreement-templates/{template}', AgreementTemplateEditor::class)->name('settings.agreement-templates.edit')->can('manage', AgreementTemplate::class);
+    Route::livewire('/settings/agreement-blocks', AgreementBlocks::class)->name('settings.agreement-blocks')->can('manage', AgreementTemplate::class);
+    Route::livewire('/settings/agreement-blocks/{block}', AgreementBlockEditor::class)->name('settings.agreement-blocks.edit')->can('manage', AgreementTemplate::class);
 
     // Print pipeline demo; real documents (offers, orders, ...) get their own print routes.
     Route::get('/print/sample', PrintSampleController::class)->name('print.sample');

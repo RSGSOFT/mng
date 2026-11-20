@@ -7,11 +7,13 @@ use App\Models\Agreement;
 
 /**
  * Agreement text in one language: the stored snapshot once sent (immutable, DEC-10), otherwise a
- * live preview rendered from the template version and the current variables snapshot.
+ * live preview rendered from the template version and the current variables snapshot. A
+ * block-based agreement (agreement constructor) is composed from its own frozen blocks instead of
+ * the template body; see BlockComposer for the numbering and the second-language rule.
  */
 class AgreementRenderer
 {
-    public function __construct(protected TemplateRenderer $renderer, protected AgreementValidator $validator) {}
+    public function __construct(protected TemplateRenderer $renderer, protected AgreementValidator $validator, protected BlockComposer $composer) {}
 
     /**
      * @return array{html: string, sha256: string|null, stored: bool, version: int}
@@ -30,6 +32,10 @@ class AgreementRenderer
 
     public function preview(Agreement $agreement, Locale $locale): string
     {
+        if ($agreement->isBlockBased()) {
+            return $this->renderer->render($this->composer->compose($agreement->blocks, $locale->value), $agreement->variables ?? [], [], $locale);
+        }
+
         $template = $this->validator->templateVersion($agreement, $locale->value);
 
         return $template === null ? '' : $this->renderer->render($template->body, $agreement->variables ?? [], $agreement->clause_options ?? [], $locale);

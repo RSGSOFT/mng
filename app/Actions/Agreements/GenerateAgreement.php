@@ -17,6 +17,7 @@ use App\Models\Partner;
 use App\Models\User;
 use App\Services\Agreements\AgreementValidator;
 use App\Services\Agreements\AgreementVariables;
+use App\Services\Agreements\BlockComposer;
 use App\Services\Agreements\Exceptions\AgreementActionException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -25,12 +26,14 @@ use Illuminate\Support\Facades\DB;
  * Creates an agreement draft (Spec 06 BR-AG.1/3): from an order (kind `order`, one non-cancelled
  * per order), for a customer (`framework`), as an addendum to a signed/active agreement, or as the
  * renewal of one. Uses the published template version of the document language, resolves the
- * whitelisted variables into the frozen snapshot and flags non-standard terms.
+ * whitelisted variables into the frozen snapshot and flags non-standard terms. From a block-based
+ * template version (agreement constructor) the default variant of each block is copied into
+ * `agreements.blocks`; from then on that frozen copy is the only source of the text.
  * Numbers: AG-YYYY-NNNNN; addenda "<parent>/A<n>".
  */
 class GenerateAgreement
 {
-    public function __construct(protected AgreementVariables $variables, protected AgreementValidator $validator) {}
+    public function __construct(protected AgreementVariables $variables, protected AgreementValidator $validator, protected BlockComposer $composer) {}
 
     /**
      * @param  array{template_id?: int|null, locale?: string|null, secondary_locale?: string|null, parent?: Agreement|null, renewal_of?: Agreement|null, starts_on?: string|null, ends_on?: string|null}  $options
@@ -62,8 +65,10 @@ class GenerateAgreement
             throw new AgreementActionException('template_missing', ['language' => $locale->label()]);
         }
 
+        $blocks = $version->isBlockBased() ? $this->composer->freeze($version->blocks, $locale->value) : null;
+
         try {
-            return DB::transaction(function () use ($kind, $customer, $order, $user, $options, $parent, $locale, $secondary, $template, $version): Agreement {
+            return DB::transaction(function () use ($kind, $customer, $order, $user, $options, $parent, $locale, $secondary, $template, $version, $blocks): Agreement {
                 $today = now((string) config('orders.timezone'))->startOfDay();
                 $startsOn = $options['starts_on'] ?? $today->toDateString();
                 $endsOn = $options['ends_on'] ?? $today->copy()->addMonths((int) config('agreements.default_term_months'))->subDay()->toDateString();
@@ -82,6 +87,7 @@ class GenerateAgreement
                     'secondary_locale' => $secondary !== null && $secondary !== $locale ? $secondary->value : null,
                     'variables' => [],
                     'clause_options' => collect($version->clauses ?? [])->mapWithKeys(fn (array $clause): array => [$clause['code'] => (bool) ($clause['default'] ?? false)])->all(),
+                    'blocks' => $blocks,
                     'version' => 1,
                     'starts_on' => $startsOn,
                     'ends_on' => $endsOn,

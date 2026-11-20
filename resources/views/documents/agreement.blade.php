@@ -3,7 +3,9 @@
     language. The body is the stored text of a sent version (immutable, with its fingerprint) or a
     live preview of a draft, already sanitized and escaped by TemplateRenderer. With a second
     language the stored texts print side by side. The details of the parties and the signature
-    block come from the frozen variables snapshot; labels only from documents.*.
+    block come from the frozen variables snapshot; labels only from documents.*. An agreement
+    built from blocks that has its own "requisites and signatures" block (agreement constructor)
+    does not print that standard footer a second time.
 --}}
 @php
     $renderer = app(\App\Services\Agreements\TemplateRenderer::class);
@@ -40,7 +42,8 @@
         @endforeach
     </div>
 
-    <section class="print-avoid-break">
+    @unless ($agreement->hasSignatureBlock())
+    <section class="print-avoid-break" data-standard-requisites>
         <h2 class="mb-2 text-sm font-bold uppercase">{{ __('documents.agreement.details_of_parties') }}</h2>
         <div class="grid grid-cols-2 gap-6">
             @foreach ($parties as $party)
@@ -72,6 +75,7 @@
             @endforeach
         </div>
     </section>
+    @endunless
 
     @if ($texts[0]['sha256'])
         <footer class="border-t border-black pt-2 text-[10px]" data-fingerprint>{{ __('documents.agreement.fingerprint', ['hash' => $texts[0]['sha256']]) }} · v{{ $texts[0]['version'] }}</footer>

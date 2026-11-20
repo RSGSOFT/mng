@@ -10,6 +10,7 @@ use App\Http\Middleware\EnsurePortalUser;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\AccountingPeriod;
 use App\Models\Agreement;
+use App\Models\AgreementBlock;
 use App\Models\AgreementTemplate;
 use App\Models\Category;
 use App\Models\CompanyBankAccount;
@@ -164,6 +165,7 @@ class AppServiceProvider extends ServiceProvider
             'order_amendment' => OrderAmendment::class,
             'agreement' => Agreement::class,
             'agreement_template' => AgreementTemplate::class,
+            'agreement_block' => AgreementBlock::class,
             'company_bank_account' => CompanyBankAccount::class,
             'company_signatory' => CompanySignatory::class,
             'customer_bank_account' => CustomerBankAccount::class,

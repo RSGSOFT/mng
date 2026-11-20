@@ -6,6 +6,7 @@ use App\Enums\AgreementKind;
 use App\Enums\TemplateStatus;
 use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -33,6 +34,21 @@ class AgreementTemplate extends Model
     public function versions(): HasMany
     {
         return $this->hasMany(AgreementTemplateVersion::class, 'template_id')->orderByDesc('version')->orderBy('locale');
+    }
+
+    /**
+     * Active templates of a kind that have a published text: the choice offered when an agreement is prepared.
+     *
+     * @return Collection<int, AgreementTemplate>
+     */
+    public static function choicesFor(AgreementKind $kind): Collection
+    {
+        return self::query()
+            ->where('kind', $kind)
+            ->where('is_active', true)
+            ->whereHas('versions', fn ($query) => $query->where('status', TemplateStatus::Published))
+            ->orderBy('name')
+            ->get();
     }
 
     /** Latest published version for a locale. */

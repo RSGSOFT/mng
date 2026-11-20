@@ -7,6 +7,7 @@ use App\Enums\TemplateStatus;
 use App\Models\AgreementTemplate;
 use App\Models\AgreementTemplateVersion;
 use App\Models\User;
+use App\Services\Agreements\BlockComposer;
 use App\Services\Agreements\Exceptions\AgreementActionException;
 use App\Services\Agreements\TemplateRenderer;
 use App\Services\Agreements\TemplateSanitizer;
@@ -16,10 +17,15 @@ use Illuminate\Support\Facades\DB;
  * Agreement templates (Spec 06 7.8, DEC-10): create a template, keep one draft version per
  * language, publish it after the lint passes (body sanitized, checksum stored, the previous
  * published version of that language retired). Published versions are immutable.
+ *
+ * A version is either a single body or, for the agreement constructor, an ordered list of block
+ * codes (`blocks` not null; the body is then empty and unused). A block-based version is published
+ * when every listed block exists, is active and has an active variant in the version's language;
+ * its checksum covers the block list.
  */
 class ManageAgreementTemplates
 {
-    public function __construct(protected TemplateRenderer $renderer, protected TemplateSanitizer $sanitizer) {}
+    public function __construct(protected TemplateRenderer $renderer, protected TemplateSanitizer $sanitizer, protected BlockComposer $composer) {}
 
     public function create(string $code, string $name, AgreementKind $kind, User $user): AgreementTemplate
     {
@@ -30,9 +36,16 @@ class ManageAgreementTemplates
      * Creates or updates the draft version of a language.
      *
      * @param  list<array{code: string, label: string, default: bool}>  $clauses
+     * @param  list<string>|null  $blocks  block codes in order for a block-based version; null = single body
      */
-    public function saveDraft(AgreementTemplate $template, string $locale, string $body, array $clauses): AgreementTemplateVersion
+    public function saveDraft(AgreementTemplate $template, string $locale, string $body, array $clauses, ?array $blocks = null): AgreementTemplateVersion
     {
+        if ($blocks !== null) {
+            $body = '';
+            $clauses = [];
+            $blocks = array_values(array_map(strval(...), $blocks));
+        }
+
         $draft = $template->versions()->where('locale', $locale)->where('status', TemplateStatus::Draft)->first();
 
         if ($draft === null) {
@@ -40,7 +53,7 @@ class ManageAgreementTemplates
             $draft = new AgreementTemplateVersion(['template_id' => $template->id, 'version' => $next, 'locale' => $locale, 'status' => TemplateStatus::Draft]);
         }
 
-        $draft->fill(['body' => $body, 'clauses' => array_values($clauses), 'variables' => $this->renderer->placeholders($body)])->save();
+        $draft->fill(['body' => $body, 'clauses' => array_values($clauses), 'blocks' => $blocks, 'variables' => $this->renderer->placeholders($body)])->save();
 
         return $draft;
     }
@@ -51,7 +64,7 @@ class ManageAgreementTemplates
             throw new AgreementActionException('template_not_draft');
         }
 
-        $errors = $this->renderer->lint($version->body, array_column($version->clauses ?? [], 'code'));
+        $errors = $this->lint($version);
 
         if ($errors !== []) {
             throw new AgreementActionException('template_invalid', ['problems' => implode('; ', array_map(fn (array $error): string => __('agreements.validation.template_'.$error['key'], $error['params']), $errors))]);
@@ -70,12 +83,24 @@ class ManageAgreementTemplates
                 'status' => TemplateStatus::Published,
                 'published_by' => $user->id,
                 'published_at' => now(),
-                'checksum' => hash('sha256', $body),
+                'checksum' => hash('sha256', $version->isBlockBased() ? $body.'|blocks:'.json_encode($version->blocks) : $body),
                 'variables' => $this->renderer->placeholders($body),
             ])->save();
 
             return $version;
         });
+    }
+
+    /**
+     * Problems that block publishing: the body lint, or for a block-based version the block list.
+     *
+     * @return list<array{key: string, params: array<string, string>}>
+     */
+    public function lint(AgreementTemplateVersion $version): array
+    {
+        return $version->isBlockBased()
+            ? $this->composer->lintCodes($version->blocks, $version->locale)
+            : $this->renderer->lint($version->body, array_column($version->clauses ?? [], 'code'));
     }
 
     public function discardDraft(AgreementTemplateVersion $version): void

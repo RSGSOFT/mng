@@ -14,6 +14,9 @@
 | expiry_reminder_days    reminder stages before `ends_on` (one reminder per stage).
 | unsigned_reminder_days  remind the sender when an agreement stays unsigned this many days.
 | scan_max_kb             maximum size of an uploaded signed scan (pdf, jpg, png only).
+| goods_import            limits of the Excel goods table uploaded to a draft (agreement constructor).
+| signature_block_codes   library blocks that print the parties' requisites and signatures; an
+|                         agreement containing one does not print the standard footer as well.
 |
 */
 
@@ -39,5 +42,12 @@ return [
     'unsigned_reminder_days' => 5,
 
     'scan_max_kb' => 10240,
+
+    'goods_import' => [
+        'max_kb' => 2048,
+        'max_rows' => 500,
+    ],
+
+    'signature_block_codes' => ['signatures'],
 
 ];

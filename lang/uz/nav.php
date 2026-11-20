@@ -48,6 +48,7 @@ return [
     'price_checker_devices' => 'Qurilmalar',
     'price_checker_design' => 'Ekran dizayni',
     'settings_agreement_templates' => 'Shartnoma shablonlari',
+    'settings_agreement_blocks' => 'Shartnoma bloklari',
     'settings_integrations' => 'Integratsiyalar (1C)',
     'settings_api_docs' => 'API hujjatlari',
     'settings_telegram' => 'Telegram bot',

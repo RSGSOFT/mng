@@ -1,12 +1,12 @@
 # rsg-mng
 
-RSG back office (Laravel): the bridge between 1C (DALION) and RSG employees. Employees work in this app instead of in 1C; the app reads from and writes to 1C over OData, and 1C stays the system of record. Users have roles: admin, director, manager, operator, cashier, accountant, financist, warehouse operator, delivery. Admin is for IT settings (users, tills, sync); director sees all orders and reports and gives the top business approvals. The manager owns orders and customers and decides; the operator does the routine work (sends invoices, arranges delivery, prints price tags). One person can hold several roles at once, so always check "has role", never "is role". Every person has their own personal login; there are no shared accounts. The login and password are the person's 1C login and password: the app checks them against 1C at sign-in and stores them as the HTTP Basic token that 1C OData expects, so it can call 1C as that person and sign-in still works when 1C does not answer. The Basic token is only base64 and is as sensitive as the password itself: store it encrypted (`Crypt::encryptString`), never log it, never send it to the browser. Roles are assigned in this app, not taken from 1C. There is exactly one 1C base (no multi-base support; ignore the brief's `bases` table and "change base" feature unless told otherwise). The POS till is one small module served under the `/pos` route; the other back-office modules are not specified yet — do not assume the whole app is the till.
+RSG back office (Laravel): the bridge between 1C (DALION) and RSG employees. Employees work in this app instead of in 1C; the app reads from and writes to 1C over OData, and 1C stays the system of record. Users have roles: admin, director, manager, operator, cashier, accountant, financist, warehouse operator, delivery, import manager, export manager, service engineer. Admin is for IT settings (users, tills, sync); director sees all orders and reports and gives the top business approvals. The manager owns orders and customers and decides; the operator does the routine work (sends invoices, arranges delivery, prints price tags). One person can hold several roles at once, so always check "has role", never "is role". Every person has their own personal login; there are no shared accounts. The login and password are the person's 1C login and password: the app checks them against 1C at sign-in and stores them as the HTTP Basic token that 1C OData expects, so it can call 1C as that person and sign-in still works when 1C does not answer. The Basic token is only base64 and is as sensitive as the password itself: store it encrypted (`Crypt::encryptString`), never log it, never send it to the browser. Roles are assigned in this app, not taken from 1C. There is exactly one 1C base (no multi-base support; ignore the brief's `bases` table and "change base" feature unless told otherwise). The POS till is one small module served under the `/pos` route; the other back-office modules are not specified yet — do not assume the whole app is the till.
 
 Known modules so far: POS till (cashier, `/pos`), price tag printing (operator) and price checkers (in-store devices where a customer scans a barcode and sees the price; the devices and what their screen shows are configured in the admin panel; the hardware is 10-inch screen devices, so the checker is a full-screen web page). All read the same synced catalogue (items, barcodes, prices).
 
 Price tags print from the browser through the Windows printer driver: mainly label printers with roll paper (one tag per page, page size = tag size in mm), sometimes A4 sheets. No raw printer commands (ZPL/TSPL) and no local print agent.
 
-Locations: the admin creates locations in settings and assigns each one a price type (1C price category). Tills, price checkers and price tag printing belong to a location and use its price type, so the till, the checker and the printed tag always show the same price. (The brief stores the price category on each till; the location replaces that.)
+Company-wide 1C settings (decided 2026-11-20, replacing the earlier "price type per location"): the admin sets, once for the whole company, the one 1C price type that is the sell price, the one main warehouse and the one firm. Every till, price checker, price tag and order uses them. Locations still exist, but only to group tills and price checkers; they do not carry a price type, warehouse or firm. (The brief stores these on each till; ignore that.)
 
 Price tag decisions:
 
@@ -83,6 +83,8 @@ Already decided about what to drop or change from the CRM:
 - This is a local, in-house system. Skip everything that shares data with outsiders through links: offers shared by a UUID link, the customer portal, bid links.
 - Orders must be able to produce a PDF document. (The CRM prints documents as HTML through the browser; a PDF generator is not chosen yet — ask before adding a dependency.)
 - Planned addition: integration with the company's Hikvision attendance device (not designed in detail yet).
+- The app is the employees' daily workplace: each employee signs in with a password and manages their own tasks and jobs there. A task/job module is therefore part of the product.
+- Additional roles: import manager and export manager (the CRM already has import, purchase and transport tender logic that these roles may use).
 
 ## Working rules
 
@@ -95,6 +97,51 @@ Already decided about what to drop or change from the CRM:
 7. Error messages name the 1C object and say what to do (publish it, give rights, check the address).
 8. Towards 1C the app may only read and create. It never deletes and never changes existing 1C data: `ODataClient` must have no way to send `DELETE`, `PATCH` or `PUT`, and nothing may set `DeletionMark`. The only writes are creating a `Документ.Счет` and creating a customer in `Контрагенты`. This is a hard rule with no exceptions; if a task seems to need more, stop and ask. The one permitted action besides create is `Post()` on a Счёт the app has just created: it is posted when the customer already exists in 1C with an agreement (contract); for a new customer or one without an agreement the Счёт is left unposted.
 9. Never log passwords or `Authorization` headers. Cashier 1C passwords are stored only encrypted and never sent to the browser.
+
+## Merge decisions (owner, 2026-11-20)
+
+How the copied CRM is merged with this project's decisions. Where an older line in this file says otherwise, this section wins.
+
+Sign-in and people
+- Every employee has a 1C user and signs in with the 1C login and password; there are no app-made passwords and no local admin account. Because nobody can sign in before 1C is reachable, the first 1C address comes from `.env`; after that the admin manages it in settings. Remove the CRM's email sign-in, password reset and local admin command.
+- Roles only: remove the CRM's departments and department-based rights. Rights come only from the roles a person holds.
+- Managers and operators can open every order and customer. Every document has a "created by" person.
+
+Customers and sales chain
+- Customer card = data from 1C (name, ИНН, phone) plus this app's extras: trusted mark, days to pay, maximum debt, contact people, notes. Remove the CRM's hand-typed full card and its customer exchange with 1C.
+- Leads and offers: hidden from the menu for now, code kept.
+- Purchasing (suppliers, carriers, purchase and transport tenders, purchase orders) stays as in the CRM, with supplier bids typed in by employees only; import manager and export manager work there.
+- Service (repair tickets, customer equipment, warranty) stays, with the service engineer role.
+
+Payments and accounting
+- An order can be paid in several parts; no payment plan (remove prepayment percentages and schedules). Goods leave under the hand-over rule above.
+- Keep all the CRM's accounting tools: second-person approval, ledger, monthly period lock, debtor ageing, reminders.
+- Payments are entered in this app. Sending payment documents to 1C is planned for later: keep the structure and the sync-status field, but do not build the sending now. When it is built, the payment document becomes the third thing the app may create in 1C (still no update, no delete).
+- Agreements: keep the CRM's full contract tracking (templates, generated text, review, signing, end date, renewal). Accountants generate agreements with an agreement constructor (next thing to build; the owner's sample is `c:\Users\user\Downloads\Telegram Desktop\ДОГОВОР 2442026.pdf` — it also contains a passport scan, so never copy that file into the repository):
+  - An agreement is made of numbered blocks (sections 1, 2, 3… with clauses 1.1, 1.2…). There are several templates.
+  - For each customer, and even for each order, any block can be swapped for another variant chosen from a drop-down list, or edited by hand. Numbering follows automatically.
+  - The table of goods in the agreement comes from an Excel file the accountant uploads (the accounting software has its own item list). Matching those rows to this app's items is a possible later step, not now.
+  - Where the buyer's details come from (1C or another API source) is undecided; for now they must be enterable by hand.
+  - The copied CRM already has a template engine with `{{ group.key }}` placeholders, clause support, a lines table and amount in words (`app/Services/Agreements`); build the constructor on it rather than beside it.
+- A return after hand-over is done in 1C only. This app handles cancelling before hand-over, with the refund recorded.
+- A trusted company that is late with an older payment may still take goods on trust; the director is notified.
+
+Warehouse and serial numbers
+- Goods arrival: the app reads the arrival document from 1C and creates a task for the operator to enter the serial numbers against it.
+- Purchase (incoming) prices are visible only to admin and director.
+- Keep shelf/cell places. Remove write-off acts, stock adjustments and the "CRM vs 1C" stock comparison.
+- If 1C shows not enough stock, warn and allow the order.
+- The cashier never enters serial numbers at the till; the warehouse operator or operator enters them later. A missing serial never blocks.
+
+Other
+- Telegram is used only to send notifications to staff. No webhook, nothing incoming: remove the customer chat, lead capture from Telegram and the AI assistant (and the Anthropic SDK dependency).
+- Languages: Uzbek (default) and Russian. Remove English.
+- Order PDF: a download button that produces a real PDF file. This needs a PDF library; ask the owner before adding the dependency.
+- Tasks: one "my work" list per employee, fed both by tasks the app creates from the work (collect, deliver, enter serials, send счёт-фактура) and by tasks added by hand.
+- Fiscal receipt: if HIPPO does not answer, the sale closes with the status "not fiscal" and is not sent to 1C until the fiscal receipt has been issued.
+- Hikvision attendance: for now only store the device's events in the database; no screens or reports yet.
+
+Resolved without a question (only one answer fits the decisions above): remove the CRM's inbound 1C API, tokens, outbox feed and API docs page; remove the portal, bid links and customer requisitions; `OrderStatus` becomes the fulfilment track and `OrderPaymentStatus` the payment track; the payment gate moves from start of collection to hand-over; one hand-over per order (no partial delivery); till sales are rows in `orders` with source "pos"; keep app-side stock reservations; 1C references keep the CRM's `external_id` naming (not `*_ref`); remove item and customer file import (keep serial file import); fix the theme to the light RSG look.
 
 ## Reference project: `D:\OSPanel\home\crm`
 

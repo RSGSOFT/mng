@@ -13,14 +13,15 @@ use LogicException;
  *
  * @property TemplateStatus $status
  * @property list<array{code: string, label: string, default: bool}>|null $clauses
+ * @property list<string>|null $blocks ordered block codes (agreement constructor); not null = block-based, `body` unused
  */
-#[Fillable(['template_id', 'version', 'locale', 'body', 'variables', 'clauses', 'status', 'published_by', 'published_at', 'checksum'])]
+#[Fillable(['template_id', 'version', 'locale', 'body', 'variables', 'clauses', 'blocks', 'status', 'published_by', 'published_at', 'checksum'])]
 class AgreementTemplateVersion extends Model
 {
     protected static function booted(): void
     {
         static::updating(function (AgreementTemplateVersion $version): void {
-            if ($version->getRawOriginal('status') === TemplateStatus::Published->value && $version->isDirty(['body', 'clauses', 'locale', 'version'])) {
+            if ($version->getRawOriginal('status') === TemplateStatus::Published->value && $version->isDirty(['body', 'clauses', 'blocks', 'locale', 'version'])) {
                 throw new LogicException('Published template versions are immutable.');
             }
         });
@@ -35,8 +36,14 @@ class AgreementTemplateVersion extends Model
             'status' => TemplateStatus::class,
             'variables' => 'array',
             'clauses' => 'array',
+            'blocks' => 'array',
             'published_at' => 'immutable_datetime',
         ];
+    }
+
+    public function isBlockBased(): bool
+    {
+        return $this->blocks !== null;
     }
 
     /**

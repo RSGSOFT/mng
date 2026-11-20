@@ -29,13 +29,15 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property AgreementKind $kind
  * @property array<string, mixed> $variables
  * @property array<string, bool>|null $clause_options
+ * @property list<array{code: string, kind: string, title: string|null, variant_id: int|null, variant_name: string|null, body: string, edited: bool, i18n?: array<string, array{title: string|null, body: string}>}>|null $blocks frozen blocks (agreement constructor); null = single-body template
+ * @property array{currency: string, rows: list<array<string, mixed>>, net: int, vat: int, gross: int, source?: array<string, mixed>}|null $lines goods table imported from Excel
  * @property CarbonImmutable|null $starts_on
  * @property CarbonImmutable|null $ends_on
  * @property CarbonImmutable|null $signed_on
  */
 #[Fillable([
     'number', 'kind', 'status', 'order_id', 'customer_id', 'parent_agreement_id', 'renewal_of_id', 'template_id',
-    'template_version', 'document_locale', 'secondary_locale', 'variables', 'clause_options', 'is_non_standard',
+    'template_version', 'document_locale', 'secondary_locale', 'variables', 'clause_options', 'blocks', 'lines', 'is_non_standard',
     'non_standard_reasons', 'version', 'starts_on', 'ends_on', 'auto_renew', 'notice_days', 'value_minor', 'currency',
     'prepared_by', 'our_signatory_id',
 ])]
@@ -62,6 +64,8 @@ class Agreement extends Model implements HasDocumentLanguage
             'kind' => AgreementKind::class,
             'variables' => 'array',
             'clause_options' => 'array',
+            'blocks' => 'array',
+            'lines' => 'array',
             'non_standard_reasons' => 'array',
             'reminders_sent' => 'array',
             'is_non_standard' => 'boolean',
@@ -211,6 +215,18 @@ class Agreement extends Model implements HasDocumentLanguage
                 ->whereIn($query->qualifyColumn('customer_id'), Customer::withTrashed()->select('id')->whereIn('owner_id', $owners))));
     }
 
+    /** Built from blocks (agreement constructor) rather than from one template body. */
+    public function isBlockBased(): bool
+    {
+        return $this->blocks !== null;
+    }
+
+    /** The blocks already print the parties' requisites and signatures (config agreements.signature_block_codes). */
+    public function hasSignatureBlock(): bool
+    {
+        return array_intersect(array_column($this->blocks ?? [], 'code'), (array) config('agreements.signature_block_codes')) !== [];
+    }
+
     public function preferredDocumentLocale(): ?Locale
     {
         return Locale::fromAvailable($this->document_locale) ?? $this->customer?->preferredDocumentLocale();
@@ -229,6 +245,6 @@ class Agreement extends Model implements HasDocumentLanguage
      */
     protected function activityExcept(): array
     {
-        return ['uuid', 'variables', 'reminders_sent', 'active_order_key'];
+        return ['uuid', 'variables', 'blocks', 'lines', 'reminders_sent', 'active_order_key'];
     }
 }

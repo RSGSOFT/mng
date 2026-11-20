@@ -48,6 +48,7 @@ return [
     'price_checker_devices' => 'Devices',
     'price_checker_design' => 'Screen design',
     'settings_agreement_templates' => 'Agreement templates',
+    'settings_agreement_blocks' => 'Agreement blocks',
     'settings_integrations' => 'Integrations (1C)',
     'settings_api_docs' => 'API documentation',
     'settings_telegram' => 'Telegram bot',

@@ -48,11 +48,16 @@ class AgreementVariables
     ];
 
     /**
+     * The goods table imported from Excel (`agreements.lines`, agreement constructor) takes
+     * precedence over the order: when it exists, the table, the totals, the amount in words and
+     * the currency come from it, with or without an order; the other order values stay.
+     *
      * @return array<string, mixed>
      */
     public function resolve(Agreement $agreement, ?Order $order, Partner $customer): array
     {
-        $currency = $order !== null ? $order->currency : ($agreement->currency ?? (string) config('crm.base_currency'));
+        $lines = $agreement->lines;
+        $currency = $lines['currency'] ?? ($order !== null ? $order->currency : ($agreement->currency ?? (string) config('crm.base_currency')));
         $signatory = $agreement->our_signatory_id !== null ? CompanySignatory::query()->find($agreement->our_signatory_id) : CompanySignatory::default();
         $companyBank = CompanyBankAccount::defaultFor($currency);
         $customerBank = $customer->bankAccounts()->where('currency', $currency)->first() ?? $customer->bankAccounts()->first();
@@ -61,6 +66,7 @@ class AgreementVariables
             ...$this->company($signatory, $companyBank),
             ...$this->customer($customer, $customerBank),
             ...($order !== null ? $this->order($order) : []),
+            ...($lines !== null ? $this->importedLines($lines) : []),
             'agreement.number' => $agreement->number,
             'agreement.date' => $this->date(now((string) config('orders.timezone'))),
             'agreement.starts_on' => $this->date($agreement->starts_on),
@@ -155,6 +161,25 @@ class AgreementVariables
             'terms.prepayment_percent' => $order->prepayment_bp !== null ? ['t' => 'percent', 'v' => bcdiv((string) $order->prepayment_bp, '100', 2)] : null,
             'terms.delivery' => $order->delivery_terms_text,
             'terms.warranty' => $order->warranty_text,
+        ];
+    }
+
+    /**
+     * @param  array{currency: string, rows: list<array<string, mixed>>, net: int, vat: int, gross: int}  $lines
+     * @return array<string, mixed>
+     */
+    protected function importedLines(array $lines): array
+    {
+        $currency = $lines['currency'];
+        $money = fn (int $minor): array => ['t' => 'money', 'a' => $minor, 'c' => $currency];
+
+        return [
+            'order.currency' => $currency,
+            'order.net' => $money((int) $lines['net']),
+            'order.vat' => $money((int) $lines['vat']),
+            'order.total' => $money((int) $lines['gross']),
+            'order.total_in_words' => ['t' => 'words', 'a' => (int) $lines['gross'], 'c' => $currency],
+            'order.lines_table' => ['currency' => $currency, 'rows' => $lines['rows'], 'net' => (int) $lines['net'], 'vat' => (int) $lines['vat'], 'gross' => (int) $lines['gross']],
         ];
     }
 

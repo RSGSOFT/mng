@@ -205,6 +205,7 @@ return [
                         ['label' => 'nav.settings_accounting', 'route' => 'settings.accounting', 'can' => ['viewSettings', AccountingPeriod::class]],
                         ['label' => 'nav.settings_warehouse', 'route' => 'settings.warehouse', 'can' => ['manage', Setting::class]],
                         ['label' => 'nav.settings_agreement_templates', 'route' => 'settings.agreement-templates', 'active' => 'settings.agreement-templates*', 'can' => ['manage', AgreementTemplate::class]],
+                        ['label' => 'nav.settings_agreement_blocks', 'route' => 'settings.agreement-blocks', 'active' => 'settings.agreement-blocks*', 'can' => ['manage', AgreementTemplate::class]],
                         // Spec 03 section 24.7: managed lists (industry, currency, positions, supplier categories); admins and catalog managers.
                         ['label' => 'nav.reference_lists', 'route' => 'settings.reference-lists', 'can' => ['manageReferenceLists']],
                         ['label' => 'nav.settings_appearance', 'route' => 'settings.appearance', 'can' => ['manage', Setting::class]],

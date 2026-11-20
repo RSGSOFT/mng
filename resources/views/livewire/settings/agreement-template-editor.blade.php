@@ -26,6 +26,52 @@
                 @if ($this->published) {{ __('agreements.templates.published_version', ['version' => $this->published->version, 'date' => $this->published->published_at?->translatedFormat(\App\Enums\Locale::current()->dateTimeFormat())]) }} @else {{ __('agreements.templates.not_published') }} @endif
                 @if ($this->draft) · <span class="font-semibold">{{ __('agreements.templates.draft_version', ['version' => $this->draft->version]) }}</span> @endif
             </p>
+            <fieldset class="flex flex-wrap items-center gap-x-6 gap-y-2" data-template-mode>
+                <legend class="form-label">{{ __('agreements.templates.mode') }}</legend>
+                <label class="flex items-center gap-2 text-sm text-ink"><input type="radio" name="tpl-mode" value="body" wire:click="setBlockMode(false)" @checked(! $blockMode) class="size-4 accent-brand-600"> {{ __('agreements.templates.mode_body') }}</label>
+                <label class="flex items-center gap-2 text-sm text-ink"><input type="radio" name="tpl-mode" value="blocks" wire:click="setBlockMode(true)" @checked($blockMode) class="size-4 accent-brand-600"> {{ __('agreements.templates.mode_blocks') }}</label>
+            </fieldset>
+
+            @if ($blockMode)
+                <div data-template-blocks>
+                    <h3 class="form-label">{{ __('agreements.templates.blocks') }}</h3>
+                    <p class="mb-2 text-xs text-muted">{{ __('agreements.templates.blocks_help') }}</p>
+                    <ol class="divide-y divide-line rounded-md border border-line">
+                        @forelse ($blockCodes as $index => $code)
+                            @php($libraryBlock = $this->library->get($code))
+                            <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm" wire:key="tb-{{ $code }}">
+                                <span class="min-w-0 break-words text-ink">
+                                    {{ $libraryBlock?->displayName($locale) ?? $code }}
+                                    <span class="font-mono text-xs text-muted">{{ $code }}</span>
+                                    @if ($libraryBlock) <span class="text-xs text-muted">· {{ $libraryBlock->kind->label() }}</span> @endif
+                                </span>
+                                <span class="flex shrink-0 gap-1">
+                                    <button type="button" wire:click="moveBlockUp({{ $index }})" class="btn btn-secondary btn-sm" @disabled($loop->first) aria-label="{{ __('agreements.constructor.move_up') }}"><x-icon name="chevron-down" class="size-4 rotate-180" /></button>
+                                    <button type="button" wire:click="moveBlockDown({{ $index }})" class="btn btn-secondary btn-sm" @disabled($loop->last) aria-label="{{ __('agreements.constructor.move_down') }}"><x-icon name="chevron-down" class="size-4" /></button>
+                                    <button type="button" wire:click="removeBlock({{ $index }})" class="btn btn-secondary btn-sm" aria-label="{{ __('agreements.constructor.remove') }}"><x-icon name="close" class="size-4" /></button>
+                                </span>
+                            </li>
+                        @empty
+                            <li class="px-3 py-2 text-sm text-muted">{{ __('agreements.templates.blocks_none') }}</li>
+                        @endforelse
+                    </ol>
+                    @error('blockCodes') <p class="form-error">{{ $message }}</p> @enderror
+                    <div class="mt-3 flex flex-wrap items-end gap-2">
+                        <div class="min-w-0 flex-1">
+                            <label for="tpl-add-block" class="form-label">{{ __('agreements.constructor.add_block') }}</label>
+                            <select wire:model="blockToAdd" id="tpl-add-block" class="form-input">
+                                <option value="">—</option>
+                                @foreach ($this->library as $libraryBlock)
+                                    @continue(! $libraryBlock->is_active || in_array($libraryBlock->code, $blockCodes, true))
+                                    <option value="{{ $libraryBlock->code }}">{{ $libraryBlock->displayName($locale) }} ({{ $libraryBlock->code }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="button" wire:click="addBlock" class="btn btn-secondary" data-action="add-template-block"><x-icon name="plus" class="size-4" /> {{ __('agreements.constructor.add') }}</button>
+                    </div>
+                    <p class="mt-2 text-xs text-muted"><a href="{{ route('settings.agreement-blocks') }}" wire:navigate class="link">{{ __('agreements.blocks.title') }}</a></p>
+                </div>
+            @else
             <div>
                 <label for="tpl-body" class="form-label">{{ __('agreements.templates.body') }}</label>
                 <textarea wire:model.live.debounce.800ms="body" id="tpl-body" rows="22" class="form-input font-mono text-xs" spellcheck="false" data-template-body></textarea>
@@ -49,6 +95,7 @@
                 </div>
                 <button type="button" wire:click="addClause" class="btn btn-secondary btn-sm mt-2"><x-icon name="plus" class="size-4" /> {{ __('agreements.templates.add_clause') }}</button>
             </fieldset>
+            @endif
 
             @if ($this->lint !== [])
                 <ul class="space-y-1 rounded-md border border-brand-600 bg-brand-50 px-3 py-2 text-sm text-brand-800" data-lint>

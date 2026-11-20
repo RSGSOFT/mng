@@ -293,6 +293,11 @@
                 <button type="button" wire:click="saveDraft" class="btn btn-secondary" wire:loading.attr="disabled" data-action="save-draft">{{ __('agreements.editor.save') }}</button>
             </div>
         </section>
+
+        @if ($agreement->isBlockBased())
+            <livewire:agreements.blocks-editor :agreement-id="$agreement->id" :key="'blocks-'.$agreement->id.'-v'.$agreement->version" />
+        @endif
+        <livewire:agreements.goods-table :agreement-id="$agreement->id" :key="'goods-'.$agreement->id.'-v'.$agreement->version" />
     @endcan
 
     <div>

@@ -22,6 +22,7 @@ use App\Enums\TenderType;
 use App\Livewire\Concerns\HasDocumentTabs;
 use App\Models\ActivityLog;
 use App\Models\Agreement;
+use App\Models\AgreementTemplate;
 use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\StatusTransition;
@@ -66,6 +67,9 @@ class Show extends Component
     /** confirm | cancel | override | waive | details | framework */
     public string $panel = '';
 
+    /** Template chosen for a new agreement ('' = the default template of the kind). */
+    public string $agreementTemplateId = '';
+
     public bool $acknowledgeShortages = false;
 
     public string $saleType = '';
@@ -102,6 +106,17 @@ class Show extends Component
     public function framework(): ?Agreement
     {
         return $this->order->framework_agreement_id !== null ? Agreement::query()->find($this->order->framework_agreement_id) : null;
+    }
+
+    /**
+     * Templates the agreement of this order can be prepared from (the choice appears when there are several).
+     *
+     * @return Collection<int, AgreementTemplate>
+     */
+    #[Computed]
+    public function agreementTemplates(): Collection
+    {
+        return AgreementTemplate::choicesFor(AgreementKind::Order);
     }
 
     /**
@@ -298,7 +313,7 @@ class Show extends Component
         $this->authorize('create', [Agreement::class, $this->order]);
 
         try {
-            $agreement = $generate->handle(AgreementKind::Order, $this->order->customer, $this->order, auth()->user());
+            $agreement = $generate->handle(AgreementKind::Order, $this->order->customer, $this->order, auth()->user(), ['template_id' => ctype_digit($this->agreementTemplateId) ? (int) $this->agreementTemplateId : null]);
         } catch (AgreementActionException $exception) {
             session()->flash('error', $exception->getMessage());
 

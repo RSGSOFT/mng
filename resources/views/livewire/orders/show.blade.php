@@ -419,6 +419,17 @@
                         @else
                             <x-empty-state :title="__('orders.show.no_agreement')" :description="__('orders.show.no_agreement_hint')" icon="agreements">
                                 @can('create', [\App\Models\Agreement::class, $order])
+                                    @if ($this->agreementTemplates->count() > 1)
+                                        <div class="w-full max-w-sm text-left">
+                                            <label for="agreement-template" class="form-label">{{ __('agreements.fields.template') }}</label>
+                                            <select wire:model="agreementTemplateId" id="agreement-template" class="form-input" data-agreement-template>
+                                                <option value="">{{ __('agreements.constructor.default_template') }}</option>
+                                                @foreach ($this->agreementTemplates as $agreementTemplate)
+                                                    <option value="{{ $agreementTemplate->id }}">{{ $agreementTemplate->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endif
                                     <button type="button" wire:click="generateAgreement" class="btn btn-primary" data-action="generate-agreement">{{ __('orders.actions.generate_agreement') }}</button>
                                 @endcan
                                 @can('linkFramework', $order)

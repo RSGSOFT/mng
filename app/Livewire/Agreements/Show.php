@@ -27,6 +27,7 @@ use Illuminate\Support\Collection as SupportCollection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -37,6 +38,8 @@ use Livewire\WithFileUploads;
  * notice, signatory, optional clauses), validator list and non-standard flags, preview per
  * language (stored text once sent), actions Submit / Approve / Return / Send / Upload scan /
  * Confirm signed / Re-issue / Cancel / Terminate / Renew / Addendum, dispatches and timeline.
+ * The agreement constructor (blocks of a block-based draft, goods table from Excel) lives in the
+ * nested BlocksEditor and GoodsTable components, which report changes with `agreement-updated`.
  */
 #[Layout('layouts.app')]
 class Show extends Component
@@ -163,6 +166,13 @@ class Show extends Component
         }
 
         return $items->sortByDesc(fn (array $item) => $item['at']->getTimestamp())->values();
+    }
+
+    /** A nested constructor component changed the agreement: refresh preview, value, flags and problems. */
+    #[On('agreement-updated')]
+    public function agreementUpdated(): void
+    {
+        $this->refresh();
     }
 
     public function openPanel(string $panel): void

@@ -259,6 +259,8 @@ return new class extends Migration
             $table->longText('body');
             $table->json('variables')->nullable();
             $table->json('clauses')->nullable();
+            // Agreement constructor: ordered block codes; not null = block-based version (body unused).
+            $table->json('blocks')->nullable();
             $table->string('status', 10);
             $table->foreignId('published_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('published_at')->nullable();
@@ -266,6 +268,33 @@ return new class extends Migration
             $table->timestamps();
             $table->index(['template_id', 'locale', 'status']);
             $table->unique(['template_id', 'version', 'locale']);
+        });
+
+        // Agreement constructor: the block library. A block is a numbered section (heading and
+        // numbered points) or a plain part (preamble, requisites); its text lives in variants per
+        // language, one of them the default (enforced in ManageAgreementBlocks).
+        Schema::create('agreement_blocks', function (Blueprint $table) {
+            $table->id();
+            $table->string('code', 40);
+            $table->string('kind', 10);
+            $table->unsignedSmallInteger('position')->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+            $table->unique('code');
+        });
+
+        Schema::create('agreement_block_variants', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('block_id')->constrained('agreement_blocks')->restrictOnDelete();
+            $table->string('locale', 5);
+            $table->string('name', 255);
+            $table->string('title', 255)->nullable();
+            $table->longText('body');
+            $table->boolean('is_default')->default(false);
+            $table->boolean('is_active')->default(true);
+            $table->unsignedSmallInteger('position')->default(1);
+            $table->timestamps();
+            $table->index(['block_id', 'locale', 'position']);
         });
 
         Schema::create('accounting_periods', function (Blueprint $table) {
@@ -472,6 +501,9 @@ return new class extends Migration
             $table->string('secondary_locale', 5)->nullable();
             $table->json('variables');
             $table->json('clause_options')->nullable();
+            // Agreement constructor: frozen blocks of this agreement and the goods table imported from Excel.
+            $table->json('blocks')->nullable();
+            $table->json('lines')->nullable();
             $table->boolean('is_non_standard')->default(false);
             $table->json('non_standard_reasons')->nullable();
             $table->unsignedSmallInteger('version')->default(1);
@@ -846,6 +878,8 @@ return new class extends Migration
         Schema::dropIfExists('orders');
         Schema::dropIfExists('fx_rates');
         Schema::dropIfExists('accounting_periods');
+        Schema::dropIfExists('agreement_block_variants');
+        Schema::dropIfExists('agreement_blocks');
         Schema::dropIfExists('agreement_template_versions');
         Schema::dropIfExists('agreement_templates');
         Schema::dropIfExists('offer_versions');

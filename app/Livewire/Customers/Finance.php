@@ -5,6 +5,7 @@ namespace App\Livewire\Customers;
 use App\Actions\Agreements\GenerateAgreement;
 use App\Enums\AgreementKind;
 use App\Models\Agreement;
+use App\Models\AgreementTemplate;
 use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\CustomerBankAccount;
@@ -28,6 +29,9 @@ class Finance extends Component
 {
     #[Locked]
     public int $customerId;
+
+    /** Template chosen for a new agreement ('' = the default template of the kind). */
+    public string $agreementTemplateId = '';
 
     /** @var array{vat_registration_code: string, oked: string, signatory_name: string, signatory_position: string, signatory_basis: string} */
     public array $details = ['vat_registration_code' => '', 'oked' => '', 'signatory_name' => '', 'signatory_position' => '', 'signatory_basis' => ''];
@@ -220,12 +224,23 @@ class Finance extends Component
         $this->done('customers.finance.bank_removed');
     }
 
+    /**
+     * Templates a customer agreement (no order) can be prepared from (the choice appears when there are several).
+     *
+     * @return Collection<int, AgreementTemplate>
+     */
+    #[Computed]
+    public function agreementTemplates(): Collection
+    {
+        return AgreementTemplate::choicesFor(AgreementKind::Framework);
+    }
+
     public function generateFramework(GenerateAgreement $generate): void
     {
         $this->authorize('create', Agreement::class);
 
         try {
-            $agreement = $generate->handle(AgreementKind::Framework, $this->customer, null, auth()->user());
+            $agreement = $generate->handle(AgreementKind::Framework, $this->customer, null, auth()->user(), ['template_id' => ctype_digit($this->agreementTemplateId) ? (int) $this->agreementTemplateId : null]);
         } catch (AgreementActionException $exception) {
             session()->flash('error', $exception->getMessage());
 

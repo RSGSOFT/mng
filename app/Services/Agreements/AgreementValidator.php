@@ -16,7 +16,7 @@ use App\Support\BusinessSettings;
  */
 class AgreementValidator
 {
-    public function __construct(protected TemplateRenderer $renderer) {}
+    public function __construct(protected TemplateRenderer $renderer, protected BlockComposer $composer) {}
 
     /**
      * Blocking problems; empty = may be submitted or sent.
@@ -32,7 +32,12 @@ class AgreementValidator
             $errors[] = ['key' => 'missing_variables', 'params' => ['keys' => implode(', ', array_map(fn (string $key): string => __('agreements.variables.'.str_replace('.', '_', $key)), $missing))]];
         }
 
-        foreach ($agreement->printLocales() as $locale) {
+        foreach ($agreement->isBlockBased() ? $this->composer->lint($agreement->blocks) : [] as $lint) {
+            $errors[] = ['key' => 'template_'.$lint['key'], 'params' => $lint['params']];
+        }
+
+        // A block-based agreement carries its own text in every print language (BlockComposer).
+        foreach ($agreement->isBlockBased() ? [] : $agreement->printLocales() as $locale) {
             $version = $this->templateVersion($agreement, $locale);
 
             if ($version === null) {
@@ -56,7 +61,12 @@ class AgreementValidator
             $errors[] = ['key' => 'signatory_invalid', 'params' => []];
         }
 
-        if ($agreement->kind === AgreementKind::Order && $agreement->order !== null
+        // With a goods table imported from Excel the value follows that table, not the order.
+        if ($agreement->lines !== null) {
+            if ($agreement->value_minor !== (int) $agreement->lines['gross'] || $agreement->currency !== $agreement->lines['currency']) {
+                $errors[] = ['key' => 'value_mismatch_lines', 'params' => []];
+            }
+        } elseif ($agreement->kind === AgreementKind::Order && $agreement->order !== null
             && ($agreement->value_minor !== $agreement->order->gross_minor || $agreement->currency !== $agreement->order->currency)) {
             $errors[] = ['key' => 'value_mismatch', 'params' => []];
         }
@@ -67,7 +77,11 @@ class AgreementValidator
     /**
      * Why the agreement needs review by an approver (not the preparer).
      *
-     * @return list<string> codes: clauses_changed, payment_terms, high_value
+     * A block-based agreement is non-standard (`blocks_changed`) when a block was edited by hand or
+     * the list of blocks differs from the template (a block removed or added). Choosing another
+     * library variant or reordering blocks stays standard: variants are approved texts.
+     *
+     * @return list<string> codes: clauses_changed, blocks_changed, payment_terms, high_value
      */
     public function nonStandardReasons(Agreement $agreement): array
     {
@@ -80,6 +94,17 @@ class AgreementValidator
                 $reasons[] = 'clauses_changed';
 
                 break;
+            }
+        }
+
+        if ($agreement->isBlockBased()) {
+            $codes = array_column($agreement->blocks, 'code');
+            $expected = $version?->blocks ?? $codes;
+            sort($codes);
+            sort($expected);
+
+            if ($codes !== $expected || in_array(true, array_column($agreement->blocks, 'edited'), true)) {
+                $reasons[] = 'blocks_changed';
             }
         }
 

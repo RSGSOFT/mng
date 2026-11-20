@@ -175,6 +175,17 @@
             </ul>
             @can('create', \App\Models\Agreement::class)
                 @unless ($customer->trashed())
+                    @if ($this->agreementTemplates->count() > 1)
+                        <div class="mt-3 max-w-sm">
+                            <label for="framework-template" class="form-label">{{ __('agreements.fields.template') }}</label>
+                            <select wire:model="agreementTemplateId" id="framework-template" class="form-input" data-agreement-template>
+                                <option value="">{{ __('agreements.constructor.default_template') }}</option>
+                                @foreach ($this->agreementTemplates as $agreementTemplate)
+                                    <option value="{{ $agreementTemplate->id }}">{{ $agreementTemplate->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                     <button type="button" wire:click="generateFramework" class="btn btn-secondary btn-sm mt-3" data-action="new-framework">{{ __('customers.finance.new_framework') }}</button>
                 @endunless
             @endcan

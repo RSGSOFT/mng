@@ -5,12 +5,15 @@ namespace App\Livewire\Settings;
 use App\Actions\Agreements\ManageAgreementTemplates;
 use App\Enums\Locale;
 use App\Enums\TemplateStatus;
+use App\Models\AgreementBlock;
 use App\Models\AgreementTemplate;
 use App\Models\AgreementTemplateVersion;
 use App\Services\Agreements\AgreementVariables;
+use App\Services\Agreements\BlockComposer;
 use App\Services\Agreements\Exceptions\AgreementActionException;
 use App\Services\Agreements\TemplateRenderer;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -21,6 +24,10 @@ use Livewire\Component;
  * Edit one template's text per language (Spec 06 7.8, DEC-10): the draft body (HTML subset with
  * `{{ group.key }}` placeholders and `{{#clause:code}}…{{/clause}}` blocks), its optional clauses,
  * live lint and preview with sample data, publish. Published versions are read-only.
+ *
+ * Agreement constructor: a draft can instead be built from library blocks ("block mode"): an
+ * ordered list of block codes, added, removed and moved up or down here; the text then comes from
+ * the blocks' variants in this language.
  */
 #[Layout('layouts.app')]
 class AgreementTemplateEditor extends Component
@@ -37,6 +44,13 @@ class AgreementTemplateEditor extends Component
     public array $clauses = [];
 
     public bool $isActive = true;
+
+    public bool $blockMode = false;
+
+    /** @var list<string> */
+    public array $blockCodes = [];
+
+    public string $blockToAdd = '';
 
     public function mount(AgreementTemplate $template): void
     {
@@ -71,7 +85,68 @@ class AgreementTemplateEditor extends Component
     #[Computed]
     public function lint(): array
     {
-        return app(TemplateRenderer::class)->lint($this->body, array_column($this->clauses, 'code'));
+        return $this->blockMode
+            ? app(BlockComposer::class)->lintCodes($this->blockCodes, $this->locale)
+            : app(TemplateRenderer::class)->lint($this->body, array_column($this->clauses, 'code'));
+    }
+
+    /**
+     * The library, keyed by code, for block mode.
+     *
+     * @return Collection<string, AgreementBlock>
+     */
+    #[Computed]
+    public function library(): Collection
+    {
+        return AgreementBlock::query()->with('variants')->orderBy('position')->orderBy('id')->get()->keyBy('code');
+    }
+
+    public function setBlockMode(bool $on): void
+    {
+        $this->authorize('manage', AgreementTemplate::class);
+        $this->blockMode = $on;
+        $this->resetValidation();
+        unset($this->lint);
+    }
+
+    public function addBlock(): void
+    {
+        $this->authorize('manage', AgreementTemplate::class);
+        $block = $this->library->get($this->blockToAdd);
+
+        if ($block !== null && $block->is_active && ! in_array($block->code, $this->blockCodes, true)) {
+            $this->blockCodes[] = $block->code;
+        }
+
+        $this->blockToAdd = '';
+        unset($this->lint);
+    }
+
+    public function removeBlock(int $index): void
+    {
+        $this->authorize('manage', AgreementTemplate::class);
+        unset($this->blockCodes[$index]);
+        $this->blockCodes = array_values($this->blockCodes);
+        unset($this->lint);
+    }
+
+    public function moveBlockUp(int $index): void
+    {
+        $this->moveBlock($index, $index - 1);
+    }
+
+    public function moveBlockDown(int $index): void
+    {
+        $this->moveBlock($index, $index + 1);
+    }
+
+    protected function moveBlock(int $index, int $target): void
+    {
+        $this->authorize('manage', AgreementTemplate::class);
+
+        if (isset($this->blockCodes[$index], $this->blockCodes[$target])) {
+            [$this->blockCodes[$index], $this->blockCodes[$target]] = [$this->blockCodes[$target], $this->blockCodes[$index]];
+        }
     }
 
     public function switchLocale(string $locale): void
@@ -96,7 +171,7 @@ class AgreementTemplateEditor extends Component
     {
         $this->authorize('manage', AgreementTemplate::class);
         $this->validateDraft();
-        $manage->saveDraft($this->template, $this->locale, $this->body, $this->normalizedClauses());
+        $manage->saveDraft($this->template, $this->locale, $this->body, $this->normalizedClauses(), $this->blockMode ? $this->blockCodes : null);
         $this->refresh();
         session()->flash('status', __('agreements.templates.draft_saved'));
     }
@@ -105,7 +180,7 @@ class AgreementTemplateEditor extends Component
     {
         $this->authorize('manage', AgreementTemplate::class);
         $this->validateDraft();
-        $draft = $manage->saveDraft($this->template, $this->locale, $this->body, $this->normalizedClauses());
+        $draft = $manage->saveDraft($this->template, $this->locale, $this->body, $this->normalizedClauses(), $this->blockMode ? $this->blockCodes : null);
 
         try {
             $manage->publish($draft, auth()->user());
@@ -143,6 +218,15 @@ class AgreementTemplateEditor extends Component
 
     protected function validateDraft(): void
     {
+        if ($this->blockMode) {
+            $this->validate([
+                'blockCodes' => ['required', 'array', 'min:1'],
+                'blockCodes.*' => ['string', 'distinct', 'exists:agreement_blocks,code'],
+            ], [], ['blockCodes' => __('agreements.templates.blocks'), 'blockCodes.*' => __('agreements.templates.blocks')]);
+
+            return;
+        }
+
         $this->validate([
             'body' => ['required', 'string', 'max:200000'],
             'clauses.*.code' => ['required', 'regex:/^[a-z0-9_]+$/', 'distinct'],
@@ -166,12 +250,15 @@ class AgreementTemplateEditor extends Component
     {
         $source = $this->draft ?? $this->published;
         $this->body = (string) ($source?->body ?? '');
+        $this->blockMode = $source?->blocks !== null;
+        $this->blockCodes = array_values($source?->blocks ?? []);
+        $this->blockToAdd = '';
         $this->clauses = array_values(array_map(fn (array $clause): array => ['code' => (string) $clause['code'], 'label' => (string) $clause['label'], 'default' => (bool) ($clause['default'] ?? false)], $source?->clauses ?? []));
     }
 
     protected function refresh(): void
     {
-        unset($this->template, $this->published, $this->draft, $this->lint);
+        unset($this->template, $this->published, $this->draft, $this->lint, $this->library);
     }
 
     public function render(): View

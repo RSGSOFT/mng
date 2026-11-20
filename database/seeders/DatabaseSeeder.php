@@ -68,6 +68,7 @@ class DatabaseSeeder extends Seeder
             CustomerDemoSeeder::class,
             CompanyDemoSeeder::class,
             AgreementTemplateSeeder::class,
+            AgreementBlockSeeder::class,
             OfferDemoSeeder::class,
             LeadDemoSeeder::class,
             IntegrationTokenDemoSeeder::class,
