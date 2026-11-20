@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>RSG:pos — настройки</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0b6e4f}a:hover{color:#085a41}
+</style>
+</helmet>
+<div style="width: 1366px; height: 768px; display: flex; flex-direction: column; background: #eef0ea; color: #17211d; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 13.5px; overflow: hidden">
+  <header style="height: 52px; flex: none; display: flex; align-items: center; gap: 20px; padding: 0 20px; background: #ffffff; border-bottom: 1px solid #d9ded6">
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #d9ded6; border-radius: 8px; color: #17211d; text-decoration: none; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Касса</a>
+    <div style="font-family: 'Barlow Semi Condensed', Bahnschrift, sans-serif; font-size: 23px; font-weight: 700; letter-spacing: 0.02em"><span style="color: #e51932">RSG</span>:pos</div>
+    <h1 style="margin: 0; font-size: 18px">Настройки</h1>
+  </header>
+
+  <div style="flex: 1; min-height: 0; padding: 16px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start">
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #ffffff; border: 1px solid #d9ded6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 15px">Касса</h2>
+        <div style="display: flex; justify-content: space-between"><span style="color: #5d6a63">Название</span><b>Касса 1</b></div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #5d6a63">Пользователь 1С</span><span style="display: flex; gap: 10px; align-items: center"><b>kassir1</b><button style="height: 30px; padding: 0 10px; border: 1px solid #c9cfc5; border-radius: 6px; background: #ffffff; font: inherit; color: #7a1a12; font-weight: 600">Выйти</button></span></div>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d9ded6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 15px">Оплата</h2>
+        <label style="display: flex; justify-content: space-between; align-items: center">Наличные <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #0b6e4f"></label>
+        <label style="display: flex; justify-content: space-between; align-items: center">Карта <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #0b6e4f"></label>
+        <label style="display: flex; justify-content: space-between; align-items: center; color: #8a958f">UzQR <input type="checkbox" disabled style="width: 18px; height: 18px"></label>
+        <span style="font-size: 12px; color: #5d6a63">UzQR API ещё не подключён</span>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d9ded6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 15px">Экран и язык</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #5d6a63">Масштаб интерфейса</span>
+          <div role="group" aria-label="Масштаб" style="display: flex; border: 1px solid #c9cfc5; border-radius: 8px; overflow: hidden">
+            <button style="height: 30px; padding: 0 10px; border: 0; background: #ffffff; font: inherit; color: #17211d">80%</button><button style="height: 30px; padding: 0 10px; border: 0; background: #ffffff; font: inherit; color: #17211d">90%</button><button style="height: 30px; padding: 0 10px; border: 0; background: #17211d; color: #ffffff; font: inherit; font-weight: 600">100%</button><button style="height: 30px; padding: 0 10px; border: 0; background: #ffffff; font: inherit; color: #17211d">110%</button>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #5d6a63">Язык</span>
+          <div role="group" aria-label="Язык" style="display: flex; border: 1px solid #c9cfc5; border-radius: 8px; overflow: hidden">
+            <button style="height: 30px; padding: 0 12px; border: 0; background: #17211d; color: #ffffff; font: inherit; font-weight: 600">Русский</button><button style="height: 30px; padding: 0 12px; border: 0; background: #ffffff; font: inherit; color: #17211d">O‘zbekcha</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #ffffff; border: 1px solid #d9ded6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 15px">Синхронизация</h2>
+      <div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid #eceee8">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #5d6a63">База</span><span style="display: flex; gap: 10px; align-items: center"><b>demo</b><a href="BaseChange.dc.html" aria-disabled="{{pending}}" style="height: 30px; padding: 0 10px; display: flex; align-items: center; border: 1px solid #c9cfc5; border-radius: 6px; text-decoration: none; font-weight: 600; color: {{baseBtn}}">Изменить</a></span></div>
+        <sc-if value="{{pending}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #8a5300">Есть неотправленные продажи (2). Сначала отправьте их на странице «Продажи».</span></sc-if>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 4px; color: #5d6a63">Склад<select style="height: 36px; padding: 0 8px; border: 1px solid #c9cfc5; border-radius: 8px; font: inherit; color: #17211d; background: #ffffff"><option>Торговый зал</option></select></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; color: #5d6a63">Фирма<select style="height: 36px; padding: 0 8px; border: 1px solid #c9cfc5; border-radius: 8px; font: inherit; color: #17211d; background: #ffffff"><option>Фирма 1</option></select></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; color: #5d6a63">Категория цен<select style="height: 36px; padding: 0 8px; border: 1px solid #c9cfc5; border-radius: 8px; font: inherit; color: #17211d; background: #ffffff"><option>Розничная</option></select></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; color: #5d6a63">Валюта<select style="height: 36px; padding: 0 8px; border: 1px solid #c9cfc5; border-radius: 8px; font: inherit; color: #17211d; background: #ffffff"><option>сум</option></select></label>
+      <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #5d6a63">Покупатель по умолчанию</span><span style="display: flex; gap: 10px; align-items: center"><b>Розничный покупатель</b><button style="height: 30px; padding: 0 10px; border: 1px solid #c9cfc5; border-radius: 6px; background: #ffffff; font: inherit; font-weight: 600; color: #17211d">Выбрать</button></span></div>
+      <p style="margin: 0; padding: 8px 10px; border-radius: 6px; background: #f6f7f3; font-size: 12px; color: #5d6a63; line-height: 1.4">Продажа → Счёт в ДАЛИОН. Проводится, если у покупателя есть договор; иначе сохраняется непроведённым.</p>
+      <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #5d6a63">Последняя синхронизация</span><b>сегодня 10:42 · 2 914 товаров</b></div>
+      <div style="display: flex; justify-content: space-between; align-items: center"><span style="color: #5d6a63">Интервал</span><span>каждые <b>2 ч</b></span></div>
+      <div style="display: flex; gap: 8px">
+        <button style="flex: 1; height: 36px; border: 0; border-radius: 8px; background: #0b6e4f; color: #ffffff; font: inherit; font-weight: 600">Синхронизировать</button>
+        <button style="height: 36px; padding: 0 12px; border: 1px solid #e3c4bf; border-radius: 8px; background: #ffffff; color: #7a1a12; font: inherit; font-weight: 600">Очистить данные кассы</button>
+      </div>
+    </section>
+
+    <section style="background: #ffffff; border: 1px solid #d9ded6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 15px">Дисплей покупателя Hemi</h2>
+      <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: #dff0e8; color: #085a41; font-weight: 600"><span style="width: 8px; height: 8px; border-radius: 4px; background: #0b6e4f"></span>Подключён · Порт: USB 1A86:7523 (CH340)</div>
+      <div style="display: flex; gap: 8px">
+        <button style="flex: 1; height: 34px; border: 1px solid #c9cfc5; border-radius: 8px; background: #ffffff; font: inherit; font-weight: 600; color: #17211d">Сменить порт</button>
+        <button style="flex: 1; height: 34px; border: 1px solid #c9cfc5; border-radius: 8px; background: #ffffff; font: inherit; font-weight: 600; color: #17211d">Отключить</button>
+      </div>
+      <label style="display: flex; justify-content: space-between; align-items: center">Подключать автоматически <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #0b6e4f"></label>
+      <label style="display: flex; flex-direction: column; gap: 4px; color: #5d6a63">Громкость<input type="range" value="60" style="accent-color: #0b6e4f"></label>
+      <label style="display: flex; justify-content: space-between; align-items: center; color: #5d6a63">Показ QR, сек<input value="60" style="width: 64px; height: 30px; padding: 0 8px; border: 1px solid #c9cfc5; border-radius: 6px; font: inherit; color: #17211d; text-align: right"></label>
+      <button style="height: 34px; border: 1px solid #c9cfc5; border-radius: 8px; background: #ffffff; font: inherit; color: #17211d">Проверка дисплея</button>
+      <pre style="margin: 0; padding: 8px 10px; border-radius: 6px; background: #17211d; color: #c9d4ce; font-size: 11.5px; line-height: 1.5; white-space: pre-wrap">10:51:02 total 187 000
+10:50:40 line Курага турецкая ×2
+10:42:15 connected CH340</pre>
+      <span style="font-size: 12px; color: #5d6a63">Web Serial работает в Chrome/Edge только по HTTPS.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pending":{"editor":"boolean","default":true},"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pending = this.props.pending ?? true;
+    return { pending, baseBtn: pending ? '#9aa39e' : '#17211d' };
+  }
+}
+</script>
+</body>
+</html>

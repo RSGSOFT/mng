@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>RSG:pos — касса</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0b6e4f}a:hover{color:#085a41}
+</style>
+</helmet>
+<div style="width: 1366px; height: 768px; display: flex; flex-direction: column; background: #eef0ea; color: #17211d; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 14px; overflow: hidden">
+
+  <header style="height: 52px; flex: none; display: flex; align-items: center; gap: 28px; padding: 0 20px; background: #ffffff; border-bottom: 1px solid #d9ded6">
+    <div style="font-family: 'Barlow Semi Condensed', Bahnschrift, sans-serif; font-size: 23px; font-weight: 700; letter-spacing: 0.02em"><span style="color: #e51932">RSG</span>:pos</div>
+    <dl style="display: flex; gap: 24px; margin: 0">
+      <div><dt style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #5d6a63">Касса</dt><dd style="margin: 0; font-weight: 600">Касса 1</dd></div>
+      <div><dt style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #5d6a63">Склад</dt><dd style="margin: 0; font-weight: 600">Торговый зал</dd></div>
+      <div><dt style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #5d6a63">Кассир</dt><dd style="margin: 0; font-weight: 600">kassir1</dd></div>
+    </dl>
+    <div style="flex: 1"></div>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; line-height: 1.25; color: #5d6a63"><span>Синхронизация</span><b style="color: #17211d; font-size: 13px; font-variant-numeric: tabular-nums">сегодня 10:42</b></div>
+    <button style="height: 36px; padding: 0 14px; border: 1px solid #17211d; border-radius: 8px; background: #ffffff; font: inherit; font-weight: 600; color: #17211d; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 4v5h-5M3 20v-5h5"/></svg>Синхронизировать</button>
+    <a href="Sales.dc.html" style="height: 36px; padding: 0 14px; border-radius: 8px; display: flex; align-items: center; font-weight: 600; color: #17211d; text-decoration: none; border: 1px solid #d9ded6">Продажи</a>
+    <a href="Settings.dc.html" aria-label="Настройки" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #17211d; border: 1px solid #d9ded6"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+  </header>
+
+  <div style="height: 34px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 20px; background: #fbecd2; color: #6e3d00; font-size: 13px; border-bottom: 1px solid #ecd3a8">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <span><b>2 продажи не отправлены в ДАЛИОН.</b> Касса продолжает работать; отправка повторится автоматически.</span>
+    <a href="Sales.dc.html" style="margin-left: auto; font-weight: 600; color: #6e3d00">Открыть продажи</a>
+  </div>
+
+  <div style="flex: 1; min-height: 0; display: flex">
+    <section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px">
+      <div style="display: flex; gap: 10px; align-items: center">
+        <label style="flex: 1; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 12px; background: #ffffff; border: 1px solid #c9cfc5; border-radius: 8px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5d6a63" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Поиск</span>
+          <input placeholder="Название, артикул, код или цена — F2" style="flex: 1; border: 0; outline: none; font: inherit; background: transparent; color: #17211d">
+        </label>
+        <div role="group" aria-label="Вид каталога" style="display: flex; border: 1px solid #c9cfc5; border-radius: 8px; overflow: hidden; height: 40px">
+          <button style="padding: 0 14px; border: 0; font: inherit; font-weight: 600; background: #17211d; color: #ffffff">Список</button>
+          <button style="padding: 0 14px; border: 0; font: inherit; background: #ffffff; color: #17211d">Карточки</button>
+        </div>
+      </div>
+
+      <nav aria-label="Папки" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5d6a63">
+        <a href="#" style="color: #0b6e4f; font-weight: 600">Каталог</a><span>›</span><span style="color: #17211d; font-weight: 600">Сухофрукты</span>
+      </nav>
+
+      <div style="flex: 1; min-height: 0; background: #ffffff; border: 1px solid #d9ded6; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px 48px 80px 104px; gap: 12px; padding: 0 16px; height: 34px; align-items: center; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5d6a63; border-bottom: 1px solid #d9ded6; background: #f6f7f3">
+          <span>Наименование</span><span>Артикул</span><span>Ед.</span><span style="text-align: right">Остаток</span><span style="text-align: right">Цена, сум</span>
+        </div>
+        <sc-for list="{{folders}}" as="f" hint-placeholder-count="2">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px 48px 80px 104px; gap: 12px; padding: 0 16px; height: 40px; align-items: center; border-bottom: 1px solid #eceee8">
+            <span style="display: flex; align-items: center; gap: 10px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="#dff0e8" stroke="#0b6e4f" stroke-width="1.8" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>{{f.name}}</span><span></span><span></span><span style="text-align: right; color: #5d6a63; font-size: 12px">{{f.count}}</span><span></span>
+          </div>
+        </sc-for>
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="8">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px 48px 80px 104px; gap: 12px; padding: 0 16px; height: 40px; align-items: center; border-bottom: 1px solid #eceee8; background: {{it.bg}}">
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.name}}</span>
+            <span style="color: #5d6a63; font-size: 13px">{{it.art}}</span>
+            <span style="color: #5d6a63; font-size: 13px">{{it.unit}}</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums; color: {{it.stockColor}}">{{it.stock}}</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{it.price}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <aside style="width: 460px; flex: none; display: flex; flex-direction: column; background: #17211d; color: #f1f4ee">
+      <div style="padding: 16px 20px 12px; display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #33423b">
+        <div style="font-family: 'Barlow Semi Condensed', Bahnschrift, sans-serif; font-size: 22px; font-weight: 600; letter-spacing: 0.02em">{{title}}</div>
+        <span style="font-size: 12px; color: #9aa8a0">{{meta}}</span>
+      </div>
+      <div style="padding: 10px 20px; display: flex; align-items: center; gap: 10px; background: #212d28; border-bottom: 1px solid #33423b">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9aa8a0" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <div style="flex: 1; min-width: 0"><div style="font-size: 11px; color: #9aa8a0; text-transform: uppercase; letter-spacing: 0.08em">Покупатель</div><div style="font-weight: 600">Розничный покупатель</div></div>
+        <a href="Customer.dc.html" style="color: #9fd9c1; font-weight: 600; font-size: 13px">Изменить · F4</a>
+      </div>
+      <div style="flex: 1; min-height: 0; overflow: hidden; padding: 4px 0">
+        <sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+          <div style="padding: 10px 20px; border-bottom: 1px solid #2a3832; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px">
+            <span style="font-weight: 600; line-height: 1.3">{{l.name}}</span>
+            <span style="font-weight: 600; font-variant-numeric: tabular-nums; text-align: right">{{l.sum}}</span>
+            <span style="font-size: 12.5px; color: #9aa8a0; font-variant-numeric: tabular-nums">{{l.calc}} <s style="color: #7d8b83">{{l.base}}</s></span>
+            <span style="font-size: 12px; color: #f0c27a; text-align: right">{{l.note}}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 48px 32px; text-align: center; color: #9aa8a0; line-height: 1.5">Отсканируйте товар или выберите его в каталоге — чек откроется с первой позиции.</div>
+        </sc-if>
+      </div>
+      <div style="padding: 14px 20px 18px; border-top: 1px solid #33423b; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between">
+          <span style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #9aa8a0">Итого</span>
+          <span style="font-family: 'Barlow Semi Condensed', Bahnschrift, sans-serif; font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums">{{total}} <span style="font-size: 18px; color: #9aa8a0">сум</span></span>
+        </div>
+        <div style="font-size: 12.5px; color: #9aa8a0; text-align: right; margin-top: -8px">в т.ч. НДС 12%: {{vat}} сум</div>
+        <div style="display: flex; gap: 8px">
+          <button style="flex: 1; height: 44px; border-radius: 8px; border: 1px solid #4a5b53; background: transparent; color: #f1f4ee; font: inherit; font-weight: 600">Отложить</button>
+          <button disabled="{{heldDisabled}}" style="flex: 1; height: 44px; border-radius: 8px; border: 1px solid {{heldBorder}}; background: transparent; color: {{heldColor}}; font: inherit; font-weight: 600">Отложенные <span style="display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: {{heldBadge}}; color: #ffffff; font-size: 12px">2</span></button>
+        </div>
+        <a href="Payment.dc.html" style="height: 56px; border-radius: 8px; opacity: {{payOpacity}}; background: #1f9a6f; color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 18px; font-weight: 700; text-decoration: none">Оплата <span style="font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,0.18)">F9</span></a>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"empty":{"editor":"boolean","default":false},"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const items = [
+      { name: 'Финики Меджул королевские, отборные, упаковка 1 кг', art: 'AJ-1001', unit: 'шт', stock: '24', price: '98 000' },
+      { name: 'Финики Аджва Медина премиум, коробка 500 г', art: 'AJ-1002', unit: 'шт', stock: '12', price: '145 000' },
+      { name: 'Курага турецкая отборная без косточки 500 г', art: 'AJ-1010', unit: 'шт', stock: '40', price: '32 000', selected: true },
+      { name: 'Изюм золотистый узбекский', art: 'AJ-1020', unit: 'кг', stock: '18,5', price: '46 000' },
+      { name: 'Чернослив без косточки калифорнийский 400 г', art: 'AJ-1031', unit: 'шт', stock: '0', price: '38 000', out: true },
+      { name: 'Инжир сушёный натуральный 300 г', art: 'AJ-1040', unit: 'шт', stock: '15', price: '54 000' },
+      { name: 'Смесь сухофруктов «Восточная» весовая', art: 'AJ-1099', unit: 'кг', stock: '7,2', price: '72 000' },
+      { name: 'Финики Деглет Нур на ветке 1 кг', art: 'AJ-1005', unit: 'шт', stock: '9', price: '64 000' },
+      { name: 'Груша сушёная домашняя 250 г', art: 'AJ-1052', unit: 'шт', stock: '21', price: '27 000' }
+    ].map((i) => ({ ...i, bg: i.selected ? '#eef7f2' : '#ffffff', stockColor: i.out ? '#a02818' : '#17211d' }));
+    const empty = this.props.empty ?? false;
+    return {
+      empty,
+      title: empty ? 'Новый чек' : 'Чек Ч-000124',
+      meta: empty ? 'нет позиций' : '10:51 · 3 позиции',
+      total: empty ? '0' : '187 000',
+      vat: empty ? '0' : '20 036',
+      heldDisabled: !empty,
+      heldBorder: empty ? '#f0c27a' : '#33423b',
+      heldColor: empty ? '#f0c27a' : '#6f7d76',
+      heldBadge: empty ? '#a35a00' : '#33423b',
+      payOpacity: empty ? 0.35 : 1,
+      folders: [{ name: 'Финики', count: '14 товаров' }, { name: 'Орехи', count: '22 товара' }],
+      items,
+      lines: empty ? [] : [
+        { name: 'Финики Меджул королевские, отборные, упаковка 1 кг', sum: '98 000', calc: '1 шт × 98 000', base: '', note: '' },
+        { name: 'Курага турецкая отборная без косточки 500 г', sum: '64 000', calc: '2 шт × 32 000', base: '', note: '' },
+        { name: 'Миндаль жареный солёный 250 г', sum: '25 000', calc: '1 шт × 25 000', base: '28 000', note: 'скидка 10,71%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

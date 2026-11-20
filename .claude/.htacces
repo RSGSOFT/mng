@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=rservice_db
+DB_USERNAME=rservice_db
+DB_PASSWORD=CPTsfXCWNVj66REkVM82

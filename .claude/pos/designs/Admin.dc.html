@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>RSG:pos — админ: кассы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0b6e4f}a:hover{color:#085a41}
+</style>
+</helmet>
+<div style="width: 1366px; height: 768px; display: flex; background: #eef0ea; color: #17211d; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 14px; overflow: hidden">
+  <nav aria-label="Админ" style="width: 220px; flex: none; background: #17211d; color: #f1f4ee; padding: 20px 14px; display: flex; flex-direction: column; gap: 4px">
+    <div style="font-family: 'Barlow Semi Condensed', Bahnschrift, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 0.02em; padding: 0 8px 16px"><span style="color: #e51932">RSG</span>:pos <span style="font-size: 13px; color: #9aa8a0; font-weight: 500">admin</span></div>
+    <a href="#" style="padding: 10px 10px; border-radius: 8px; background: #212d28; color: #ffffff; text-decoration: none; font-weight: 600">Кассы</a>
+    <a href="#" style="padding: 10px 10px; border-radius: 8px; color: #c9d4ce; text-decoration: none">Базы ДАЛИОН</a>
+    <a href="#" style="padding: 10px 10px; border-radius: 8px; color: #c9d4ce; text-decoration: none">Кассиры</a>
+    <a href="#" style="padding: 10px 10px; border-radius: 8px; color: #c9d4ce; text-decoration: none">Журнал синхронизации</a>
+    <div style="flex: 1"></div>
+    <span style="padding: 0 10px; font-size: 12px; color: #9aa8a0">admin · Выйти</span>
+  </nav>
+  <main style="flex: 1; min-width: 0; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <h1 style="margin: 0; font-size: 22px">Кассы</h1>
+      <div style="flex: 1"></div>
+      <button style="height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #0b6e4f; color: #ffffff; font: inherit; font-weight: 600">Новая касса</button>
+    </div>
+    <div style="background: #ffffff; border: 1px solid #d9ded6; border-radius: 8px; overflow: hidden">
+      <div style="display: grid; grid-template-columns: 140px 90px minmax(0, 1fr) 150px 170px 190px; gap: 12px; padding: 0 16px; height: 36px; align-items: center; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #5d6a63; border-bottom: 1px solid #d9ded6; background: #f6f7f3">
+        <span>Касса</span><span>База</span><span>Склад · Категория цен</span><span>Последняя синхр.</span><span>Неотправлено</span><span>Браузер</span>
+      </div>
+      <sc-for list="{{tills}}" as="t" hint-placeholder-count="3">
+        <div style="display: grid; grid-template-columns: 140px 90px minmax(0, 1fr) 150px 170px 190px; gap: 12px; padding: 0 16px; min-height: 56px; align-items: center; border-bottom: 1px solid #eceee8">
+          <b>{{t.name}}</b>
+          <span>{{t.base}}</span>
+          <span style="color: #5d6a63">{{t.wh}}</span>
+          <span style="font-variant-numeric: tabular-nums; color: {{t.syncColor}}">{{t.sync}}</span>
+          <span style="align-self: center; justify-self: start; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: {{t.pBg}}; color: {{t.pFg}}">{{t.pending}}</span>
+          <button style="height: 34px; padding: 0 12px; border: 1px solid #c9cfc5; border-radius: 8px; background: #ffffff; font: inherit; font-weight: 600; color: #17211d">{{t.device}}</button>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 0; max-width: 720px; color: #5d6a63; font-size: 13px; line-height: 1.5">«Привязать этот браузер» сохраняет в браузере кассы подписанную cookie. Браузер без привязки видит на странице входа «Этот компьютер не привязан к кассе».</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tills = [
+      { name: 'Касса 1', base: 'demo', wh: 'Торговый зал · Розничная', sync: 'сегодня 10:42', pending: '2 продажи', p: true, device: 'Привязан · POS-01' },
+      { name: 'Касса 2', base: 'demo', wh: 'Торговый зал · Розничная', sync: 'сегодня 10:40', pending: 'нет', device: 'Привязан · POS-02' },
+      { name: 'Склад опт', base: 'demo', wh: 'ICETEC · Оптовая', sync: 'ошибка 09:15', err: true, pending: 'нет', device: 'Привязать этот браузер' }
+    ];
+    return { tills: tills.map((t) => ({ ...t, pBg: t.p ? '#fbecd2' : '#eef0ea', pFg: t.p ? '#6e3d00' : '#5d6a63', syncColor: t.err ? '#7a1a12' : '#17211d' })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+    "permissions": {
+        "deny": [
+            "Read(./node_modules/**)",
+            "Read(./public/build/**)",
+            "Read(./public/hot)",
+            "Read(./storage/framework/**)",
+            "Read(./storage/logs/**)",
+            "Read(./bootstrap/cache/**)",
+            "Read(./composer.lock)",
+            "Read(./package-lock.json)",
+            "Read(./database/database.sqlite)",
+            "Read(./.claude/pos/RSG-pos-Laravel-prompt.docx)"
+        ]
+    }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>RSG:pos — смена базы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0b6e4f}a:hover{color:#085a41}
+</style>
+</helmet>
+<div style="width: 1366px; height: 768px; position: relative; overflow: hidden; font-family: Inter, 'Segoe UI', system-ui, sans-serif; font-size: 14px; color: #17211d">
+  <dc-import name="Settings" pending="{{ false }}" hint-size="1366px,768px"></dc-import>
+  <div style="position: absolute; inset: 0; background: rgba(15,22,19,0.55); display: flex; align-items: center; justify-content: center">
+    <form role="dialog" aria-label="База ДАЛИОН" style="width: 480px; background: #ffffff; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); overflow: hidden">
+      <header style="padding: 18px 24px; border-bottom: 1px solid #d9ded6"><h2 style="margin: 0; font-size: 18px">База ДАЛИОН</h2></header>
+      <div style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Имя базы
+          <input value="shop2" style="height: 44px; padding: 0 12px; border: 2px solid #0b6e4f; border-radius: 8px; font: inherit; font-weight: 400; font-size: 15px; color: #17211d">
+        </label>
+        <span style="font-size: 12.5px; color: #5d6a63">Адрес: <code style="font-size: 12px">/shop2/odata/standard.odata</code></span>
+        <details>
+          <summary style="cursor: pointer; font-size: 13px; font-weight: 600; color: #0b6e4f">Дополнительно</summary>
+          <label style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600">Полный адрес OData
+            <input value="http://127.0.0.1/shop2/odata/standard.odata" style="height: 40px; padding: 0 12px; border: 1px solid #c9cfc5; border-radius: 8px; font: inherit; font-weight: 400; color: #17211d">
+          </label>
+        </details>
+        <p style="margin: 0; padding: 10px 12px; border-radius: 8px; background: #fbecd2; color: #6e3d00; font-size: 12.5px; line-height: 1.45">После смены базы касса загрузит всё заново: товары, цены, остатки, покупателей. Склад, фирму, категорию цен, валюту и покупателя по умолчанию нужно будет выбрать снова.</p>
+        <p role="alert" style="margin: 0; padding: 10px 12px; border-radius: 8px; background: #f3dcd8; color: #7a1a12; font-size: 12.5px">По адресу «/shop2/odata/standard.odata» нет OData ДАЛИОН. Проверьте адрес.</p>
+      </div>
+      <footer style="padding: 16px 24px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid #d9ded6; background: #f6f7f3">
+        <button type="button" style="height: 44px; padding: 0 18px; border: 1px solid #c9cfc5; border-radius: 8px; background: #ffffff; font: inherit; font-weight: 600; color: #17211d">Отмена</button>
+        <button type="submit" style="height: 44px; padding: 0 24px; border: 0; border-radius: 8px; background: #0b6e4f; color: #ffffff; font: inherit; font-weight: 700">Проверить и сохранить</button>
+      </footer>
+    </form>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

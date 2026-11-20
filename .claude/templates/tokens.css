@@ -1,0 +1,109 @@
+/*
+ * CRM design tokens: REFERENCE MIRROR of resources/css/app.css (Tailwind v4).
+ *
+ * Source of truth: resources/css/app.css. These tokens and classes are ALREADY in the app:
+ * do NOT paste this file into app.css, and never fork or rename a token in a view.
+ * If app.css changes, update this mirror (not the other way round).
+ *
+ * Runtime theme: admins can override 7 base tokens in Settings > Appearance
+ * (App\Enums\ThemeColor). partials/head.blade.php injects them as :root variables in a
+ * <style nonce="..."> block, so always use the token utilities (bg-brand-600, bg-sidebar,
+ * text-ink, border-line ...), never raw hex values, or the override will not reach your markup.
+ *
+ *   ThemeColor::Primary      -> --color-brand-600   (default #e51932, RSG logo red)
+ *   ThemeColor::PrimaryHover -> --color-brand-700   (default #c4142a)
+ *   ThemeColor::Sidebar      -> --color-sidebar     (default #d5d8de, silver)
+ *   ThemeColor::SidebarText  -> --color-sidebar-text(default #1f2937)
+ *   ThemeColor::Surface      -> --color-surface     (default #ffffff)
+ *   ThemeColor::Text         -> --color-ink         (default #1f2937)
+ *   ThemeColor::Border       -> --color-line        (default #c0c4cc)
+ *
+ * Contrast (WCAG 2.x, from app.css):
+ * - white on brand-600: 4.64:1 (AA, just). brand-700 as text on white or white on it: 6.0:1.
+ * - ink on white 14.7:1; muted on white 7.5:1.
+ * - sidebar-text on sidebar 10.2:1; sidebar-muted on sidebar 5.2:1.
+ * - brand-600 on silver sidebar is only 3.25:1: red is NEVER text on the sidebar. Active nav
+ *   is a white-on-red pill (4.64:1; the pill itself clears 3:1 as a non-text element).
+ * - Red text on white: use brand-700 (links, errors), not brand-600.
+ */
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Brand red scale. 600 = primary fill, 700 = hover and red text on white, 800 = alert text on brand-50. */
+    --color-brand-50: #fef2f3;   /* alert / row-hover tint (hover:bg-brand-50/40) */
+    --color-brand-100: #fde3e6;
+    --color-brand-200: #fbcbd1;
+    --color-brand-300: #f7a1ac;
+    --color-brand-400: #f16679;
+    --color-brand-500: #ea3a50;
+    --color-brand-600: #e51932;  /* primary buttons, active nav pill, focus ring, active tab underline */
+    --color-brand-700: #c4142a;  /* hover, links, .form-error text */
+    --color-brand-800: #9d1022;  /* text inside red alert boxes (on brand-50) */
+    --color-brand-900: #7d0f1d;
+    --color-brand-950: #45050d;
+
+    /* Text */
+    --color-ink: #1f2937;        /* headings, body, high-emphasis; also dark badge / .btn-dark fill */
+    --color-ink-soft: #374151;   /* .btn-dark hover */
+    --color-muted: #4b5563;      /* secondary text, hints, dt labels, placeholders */
+
+    /* Surfaces and lines */
+    --color-surface: #ffffff;    /* cards, inputs, topbar */
+    --color-canvas: #eef0f3;     /* page background (body) */
+    --color-line: #c0c4cc;       /* card borders, dividers */
+    --color-line-strong: #9aa0aa;/* input borders, .btn-secondary border, outline badge */
+
+    /* Sidebar (silver). Also used for table header rows and the "silver" badge tone. */
+    --color-sidebar: #d5d8de;
+    --color-sidebar-text: #1f2937;
+    --color-sidebar-muted: #4b5563;
+    --color-sidebar-line: #c0c4cc;
+}
+
+@layer base {
+    :root { color-scheme: light; }
+    body { @apply bg-canvas text-ink antialiased; }
+    :focus-visible { @apply outline-2 outline-offset-2 outline-brand-600; }
+    [x-cloak] { display: none !important; }
+}
+
+/*
+ * Component classes (the ONLY custom classes in the panel; everything else is utilities).
+ * There are no <x-button>, <x-input>, <x-card> or <x-table> components: use these classes.
+ */
+@layer components {
+    .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60; }
+    .btn-sm { @apply px-3 py-1 text-xs; }
+    .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800; }   /* main action, max 1-2 per area */
+    .btn-dark { @apply bg-ink text-white hover:bg-ink-soft; }                                /* settled / restore actions */
+    .btn-secondary { @apply border border-line-strong bg-surface text-ink hover:bg-neutral-100; } /* default action, cancel */
+    .btn-danger-outline { @apply border border-brand-600 bg-surface text-brand-700 hover:bg-brand-50; } /* archive, close, cancel order */
+
+    .form-label { @apply mb-1 block text-sm font-medium text-ink; }
+    .form-input { @apply block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-neutral-100 disabled:text-muted; }
+    .form-error { @apply mt-1 text-sm text-brand-700; }
+
+    .card { @apply rounded-lg border border-line bg-surface shadow-sm; }
+    .link { @apply font-medium text-brand-700 underline-offset-2 hover:underline; }
+
+    /* .agreement-text h1..hr: element styles for rendered agreement bodies (Spec 06 DEC-10). Print only. */
+}
+
+/*
+ * Print layout classes (inline <style nonce> in resources/views/layouts/print.blade.php, not app.css):
+ *   .print-sheet        A4 sheet (210mm, 15mm padding, print-color-adjust: exact)
+ *   .print-chrome       toolbar, hidden on paper
+ *   .print-avoid-break  break-inside: avoid (totals, signature blocks, table rows)
+ */
+
+/*
+ * Scale used by the panel (Tailwind defaults, no custom spacing/radius tokens):
+ *   Radius   rounded-md (controls, alerts), rounded-lg (.card), rounded-full (badges, avatar)
+ *   Type     record title text-2xl font-semibold tracking-tight; topbar h1 text-lg font-semibold;
+ *            section heading font-semibold (text-base); body text-sm; meta/dt/th text-xs
+ *   Spacing  page stack space-y-6; card padding p-6 (sections) / p-5 (panels) / p-4 (filter bar);
+ *            card header bar px-6 py-4; table cells px-4 py-3; form grid gap-4 or gap-5
+ *   Gutters  main px-4 py-6 sm:px-6 lg:px-8 (from layouts/app)
+ */
