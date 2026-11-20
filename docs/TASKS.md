@@ -13,7 +13,7 @@ Started 2026-11-20. The decisions behind every task are in `CLAUDE.md`; this fil
 ## Ready to build now (no 1C needed)
 
 - [ ] 1. Price checker: remove stock, add the item web link, show its QR code
-- [ ] 2. Roles: several roles per person, the new role list, no departments; a default role for new people (menu visible but disabled, no dashboard, only the instructions page works)
+- [ ] 2. Roles: several roles per person, the new role list (with project manager); departments kept only as a label, one per employee, giving no rights; a default role for new people (menu visible but disabled, no dashboard, only the instructions page works)
 - [ ] 3. Hide leads and offers from the menu
 - [ ] 4. Remove outside sharing: customer portal, bid links, shared offer links
 - [ ] 5. Remove the Telegram customer chat and the AI assistant; keep staff notifications
@@ -21,6 +21,7 @@ Started 2026-11-20. The decisions behind every task are in `CLAUDE.md`; this fil
 - [ ] 7. Remove write-offs, stock corrections and the stock comparison; keep shelf places
 - [ ] 8. Hide purchase prices from everyone except admin and director
 - [ ] 9. Tasks: one "my work" list for each employee
+- [ ] 9a. Projects: customer and internal projects per department, one owner per project, task board with columns, a finished project lives on as a "product", project tasks shown in "my work"
 - [ ] 10. Order PDF download (needs the owner's yes for one extra library)
 - [ ] 11. Label designer: long name, 1C code, QR link, operator may edit templates
 - [ ] 12. Order flow: three tracks, hand-over rule, trusted companies, part payments, discount alert
