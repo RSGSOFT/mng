@@ -22,18 +22,16 @@ The rules for all of it: the app only **reads** and **creates** in 1C. It never 
 | 2 | Units of items | `Catalog_ЕдиницыИзмерения` | not counted | Unit name and coefficient on a sale | `units` | On a schedule | Decided |
 | 3 | Barcodes | `InformationRegister_Штрихкоды` | 2,826 | Scanning at the till and the price checker | `item_barcodes` | On a schedule | Decided |
 | 4 | Sell prices | `InformationRegister_ЦеныНоменклатуры` | not counted | The one company sell price | price on `items` | On a schedule, often | Decided |
-| 5 | Purchase prices | same register, category «Закупочная» | not counted | Cost, visible only to admin and director | cost on `items` | On a schedule | Proposed |
+| 5 | Purchase prices | same register, the category the admin chooses as purchase price | not counted | Cost, visible only to admin and director | cost on `items` | On a schedule | Decided |
 | 6 | Stock | `AccumulationRegister_ОстаткиНоменклатуры` | not counted | Shown at the till and on orders | not stored | Live, when shown | Decided |
 | 7 | Customers | `Catalog_Контрагенты` | 886 | Orders, agreements, trusted companies | `partners` | On a schedule | Decided |
-| 8 | Customer contracts | `Catalog_ДоговорыКонтрагентов` | not counted | "Has a contract" → post the Счёт | to be added | On a schedule | Proposed |
-| 9 | Customer bank accounts | `Catalog_БанковскиеСчета`, `Catalog_Банки` | not counted | Buyer details in an agreement | `customer_bank_accounts` | On a schedule | To decide |
+| 8 | All customer contracts | `Catalog_ДоговорыКонтрагентов` | not counted | Shown on the customer card; "has a contract" → post the Счёт | to be added | On a schedule | Decided |
 | 10 | Warehouses | `Catalog_Склады` | 4 | Admin chooses the main warehouse | `warehouses` | Daily | Decided |
 | 11 | Firms | `Catalog_Фирмы` | 2 | Admin chooses the firm | a setting | Daily | Decided |
 | 12 | Price categories | `Catalog_КатегорииЦен` | 4 | Admin chooses the sell price | a setting | Daily | Decided |
 | 13 | Currencies | `Catalog_Валюты` | 5 | Currency of the Счёт | a setting | Daily | Decided |
 | 14 | Goods arrivals | `Document_ПриходнаяНакладная` | not counted | Task to enter serial numbers | `goods_receipts` | On a schedule | Decided |
 | 15 | The Счёт, read back | `Document_Счет` | not counted | 1C number and "posted" on our order | `orders` | After sending, then daily | Decided |
-| 16 | 1C users and employees | `Catalog_Пользователи`, `Catalog_Сотрудники` | not counted | Prepare the employee list, match authors | `users` | Daily | Proposed |
 | 17 | Shipment documents | `Document_РасходнаяНакладная` | not counted | Tick "written off in 1C" automatically | to be added | On a schedule | Later |
 | 18 | Tax classifier codes | `Catalog_Тасниф`, `Catalog_ТаснифУБ` | not counted | Fiscal receipts (HIPPO) | to be added | Daily | Later |
 | 19 | Reserves in 1C | `AccumulationRegister_РезервыНоменклатуры` | not counted | Only to check if a posted Счёт reserves stock | none | One-time check | To check |
@@ -50,6 +48,8 @@ The rules for all of it: the app only **reads** and **creates** in 1C. It never 
 
 | What | 1C object | Why not |
 |---|---|---|
+| Customer bank accounts | `Catalog_БанковскиеСчета`, `Catalog_Банки` | The owner says 1C has no bank data for customers; bank details are typed in this app |
+| 1C user list | `Catalog_Пользователи` (4 users in the demo base), `Catalog_Сотрудники` | A person is added to this app at their first sign-in; the list is not loaded. It contains no passwords (checked) |
 | Item pictures | `Catalog_ХранилищеДополнительнойИнформации`, item field `ОсновноеИзображение_Key` | Pictures are uploaded in this app |
 | Item characteristics | `Catalog_ХарактеристикиНоменклатуры` | Not in version 1; empty in the demo base |
 | Promotion prices | `InformationRegister_ЦеныНоменклатурыПоАкции` | No old-price element on tags for now |
@@ -165,7 +165,7 @@ Kept only in this app: trusted mark, days to pay, maximum debt, contact people, 
 | `ЧислоДнейЗадолженности` | Days of allowed debt |
 | `Статус`, `ВидДоговора` | Status and kind |
 
-### 2.8 Bank accounts — `Catalog_БанковскиеСчета`, `Catalog_Банки`
+### 2.8 Bank accounts — `Catalog_БанковскиеСчета`, `Catalog_Банки` (not loaded; kept for reference)
 
 | 1C field | Meaning |
 |---|---|
@@ -190,9 +190,9 @@ Demo base values: warehouses ICETEC, Списание, Основные сред
 | `Товары` → `Номенклатура_Key`, `Количество`, `ЕдиницаИзмерения_Key`, `Коэффициент` | What arrived and how many |
 | `Товары` → `Цена`, `Сумма` | Purchase price: shown only to admin and director |
 
-### 2.11 1C users and employees — `Catalog_Пользователи`, `Catalog_Сотрудники`
+### 2.11 1C users — `Catalog_Пользователи` (not loaded; kept for reference)
 
-`Catalog_Пользователи`: `Ref_Key`, `Description`, `Сотрудник_Key`, `DeletionMark`. Sign-in itself does not use this list: the app checks the login and password by making a request to 1C. The list would only help the admin prepare roles in advance and show who the author of a 1C document is. The fields of `Catalog_Сотрудники` are not read yet.
+`Catalog_Пользователи`: `Ref_Key`, `Description`, `Сотрудник_Key`, `DeletionMark`. There is no password field in it or in any other published object (checked). Sign-in does not use this list: the app checks the login and password by making a request to 1C with them. `Catalog_Сотрудники` returned no rows in the demo base.
 
 ## 3. Details: what is created
 
@@ -214,7 +214,9 @@ Demo base values: warehouses ICETEC, Списание, Основные сред
 
 Read back after sending: `Number`, `Posted`.
 
-Fields that exist on the Счёт but the app does not write yet: `Статус`, `СтатусОплачен`, `СтатусРезерв`, `Курьер_Key`, `АдресДоставки`, `Телефон`, `КонтактноеЛицо`, `ДатаОплаты`. Tell me if any of them should be filled.
+The owner also wants these filled (decided 2026-11-20): `АдресДоставки`, `Телефон` and `КонтактноеЛицо` from the order; `Курьер_Key` when the order is delivered (this needs the couriers in 1C matched to people in this app, and the courier list has not been read yet); `СтатусОплачен` as the app knows it at the moment of sending. The values these fields accept must be read from real documents before writing them.
+
+Not filled: `Статус`, `СтатусРезерв`, `ДатаОплаты`.
 
 ### 3.2 New customer — `Catalog_Контрагенты`
 
@@ -229,14 +231,16 @@ Which of these fields 1C requires has not been tested; nothing has been created 
 
 ## 4. For the owner to decide
 
-1. **Sell price:** which price category is the company's sell price: «Розничная» or «Розничная USD»?
-2. **Main warehouse and firm:** which warehouse and which firm does everything use?
-3. **Purchase prices (row 5):** should the app load them from «Закупочная», for admin and director only?
-4. **Contracts (row 8):** is the customer's main contract enough, or should the app load the full contract list?
-5. **Bank accounts (row 9):** take the buyer's bank details for agreements from 1C?
-6. **1C users (row 16):** load the list so the admin can give roles before people sign in?
-7. **Extra Счёт fields:** should the app fill status, courier, delivery address or phone on the Счёт?
-8. **The real base:** is the real base set up like this demo base (same objects published, same field names)?
+All eight questions were answered by the owner on 2026-11-20:
+
+1. **Sell price:** the price categories are loaded into admin settings and the admin chooses which one is the sell price.
+2. **Main warehouse and firm:** the same; loaded into admin settings and chosen there.
+3. **Purchase prices:** loaded; the admin chooses which price category is the purchase price; visible only to admin and director.
+4. **Contracts:** load all contracts of all customers.
+5. **Bank accounts:** not from 1C (it has no such data for customers); typed in this app.
+6. **1C users:** not loaded; a person is added at their first sign-in and then gets roles from the admin.
+7. **Extra Счёт fields:** fill delivery address, phone and contact person, the courier, and the paid status.
+8. **The real base:** the same 1C program as the demo base, with OData already switched on.
 
 ## 5. To check on the 1C side
 

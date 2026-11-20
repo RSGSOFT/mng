@@ -13,7 +13,7 @@ Started 2026-11-20. The decisions behind every task are in `CLAUDE.md`; this fil
 ## Ready to build now (no 1C needed)
 
 - [ ] 1. Price checker: remove stock, add the item web link, show its QR code
-- [ ] 2. Roles: several roles per person, the new role list, no departments
+- [ ] 2. Roles: several roles per person, the new role list, no departments; a default role for new people (menu visible but disabled, no dashboard, only the instructions page works)
 - [ ] 3. Hide leads and offers from the menu
 - [ ] 4. Remove outside sharing: customer portal, bid links, shared offer links
 - [ ] 5. Remove the Telegram customer chat and the AI assistant; keep staff notifications

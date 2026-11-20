@@ -73,6 +73,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Every request to 1C OData (App\Services\Dalion\ODataClient): method, entity, status, milliseconds.
+        // Never passwords, Authorization headers or bodies.
+        'dalion' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/'.env('DALION_LOG_FILE', 'dalion.log')),
+            'level' => 'info',
+            'max_files' => 14,
+            'replace_placeholders' => true,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

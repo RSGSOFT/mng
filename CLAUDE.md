@@ -101,7 +101,7 @@ Already decided about what to drop or change from the CRM:
 
 1. Before writing or changing code, restate what you understood as a question and wait for a clear "yes". Applies to every step, including small follow-ups.
 2. For POS, build in the brief's build order (9 stages). Finish and test one stage before starting the next.
-3. All DALION calls go through `App\Dalion\ODataClient` / `App\Dalion\DalionGateway`. No controller, component or job builds an OData URL by hand.
+3. All DALION calls go through `App\Services\Dalion\ODataClient` / `App\Services\Dalion\DalionGateway` (the brief says `App\Dalion`; the CRM's `app/Services/<Domain>` layout wins). No controller, component or job builds an OData URL by hand.
 4. Never invent 1C field names. If a field is not in the brief, ask, or read it from a real response first.
 5. Every write to 1C must be safe to repeat: Laravel generates the document's `Ref_Key` (the sale's UUID).
 6. User-facing text is Russian and Uzbek (`lang/ru.json`, `lang/uz.json`). Code, comments and identifiers are English.
@@ -126,6 +126,8 @@ Confirmed on this base:
 
 Only GET requests have been sent to this base so far. Nothing has been created in it.
 
+Owner's decisions on 1C data (2026-11-20): price categories, warehouses and firms are loaded into admin settings and the admin chooses the sell price, the purchase price (seen only by admin and director), the main warehouse and the firm there; all customer contracts are loaded; customer bank details are not in 1C and are typed in this app; the 1C user list is not loaded (it has no passwords anyway) and a person is added at first sign-in, then given roles by the admin; when creating a Счёт the app also fills delivery address, phone, contact person, courier and the paid status; the real base is the same 1C program as the demo base with OData already on.
+
 `docs/1c-data-map.md` lists every 1C object and field the app reads or creates, where it lands in the app, and a status (decided, proposed, later, not planned) the owner sets. Keep it in step with any change to what is loaded from or sent to 1C.
 
 ## Merge decisions (owner, 2026-11-20)
@@ -135,6 +137,7 @@ How the copied CRM is merged with this project's decisions. Where an older line 
 Sign-in and people
 - Every employee has a 1C user and signs in with the 1C login and password; there are no app-made passwords and no local admin account. Because nobody can sign in before 1C is reachable, the first 1C address comes from `.env`; after that the admin manages it in settings. Remove the CRM's email sign-in, password reset and local admin command.
 - Roles only: remove the CRM's departments and department-based rights. Rights come only from the roles a person holds.
+- Default role for a new person (decided 2026-11-20): someone who has signed in but has not been given roles yet gets one built-in default role. With it they see the whole menu, but every item is shown disabled (visible, not clickable), there is no dashboard, and the only page that works is the instructions (help) page. The admin then replaces it with real roles.
 - Managers and operators can open every order and customer. Every document has a "created by" person.
 
 Customers and sales chain

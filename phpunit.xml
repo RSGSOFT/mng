@@ -40,6 +40,12 @@
         <env name="TELEGRAM_BOT_USERNAME" value=""/>
         <env name="TELEGRAM_ADMIN_CHAT_ID" value=""/>
         <env name="TELEGRAM_ENABLED" value=""/>
+        <!-- Tests never use the real 1C address or login from .env; every 1C answer is an Http::fake. -->
+        <env name="DALION_ODATA_URL" value=""/>
+        <env name="DALION_SERVICE_LOGIN" value=""/>
+        <env name="DALION_SERVICE_PASSWORD" value=""/>
+        <!-- Faked requests are logged apart from the real ones (storage/logs/dalion-YYYY-MM-DD.log). -->
+        <env name="DALION_LOG_FILE" value="dalion-testing.log"/>
         <env name="ADMIN_EMAIL" value=""/>
         <env name="ADMIN_PASSWORD" value=""/>
     </php>
