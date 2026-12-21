@@ -14,6 +14,8 @@ use Tests\TestCase;
  * Third exception (rsg-mng, task 15): App\Services\Dalion\ODataClient is the only door to 1C over
  * OData. It holds no address of its own (the address comes from settings) and nothing else in app/
  * may use an HTTP client to reach 1C. What that client may send is guarded by DalionClientRulesTest.
+ * Fourth exception (rsg-mng, task 24): App\Services\Hikvision\HikvisionClient is the only door to
+ * the attendance terminal on the local network; its address also comes from settings, and it only reads.
  */
 class NoOutboundHttpTest extends TestCase
 {
@@ -31,6 +33,7 @@ class NoOutboundHttpTest extends TestCase
         $telegram = 'Services'.DIRECTORY_SEPARATOR.'Telegram'.DIRECTORY_SEPARATOR.'TelegramClient.php';
         $claude = 'Services'.DIRECTORY_SEPARATOR.'Assistant'.DIRECTORY_SEPARATOR.'ClaudeClient.php';
         $dalion = 'Services'.DIRECTORY_SEPARATOR.'Dalion'.DIRECTORY_SEPARATOR.'ODataClient.php';
+        $hikvision = 'Services'.DIRECTORY_SEPARATOR.'Hikvision'.DIRECTORY_SEPARATOR.'HikvisionClient.php';
 
         foreach (File::allFiles(app_path()) as $file) {
             $contents = $file->getContents();
@@ -55,6 +58,15 @@ class NoOutboundHttpTest extends TestCase
             // Third exception: the 1C OData client. Its address is a setting, never a literal in the class.
             if ($file->getRelativePathname() === $dalion) {
                 $this->assertDoesNotMatchRegularExpression('#https?://#i', $contents, 'The 1C client takes its address from settings only.');
+                $this->assertDoesNotMatchRegularExpression('/\bGuzzleHttp\\\\|\bcurl_(init|exec)\s*\(|\bOneCClient\b/', $contents);
+
+                continue;
+            }
+
+            // Fourth exception: the attendance terminal client. Its address is a setting, never a
+            // literal in the class, and it only reads (HikvisionGatewayTest guards the read-only rule).
+            if ($file->getRelativePathname() === $hikvision) {
+                $this->assertDoesNotMatchRegularExpression('#https?://#i', $contents, 'The terminal client takes its address from settings only.');
                 $this->assertDoesNotMatchRegularExpression('/\bGuzzleHttp\\\\|\bcurl_(init|exec)\s*\(|\bOneCClient\b/', $contents);
 
                 continue;

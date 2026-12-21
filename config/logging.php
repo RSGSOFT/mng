@@ -83,6 +83,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Every request to the attendance terminal (App\Services\Hikvision\HikvisionClient): path,
+        // status, milliseconds. Never the device password, Authorization headers or bodies.
+        'hikvision' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/'.env('HIKVISION_LOG_FILE', 'hikvision.log')),
+            'level' => 'info',
+            'max_files' => 14,
+            'replace_placeholders' => true,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

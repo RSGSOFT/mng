@@ -211,6 +211,7 @@ return [
                         ['label' => 'nav.settings_appearance', 'route' => 'settings.appearance', 'can' => ['manage', Setting::class]],
                         ['label' => 'nav.settings_telegram', 'route' => 'settings.telegram', 'can' => ['manage', Setting::class]],
                         ['label' => 'nav.settings_dalion', 'route' => 'settings.dalion', 'can' => ['manage', Setting::class]],
+                        ['label' => 'nav.settings_attendance_device', 'route' => 'settings.attendance-device', 'can' => ['manage', Setting::class]],
                         ['label' => 'nav.settings_integrations', 'route' => 'settings.integrations', 'can' => ['manage', Setting::class]],
                         ['label' => 'nav.settings_api_docs', 'route' => 'api-docs', 'new_window' => true, 'can' => ['viewApiDocs']],
                         ['label' => 'nav.settings_import', 'route' => 'settings.import', 'can' => ['manage', Setting::class]],

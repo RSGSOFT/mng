@@ -46,6 +46,8 @@
         <env name="DALION_SERVICE_PASSWORD" value=""/>
         <!-- Faked requests are logged apart from the real ones (storage/logs/dalion-YYYY-MM-DD.log). -->
         <env name="DALION_LOG_FILE" value="dalion-testing.log"/>
+        <!-- Faked requests to the attendance terminal are logged apart from the real ones. -->
+        <env name="HIKVISION_LOG_FILE" value="hikvision-testing.log"/>
         <env name="ADMIN_EMAIL" value=""/>
         <env name="ADMIN_PASSWORD" value=""/>
     </php>

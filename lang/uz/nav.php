@@ -50,6 +50,7 @@ return [
     'settings_agreement_templates' => 'Shartnoma shablonlari',
     'settings_agreement_blocks' => 'Shartnoma bloklari',
     'settings_dalion' => '1C ga ulanish',
+    'settings_attendance_device' => 'Davomat terminali',
     'settings_integrations' => 'Integratsiyalar (1C)',
     'settings_api_docs' => 'API hujjatlari',
     'settings_telegram' => 'Telegram bot',

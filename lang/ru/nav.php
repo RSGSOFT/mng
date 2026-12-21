@@ -50,6 +50,7 @@ return [
     'settings_agreement_templates' => 'Шаблоны договоров',
     'settings_agreement_blocks' => 'Блоки договоров',
     'settings_dalion' => 'Подключение к 1С',
+    'settings_attendance_device' => 'Терминал посещаемости',
     'settings_integrations' => 'Интеграции (1С)',
     'settings_api_docs' => 'Документация API',
     'settings_telegram' => 'Telegram-бот',

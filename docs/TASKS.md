@@ -42,6 +42,7 @@ Started 2026-11-20. The decisions behind every task are in `CLAUDE.md`; this fil
 ## Later, as decided
 
 - [ ] 23. Sending payments to 1C
+- [ ] 24a. Hikvision: Settings → Attendance terminal (address, device login, password, connection test). Built and tested 2026-11-25; waiting for the owner to confirm it on the real device
 - [ ] 24. Hikvision: store events, then the sign-in check and Telegram message
 - [ ] 25. Fiscal receipts through HIPPO
 - [ ] 26. Matching Excel rows to our items in agreements
@@ -50,7 +51,8 @@ Started 2026-11-20. The decisions behind every task are in `CLAUDE.md`; this fil
 
 - [ ] One real Excel file from the accounting software (to check the column guessing)
 - [ ] Should hand-edited agreements need a second person's approval? (on until decided)
-- [ ] Hikvision device model and number of devices
+- [ ] Hikvision: type the device password into Settings → Attendance terminal and press "Test connection" (one device, model DS-K1T343EWX, at 192.168.1.135)
+- [ ] Hikvision: turn on automatic time sync (NTP) on the terminal; its clock is set by hand
 - [ ] HIPPO documentation or a contact for its connection
 - [ ] Confirm the application opens in the browser and sign-in works
 - [ ] Yes to start task 1 (price checker changes)

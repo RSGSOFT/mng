@@ -112,6 +112,7 @@ use App\Livewire\Settings\AgreementBlocks;
 use App\Livewire\Settings\AgreementTemplateEditor;
 use App\Livewire\Settings\AgreementTemplates;
 use App\Livewire\Settings\Appearance;
+use App\Livewire\Settings\AttendanceDevice;
 use App\Livewire\Settings\Company;
 use App\Livewire\Settings\Dalion as DalionSettingsPage;
 use App\Livewire\Settings\DataImport;
@@ -402,6 +403,8 @@ Route::middleware(['auth', EnsureUserIsActive::class, EnsureInternalUser::class,
     Route::livewire('/cabinet', Cabinet::class)->name('cabinet');
     // The outbound 1C connection (OData) and the company-wide 1C references; administrators only.
     Route::livewire('/settings/1c', DalionSettingsPage::class)->name('settings.dalion')->can('manage', Setting::class);
+    // The Hikvision attendance terminal: address, device login and a connection test; administrators only.
+    Route::livewire('/settings/attendance-device', AttendanceDevice::class)->name('settings.attendance-device')->can('manage', Setting::class);
     Route::livewire('/settings/integrations', Integrations::class)->name('settings.integrations')->can('manage', Setting::class);
     Route::livewire('/settings/warehouse', WarehouseSettings::class)->name('settings.warehouse')->can('manage', Setting::class);
     Route::livewire('/settings/accounting', AccountingSettings::class)->name('settings.accounting')->can('viewSettings', AccountingPeriod::class);

@@ -50,6 +50,7 @@ return [
     'settings_agreement_templates' => 'Agreement templates',
     'settings_agreement_blocks' => 'Agreement blocks',
     'settings_dalion' => '1C connection',
+    'settings_attendance_device' => 'Attendance terminal',
     'settings_integrations' => 'Integrations (1C)',
     'settings_api_docs' => 'API documentation',
     'settings_telegram' => 'Telegram bot',
