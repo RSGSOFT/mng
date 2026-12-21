@@ -48,7 +48,7 @@
                         </label>
                     @endforeach
                 </div>
-                <p class="mt-2 text-xs text-muted">{{ __('price_checker.design.stock_help') }}</p>
+                <p class="mt-2 text-xs text-muted">{{ __('price_checker.design.link_help') }}</p>
             </fieldset>
 
             <div class="grid gap-4 sm:grid-cols-2">

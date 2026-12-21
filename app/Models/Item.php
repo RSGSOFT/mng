@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Catalog item mirrored from 1C (Spec 01 section 6.7 as amended by Spec 02): read-only in the UI
- * except the CRM-local `min_order_qty` and `order_step`, and the shared accounting codes and
+ * except the CRM-local `min_order_qty`, `order_step`, `barcode` and `web_url`, and the shared accounting codes and
  * serial-tracking flag (Spec 02 BR-I.13a/b). Pricing (rev. 4): exactly one sale (out) price and one
  * purchase (in) price, each with its currency, in minor units, both from 1C; the stock cost price is
  * the weighted average of the stock rows' cost.
@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $order_step
  */
 #[Fillable([
-    'sku', 'article', 'barcode', 'name', 'description', 'type', 'category_id', 'unit_id', 'tax_rate_bp', 'is_vat_exempt',
+    'sku', 'article', 'barcode', 'web_url', 'name', 'description', 'type', 'category_id', 'unit_id', 'tax_rate_bp', 'is_vat_exempt',
     'min_order_qty', 'order_step', 'is_active', 'external_id', 'external_code', 'synced_at',
     'accountant_code', 'class_code', 'package_code', 'is_serialized', 'warranty_months',
     'hs_code', 'gross_weight_kg', 'net_weight_kg', 'volume_m3', 'country_of_origin',

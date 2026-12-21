@@ -23,7 +23,7 @@ $showroomAndAssistant = [
     ],
     'price_checker_design' => [
         'title' => 'Narx tekshirgich ekrani dizayni',
-        'text' => 'Katalog va narxlar > Narx tekshirgichlar > Ekran dizayni. Barcha qurilmalar uchun bitta dizayn. «Tayyor ranglar» yoki o‘z ranglaringizni, nima ko‘rsatilishini (logotip, rasm, tovar kodi, bor-yo‘qligi, til tugmalari), narx o‘lchamini va natija necha soniya turishini tanlang. Ko‘rinishni tekshirib saqlang; ekranlar yangi dizaynni keyingi skanerlashdan ko‘rsatadi. «Standart dizayn» dastlabki ko‘rinishni qaytaradi.',
+        'text' => 'Katalog va narxlar > Narx tekshirgichlar > Ekran dizayni. Barcha qurilmalar uchun bitta dizayn. «Tayyor ranglar» yoki o‘z ranglaringizni, nima ko‘rsatilishini (logotip, rasm, tovar kodi, til tugmalari), narx o‘lchamini va natija necha soniya turishini tanlang. Ko‘rinishni tekshirib saqlang; ekranlar yangi dizaynni keyingi skanerlashdan ko‘rsatadi. «Standart dizayn» dastlabki ko‘rinishni qaytaradi.',
     ],
     'kb_articles' => [
         'title' => 'AI yordamchi: bilimlar bazasi',

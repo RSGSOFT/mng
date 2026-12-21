@@ -47,6 +47,7 @@ return [
         'cargo_hint' => 'Used to prefill transport tenders. The HS code is not the IKPU class code.',
         'cargo_saved' => 'Cargo data saved.',
         'class_code_length_warning' => 'IKPU codes usually have 17 digits. Please check with the accountant.',
+        'web_url_hint' => 'The price checker shows it to the customer as a QR code. Leave empty when there is no page.',
         'no_stock' => 'No stock reported by 1C for this item.',
         'duplicate_sku' => ':count other item has the same 1C code|:count other items have the same 1C code',
         'duplicate_sku_short' => 'Duplicate code',
@@ -62,6 +63,7 @@ return [
             'min_order_qty' => 'Minimum order quantity',
             'barcode' => 'Barcode',
             'order_step' => 'Order step',
+            'web_url' => 'Link to the item page on the website',
             'warranty_months' => 'Warranty, months',
             'hs_code' => 'HS code (TN VED)',
             'gross_weight_kg' => 'Gross weight, kg per unit',
@@ -75,6 +77,7 @@ return [
         'errors' => [
             'precision' => 'Use a non-negative number with at most :precision decimal places for this unit.',
             'step_positive' => 'The order step must be greater than zero.',
+            'web_url_too_long' => 'The link is too long for a QR code (at most :max bytes; a Cyrillic letter takes 2 bytes).',
             'code_too_long' => 'The code is too long.',
             'code_invalid_format' => 'Use digits only.',
         ],

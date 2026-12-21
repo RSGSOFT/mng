@@ -23,7 +23,7 @@ $showroomAndAssistant = [
     ],
     'price_checker_design' => [
         'title' => 'Price checker screen design',
-        'text' => 'Catalog and prices > Price checkers > Screen design. One design for all devices. Choose "Ready-made colours" or your own colours, what is shown (logo, picture, SKU, in stock or not, language buttons), the price size and how many seconds the result stays. Check the preview and save; screens show the new design from the next scan. "Standard design" brings the original look back.',
+        'text' => 'Catalog and prices > Price checkers > Screen design. One design for all devices. Choose "Ready-made colours" or your own colours, what is shown (logo, picture, SKU, language buttons), the price size and how many seconds the result stays. Check the preview and save; screens show the new design from the next scan. "Standard design" brings the original look back.',
     ],
     'kb_articles' => [
         'title' => 'AI assistant: knowledge base',

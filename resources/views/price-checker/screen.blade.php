@@ -32,13 +32,23 @@
 
     <main class="pc-main">
         @if ($state === 'found' && $card !== null)
-            <div @class(['pc-result', 'pc-result--plain' => ! $design['show_image']]) wire:key="pc-result-{{ $scans ?? 0 }}" @if ($live) wire:click="clear" @endif>
-                @if ($design['show_image'])
-                    <div class="pc-photo">
-                        @if ($card['image'] !== null)
-                            <img src="{{ $card['image'] }}" alt="">
-                        @else
-                            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20 32 8l24 12v24L32 56 8 44V20Z"/><path d="M8 20l24 12 24-12M32 32v24"/></svg>
+            <div @class(['pc-result', 'pc-result--plain' => ! $design['show_image'], 'pc-result--link' => $card['link_qr'] !== null]) wire:key="pc-result-{{ $scans ?? 0 }}" @if ($live) wire:click="clear" @endif>
+                @if ($design['show_image'] || $card['link_qr'] !== null)
+                    <div class="pc-side">
+                        @if ($design['show_image'])
+                            <div class="pc-photo">
+                                @if ($card['image'] !== null)
+                                    <img src="{{ $card['image'] }}" alt="">
+                                @else
+                                    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20 32 8l24 12v24L32 56 8 44V20Z"/><path d="M8 20l24 12 24-12M32 32v24"/></svg>
+                                @endif
+                            </div>
+                        @endif
+                        @if ($card['link_qr'] !== null)
+                            <div class="pc-link" data-pc-link>
+                                <div class="pc-link-code" aria-hidden="true">{{ new \Illuminate\Support\HtmlString($card['link_qr']) }}</div>
+                                <p>{{ __('price_checker.screen.link') }}</p>
+                            </div>
                         @endif
                     </div>
                 @endif
@@ -77,10 +87,6 @@
                             <p class="pc-price-ask" data-pc-no-price>{{ __('price_checker.screen.no_price') }}</p>
                         @endif
                     </div>
-
-                    @if ($design['show_stock'] && $card['stock'] !== null)
-                        <p @class(['pc-stock', 'pc-stock--out' => $card['stock'] === 'out']) data-pc-stock="{{ $card['stock'] }}"><i></i>{{ __('price_checker.screen.stock_'.$card['stock']) }}</p>
-                    @endif
                 </div>
             </div>
         @elseif ($state === 'missing')

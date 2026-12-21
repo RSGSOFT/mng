@@ -12,6 +12,7 @@ use App\Models\Lead;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Support\ItemCodes;
+use App\Support\Labels\QrCode;
 use App\Support\Quantity;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Computed;
@@ -42,6 +43,9 @@ class Show extends Component
     /** CRM-local barcode printed on price tags (falls back to the SKU when empty). */
     public string $barcode = '';
 
+    /** The item's page on the company website, shown as a QR code on the price checker. */
+    public string $web_url = '';
+
     /** Shared accounting codes and serial flag (Spec 02 BR-I.13a/b). */
     public string $accountant_code = '';
 
@@ -64,6 +68,7 @@ class Show extends Component
         $this->min_order_qty = $item->min_order_qty === null ? '' : rtrim(rtrim((string) $item->min_order_qty, '0'), '.');
         $this->order_step = $item->order_step === null ? '' : rtrim(rtrim((string) $item->order_step, '0'), '.');
         $this->barcode = (string) $item->barcode;
+        $this->web_url = (string) $item->web_url;
         $this->accountant_code = (string) $item->accountant_code;
         $this->class_code = (string) $item->class_code;
         $this->package_code = (string) $item->package_code;
@@ -106,6 +111,7 @@ class Show extends Component
         $this->min_order_qty = Quantity::normalize($this->min_order_qty);
         $this->order_step = Quantity::normalize($this->order_step);
         $this->barcode = trim($this->barcode);
+        $this->web_url = trim($this->web_url);
         $precision = $item->unit->precision;
 
         $precisionRule = function (string $attribute, mixed $value, \Closure $fail) use ($precision): void {
@@ -117,6 +123,11 @@ class Show extends Component
         $validated = $this->validate([
             'min_order_qty' => ['nullable', 'string', 'max:20', $precisionRule],
             'barcode' => ['nullable', 'string', 'max:64', 'regex:/^[ -~]+$/'],
+            'web_url' => ['nullable', 'string', 'url:http,https', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! QrCode::canEncode((string) $value)) {
+                    $fail(__('catalog.items.errors.web_url_too_long', ['max' => QrCode::MAX_BYTES]));
+                }
+            }],
             'order_step' => ['nullable', 'string', 'max:20', $precisionRule, function (string $attribute, mixed $value, \Closure $fail): void {
                 if (bccomp((string) $value, '0', Quantity::SCALE) <= 0) {
                     $fail(__('catalog.items.errors.step_positive'));
@@ -126,12 +137,14 @@ class Show extends Component
             'min_order_qty' => __('catalog.items.fields.min_order_qty'),
             'order_step' => __('catalog.items.fields.order_step'),
             'barcode' => __('catalog.items.fields.barcode'),
+            'web_url' => __('catalog.items.fields.web_url'),
         ]);
 
         $item->update([
             'min_order_qty' => filled($validated['min_order_qty']) ? Quantity::toStorage($validated['min_order_qty']) : null,
             'order_step' => filled($validated['order_step']) ? Quantity::toStorage($validated['order_step']) : null,
             'barcode' => filled($validated['barcode']) ? $validated['barcode'] : null,
+            'web_url' => filled($validated['web_url']) ? $validated['web_url'] : null,
         ]);
 
         unset($this->item);

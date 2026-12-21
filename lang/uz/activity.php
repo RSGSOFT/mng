@@ -202,6 +202,7 @@ return [
         'contact' => 'Kontakt',
         'min_order_qty' => 'Minimal buyurtma miqdori',
         'order_step' => 'Buyurtma qadami',
+        'web_url' => 'Sayt havolasi',
         'precision' => 'Miqdor aniqligi',
         'is_default' => 'Valyuta uchun standart',
         'tax_rate_bp' => 'QQS stavkasi (bazis punktlar)',

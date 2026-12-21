@@ -4,20 +4,21 @@ namespace App\Support\PriceChecker;
 
 use App\Models\Item;
 use App\Models\ItemSerial;
-use App\Models\ItemStock;
 use App\Services\Stock\SerialNormalizer;
+use App\Support\Labels\QrCode;
 use App\Support\Money;
 use Illuminate\Support\Str;
 
 /**
  * What the price checker screen shows about one item, and how a scanned code is matched to an item
  * (Spec 06 section 34): the exact barcode (local or from the 1C list), SKU or article of a sellable
- * item, a barcode match first, else a serial number.
+ * item, a barcode match first, else a serial number. Stock is never read or shown here, so the screen
+ * does not depend on 1C answering.
  *
  * @phpstan-type Price array{whole: string, fraction: string|null, currency: string}
  * @phpstan-type Card array{
  *     name: string, category: string|null, sku: string|null, barcode: string|null, image: string|null,
- *     price: Price|null, unit: string|null, vat: string|null, stock: string|null
+ *     price: Price|null, unit: string|null, vat: string|null, link_qr: string|null
  * }
  */
 final class KioskItem
@@ -48,15 +49,13 @@ final class KioskItem
 
     /**
      * The card of a found item. The barcode shown is the scanned code when it is one of the item's
-     * barcodes (local or 1C), else its print barcode.
+     * barcodes (local or 1C), else its print barcode. `link_qr` is the inline SVG of the item's web link.
      *
      * @return Card
      */
     public static function card(Item $item, string $deviceToken, string $scanned = ''): array
     {
         $item->loadMissing(['category', 'unit', 'mainImage', 'barcodes']);
-        $onHand = ItemStock::query()->where('item_id', $item->id)->get()
-            ->reduce(fn (string $sum, ItemStock $stock): string => bcadd($sum, bcsub((string) $stock->quantity, (string) $stock->reserved, 3), 3), '0');
 
         return [
             'name' => (string) $item->name,
@@ -67,7 +66,7 @@ final class KioskItem
             'price' => self::price($item->salePrice()),
             'unit' => $item->unit?->name,
             'vat' => $item->is_vat_exempt ? null : ($item->prices_include_vat ? 'included' : 'excluded'),
-            'stock' => bccomp($onHand, '0', 3) > 0 ? 'in' : 'out',
+            'link_qr' => QrCode::svg((string) $item->web_url),
         ];
     }
 
@@ -94,7 +93,7 @@ final class KioskItem
             'price' => self::price(Money::of(485000000, 'UZS')),
             'unit' => __('price_checker.sample.unit'),
             'vat' => 'included',
-            'stock' => 'in',
+            'link_qr' => QrCode::svg('https://example.com/item'),
         ];
     }
 

@@ -14,7 +14,7 @@ use App\Models\User;
  * @phpstan-type Design array{
  *     background: string, panel: string, text: string, price: string, accent: string,
  *     show_logo: bool, show_image: bool, show_category: bool, show_sku: bool, show_barcode: bool,
- *     show_stock: bool, show_vat: bool, show_languages: bool,
+ *     show_vat: bool, show_languages: bool,
  *     price_size: string, reset_seconds: int, locale: string,
  *     title_uz: string, title_ru: string, title_en: string
  * }
@@ -27,7 +27,7 @@ final class KioskDesign
     public const COLORS = ['background', 'panel', 'text', 'price', 'accent'];
 
     /** @var list<string> */
-    public const TOGGLES = ['show_logo', 'show_image', 'show_category', 'show_sku', 'show_barcode', 'show_stock', 'show_vat', 'show_languages'];
+    public const TOGGLES = ['show_logo', 'show_image', 'show_category', 'show_sku', 'show_barcode', 'show_vat', 'show_languages'];
 
     /** @var list<string> */
     public const PRICE_SIZES = ['normal', 'large'];
@@ -63,7 +63,6 @@ final class KioskDesign
             'show_category' => true,
             'show_sku' => true,
             'show_barcode' => false,
-            'show_stock' => false,
             'show_vat' => true,
             'show_languages' => true,
             'price_size' => 'normal',

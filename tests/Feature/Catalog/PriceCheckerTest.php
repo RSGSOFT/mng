@@ -2,19 +2,19 @@
 
 namespace Tests\Feature\Catalog;
 
+use App\Livewire\Catalog\Items\Show;
 use App\Livewire\PriceChecker\Screen;
 use App\Livewire\Settings\PriceCheckerDesign;
 use App\Livewire\Settings\PriceCheckerDevices;
 use App\Models\Item;
-use App\Models\ItemStock;
 use App\Models\PriceCheckerDevice;
 use App\Models\User;
-use App\Models\Warehouse;
 use App\Support\Labels\QrCode;
 use App\Support\Money;
 use App\Support\PriceChecker\KioskDesign;
 use App\Support\PriceChecker\KioskItem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -141,21 +141,71 @@ class PriceCheckerTest extends TestCase
         $this->get($device->refresh()->url())->assertOk();
     }
 
-    public function test_stock_and_language_follow_the_design(): void
+    public function test_language_and_idle_title_follow_the_design(): void
     {
         $device = PriceCheckerDevice::factory()->create();
-        $item = Item::factory()->priced('100', 'UZS')->create(['barcode' => '321321321']);
-        ItemStock::query()->create(['item_id' => $item->id, 'warehouse_id' => Warehouse::factory()->create()->id, 'quantity' => '5', 'reserved' => '5']);
-        KioskDesign::save([...KioskDesign::defaults(), 'show_stock' => true, 'locale' => 'ru', 'title_ru' => 'Проверьте цену здесь']);
+        KioskDesign::save([...KioskDesign::defaults(), 'locale' => 'ru', 'title_ru' => 'Проверьте цену здесь']);
 
         Livewire::test(Screen::class, ['token' => $device->token])
             ->assertSet('locale', 'ru')
             ->assertSee('Проверьте цену здесь')
             ->call('useLocale', 'en')
-            ->assertSee('Scan the barcode to see the price')
-            ->set('code', '321321321')
+            ->assertSee('Scan the barcode to see the price');
+    }
+
+    public function test_a_scan_never_reads_stock(): void
+    {
+        $device = PriceCheckerDevice::factory()->create();
+        Item::factory()->priced('100', 'UZS')->create(['barcode' => '321321321']);
+        $queries = [];
+        DB::listen(function ($query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        Livewire::test(Screen::class, ['token' => $device->token])->set('code', '321321321')->call('lookup')->assertSet('state', 'found');
+
+        $this->assertNotEmpty($queries);
+        $this->assertSame([], array_values(array_filter($queries, fn (string $sql): bool => str_contains($sql, 'item_stocks'))));
+        $this->assertArrayNotHasKey('show_stock', KioskDesign::current());
+    }
+
+    public function test_the_item_web_link_is_shown_as_a_qr_code_only_when_the_item_has_one(): void
+    {
+        $device = PriceCheckerDevice::factory()->create();
+        $url = 'https://shop.example.test/scales/sc-15?a=1&b=2';
+        Item::factory()->priced('100', 'UZS')->create(['barcode' => '111000111', 'web_url' => $url]);
+        Item::factory()->priced('100', 'UZS')->create(['barcode' => '222000222', 'web_url' => null]);
+
+        $screen = Livewire::test(Screen::class, ['token' => $device->token])
+            ->set('code', '111000111')
             ->call('lookup')
-            ->assertSeeHtml('data-pc-stock="out"');
+            ->assertSeeHtml('data-pc-link')
+            ->assertSeeHtml((string) QrCode::svg($url));
+
+        $screen->set('code', '222000222')->call('lookup')->assertSet('state', 'found')->assertDontSeeHtml('data-pc-link');
+
+        // Also without pictures on the screen.
+        KioskDesign::save([...KioskDesign::defaults(), 'show_image' => false]);
+        $screen->set('code', '111000111')->call('lookup')->assertSeeHtml('data-pc-link')->assertDontSeeHtml('class="pc-photo"');
+    }
+
+    public function test_the_web_link_is_typed_on_the_item_page_and_checked(): void
+    {
+        $this->actingAs(User::factory()->manager()->create());
+        $item = Item::factory()->create();
+        $page = Livewire::test(Show::class, ['item' => $item]);
+
+        foreach (['javascript:alert(1)', 'ftp://example.test/a', 'not a link', 'https://example.test/'.str_repeat('a', QrCode::MAX_BYTES)] as $refused) {
+            $page->set('web_url', $refused)->call('saveLocalFields')->assertHasErrors('web_url');
+        }
+
+        $this->assertNull($item->refresh()->web_url);
+
+        $page->set('web_url', ' https://example.test/item ')->call('saveLocalFields')->assertHasNoErrors();
+        $this->assertSame('https://example.test/item', $item->refresh()->web_url);
+
+        $page->set('web_url', '')->call('saveLocalFields')->assertHasNoErrors();
+        $this->assertNull($item->refresh()->web_url);
     }
 
     public function test_only_administrators_manage_devices_and_see_the_activation_qr_code(): void

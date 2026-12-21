@@ -47,6 +47,7 @@ return [
         'cargo_hint' => 'Transport tenderlarini to‘ldirish uchun ishlatiladi. TIF TN kodi IKPU kodi emas.',
         'cargo_saved' => 'Yuk ma’lumotlari saqlandi.',
         'class_code_length_warning' => 'IKPU kodi odatda 17 raqamdan iborat. Buxgalter bilan tekshiring.',
+        'web_url_hint' => 'Narx tekshirgich uni xaridorga QR-kod ko‘rinishida ko‘rsatadi. Sahifa bo‘lmasa, bo‘sh qoldiring.',
         'no_stock' => 'Bu pozitsiya bo‘yicha 1C qoldiq yubormagan.',
         'duplicate_sku' => 'Yana :count ta pozitsiyada xuddi shu 1C kodi bor',
         'duplicate_sku_short' => 'Kod takrorlangan',
@@ -62,6 +63,7 @@ return [
             'min_order_qty' => 'Minimal buyurtma miqdori',
             'barcode' => 'Shtrix-kod',
             'order_step' => 'Buyurtma qadami',
+            'web_url' => 'Tovarning saytdagi sahifasi havolasi',
             'warranty_months' => 'Kafolat, oy',
             'hs_code' => 'TIF TN kodi',
             'gross_weight_kg' => 'Brutto og‘irlik, birlik uchun kg',
@@ -75,6 +77,7 @@ return [
         'errors' => [
             'precision' => 'Bu birlik uchun manfiy bo‘lmagan, verguldan keyin ko‘pi bilan :precision xonali son kiriting.',
             'step_positive' => 'Buyurtma qadami noldan katta bo‘lishi kerak.',
+            'web_url_too_long' => 'Havola QR-kod uchun juda uzun (ko‘pi bilan :max bayt; bitta kirill harfi 2 bayt).',
             'code_too_long' => 'Kod juda uzun.',
             'code_invalid_format' => 'Faqat raqamlardan foydalaning.',
         ],

@@ -62,7 +62,7 @@
             <p class="mt-1 text-xs text-muted">{{ __('catalog.items.local_fields_hint') }}</p>
         </div>
         @can('updateLocalFields', $item)
-            <form wire:submit="saveLocalFields" class="grid gap-4 p-6 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-start" novalidate>
+            <form wire:submit="saveLocalFields" class="grid gap-4 p-6 sm:grid-cols-3 sm:items-start" novalidate>
                 <div>
                     <label for="min_order_qty" class="form-label">{{ __('catalog.items.fields.min_order_qty') }}</label>
                     <input wire:model="min_order_qty" id="min_order_qty" type="text" inputmode="decimal" class="form-input" placeholder="{{ __('common.optional') }}">
@@ -78,6 +78,12 @@
                     <input wire:model="barcode" id="barcode" type="text" maxlength="64" class="form-input font-mono" placeholder="{{ __('common.optional') }}">
                     @error('barcode') <p class="form-error">{{ $message }}</p> @enderror
                 </div>
+                <div class="sm:col-span-2">
+                    <label for="web_url" class="form-label">{{ __('catalog.items.fields.web_url') }}</label>
+                    <input wire:model="web_url" id="web_url" type="url" inputmode="url" maxlength="{{ \App\Support\Labels\QrCode::MAX_BYTES }}" class="form-input" placeholder="https://" aria-describedby="web_url_hint">
+                    <p id="web_url_hint" class="mt-1 text-xs text-muted">{{ __('catalog.items.web_url_hint') }}</p>
+                    @error('web_url') <p class="form-error">{{ $message }}</p> @enderror
+                </div>
                 <button type="submit" class="btn btn-primary sm:mt-6" wire:loading.attr="disabled">{{ __('common.save') }}</button>
             </form>
         @else
@@ -85,6 +91,7 @@
                 <div><dt class="text-xs font-medium tracking-wide text-muted uppercase">{{ __('catalog.items.fields.min_order_qty') }}</dt><dd class="mt-1 text-ink">{{ $item->min_order_qty !== null ? $formatter->quantity((string) $item->min_order_qty) : '—' }}</dd></div>
                 <div><dt class="text-xs font-medium tracking-wide text-muted uppercase">{{ __('catalog.items.fields.order_step') }}</dt><dd class="mt-1 text-ink">{{ $item->order_step !== null ? $formatter->quantity((string) $item->order_step) : '—' }}</dd></div>
                 <div><dt class="text-xs font-medium tracking-wide text-muted uppercase">{{ __('catalog.items.fields.barcode') }}</dt><dd class="mt-1 font-mono text-ink">{{ $item->barcode ?? '—' }}</dd></div>
+                <div class="min-w-0"><dt class="text-xs font-medium tracking-wide text-muted uppercase">{{ __('catalog.items.fields.web_url') }}</dt><dd class="mt-1 break-all text-ink">@if (filled($item->web_url))<a href="{{ $item->web_url }}" target="_blank" rel="noopener noreferrer" class="underline">{{ $item->web_url }}</a>@else — @endif</dd></div>
             </dl>
         @endcan
         <div class="border-t border-line px-6 py-4" data-onec-barcodes>

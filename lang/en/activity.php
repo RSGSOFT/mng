@@ -202,6 +202,7 @@ return [
         'contact' => 'Contact',
         'min_order_qty' => 'Minimum order quantity',
         'order_step' => 'Order step',
+        'web_url' => 'Website link',
         'precision' => 'Quantity precision',
         'is_default' => 'Default for currency',
         'tax_rate_bp' => 'VAT rate (basis points)',

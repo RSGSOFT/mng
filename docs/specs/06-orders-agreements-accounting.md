@@ -1524,11 +1524,11 @@ Built: migrations (origin and 1C fields, review flags on partners/items/receipts
 
 ### 34.2 Data
 - `price_checker_devices`: name, location, `token_hash` (SHA-256, lookup), `token` (encrypted, to show the QR code again), `is_active`, `activated_at`, `last_seen_at`, `last_ip`.
-- The design is stored in `settings` under `price_checker.*`: five colours, eight show/hide switches, price size, seconds a result stays, start language, idle headline per language.
+- The design is stored in `settings` under `price_checker.*`: five colours, seven show/hide switches, price size, seconds a result stays, start language, idle headline per language.
 
 ### 34.3 Rules
 - Screen: `/price-checker/{token}`. Unknown, switched-off or replaced links answer 404; an open screen whose device is switched off shows "switched off".
-- A scan matches the exact barcode, SKU or article of a sellable item, else a serial number. Shown: name, picture, sale price from 1C with currency, unit, VAT note; optionally category, SKU, barcode and "in stock / not in stock" (all warehouses together, never the quantity).
+- A scan matches the exact barcode, SKU or article of a sellable item, else a serial number. Shown: name, picture, sale price from 1C with currency, unit, VAT note; optionally category, SKU and barcode. Stock is never read or shown (rsg-mng, 2026-11-20). When the item has a website link (`items.web_url`, typed on the item page), the screen also shows it as a QR code.
 - An item without a sale price shows "ask a consultant". The result returns to the waiting screen after the set time (5 to 120 seconds).
 - A device counts as online when it called within 12 minutes (the screen calls every 4 minutes).
 - "New QR code" replaces the link at once. Limit: 90 scans per minute per device.
@@ -1536,7 +1536,7 @@ Built: migrations (origin and 1C fields, review flags on partners/items/receipts
 
 ### 34.4 Mismatches and what is not built
 - The main plan describes a B2B CRM with no retail screens; this is the first page that shows prices without a login. Only the single 1C sale price is shown: no customer price, discount or purchase price.
-- Not built: a design per device, a warehouse per device (stock is all warehouses together), promotional slides on the waiting screen, a log of scans.
+- Not built: a design per device, promotional slides on the waiting screen, a log of scans.
 
 ## 35. Sidebar regrouped (user request 2026-11-16)
 

@@ -12,7 +12,7 @@ Started 2026-11-20. The decisions behind every task are in `CLAUDE.md`; this fil
 
 ## Ready to build now (no 1C needed)
 
-- [ ] 1. Price checker: remove stock, add the item web link, show its QR code
+- [ ] 1. Price checker: remove stock, add the item web link, show its QR code. Built and tested 2026-12-21; waiting for the owner to confirm it
 - [ ] 2. Roles: several roles per person, the new role list (with project manager); departments kept only as a label, one per employee, giving no rights; a default role for new people (menu visible but disabled, no dashboard, only the instructions page works)
 - [ ] 3. Hide leads and offers from the menu
 - [ ] 4. Remove outside sharing: customer portal, bid links, shared offer links
@@ -55,7 +55,6 @@ Started 2026-11-20. The decisions behind every task are in `CLAUDE.md`; this fil
 - [ ] Hikvision: turn on automatic time sync (NTP) on the terminal; its clock is set by hand
 - [ ] HIPPO documentation or a contact for its connection
 - [ ] Confirm the application opens in the browser and sign-in works
-- [ ] Yes to start task 1 (price checker changes)
 
 ## To check with the accountant
 
