@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Actions\Agreements\ManageAgreementTemplates;
 use App\Enums\AgreementKind;
+use App\Enums\UserRole;
 use App\Models\AgreementTemplate;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -18,7 +19,7 @@ class AgreementTemplateSeeder extends Seeder
 {
     public function run(ManageAgreementTemplates $manage): void
     {
-        $publisher = User::query()->where('role', 'finance')->first() ?? User::query()->orderBy('id')->first();
+        $publisher = User::query()->withRole(UserRole::Financist)->first() ?? User::query()->orderBy('id')->first();
 
         if ($publisher === null) {
             return;

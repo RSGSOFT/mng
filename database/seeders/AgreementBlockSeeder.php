@@ -6,6 +6,7 @@ use App\Actions\Agreements\ManageAgreementBlocks;
 use App\Actions\Agreements\ManageAgreementTemplates;
 use App\Enums\AgreementBlockKind;
 use App\Enums\AgreementKind;
+use App\Enums\UserRole;
 use App\Models\AgreementBlock;
 use App\Models\AgreementTemplate;
 use App\Models\User;
@@ -28,7 +29,7 @@ class AgreementBlockSeeder extends Seeder
 
     public function run(ManageAgreementBlocks $blocks, ManageAgreementTemplates $templates): void
     {
-        $publisher = User::query()->where('role', 'finance')->first() ?? User::query()->orderBy('id')->first();
+        $publisher = User::query()->withRole(UserRole::Financist)->first() ?? User::query()->orderBy('id')->first();
 
         if ($publisher === null) {
             return;

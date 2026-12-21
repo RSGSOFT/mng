@@ -6,6 +6,7 @@ use App\Actions\Agreements\ManageAgreementBlocks;
 use App\Actions\Agreements\ManageAgreementTemplates;
 use App\Enums\AgreementBlockKind;
 use App\Enums\AgreementKind;
+use App\Enums\UserRole;
 use App\Models\AgreementBlock;
 use App\Models\AgreementBlockVariant;
 use App\Models\AgreementTemplate;
@@ -93,7 +94,7 @@ trait BuildsAgreementBlocks
 
     protected function libraryManager(): User
     {
-        return User::query()->where('role', 'finance')->first() ?? User::factory()->financist()->create();
+        return User::query()->withRole(UserRole::Financist)->first() ?? User::factory()->financist()->create();
     }
 
     /**
