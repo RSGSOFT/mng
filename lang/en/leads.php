@@ -224,7 +224,7 @@ return [
         'item_unavailable' => 'One of the items no longer exists.',
         'anonymised' => 'This lead was closed long ago and its personal data was removed; it cannot be reopened.',
         'merge_same' => 'A lead cannot be merged into itself.',
-        'merge_forbidden' => 'You may not merge these leads. Both must be open and yours (or in your department).',
+        'merge_forbidden' => 'You may not merge these leads. Both must be open.',
         'merge_customer_conflict' => 'The two leads are linked to different customers. Merge is not possible.',
         'merge_target_unknown' => 'No open lead with this number was found.',
         'read_only' => 'This lead is closed and can no longer be changed.',

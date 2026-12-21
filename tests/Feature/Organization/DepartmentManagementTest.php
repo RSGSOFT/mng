@@ -2,11 +2,9 @@
 
 namespace Tests\Feature\Organization;
 
-use App\Enums\DepartmentRole;
 use App\Livewire\Departments\Form;
 use App\Livewire\Departments\Index;
 use App\Models\Department;
-use App\Models\DepartmentMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -86,63 +84,42 @@ class DepartmentManagementTest extends TestCase
             ->assertHasErrors(['parent_id']);
     }
 
-    public function test_admin_adds_a_member_and_the_change_is_logged(): void
+    public function test_admin_adds_an_employee_and_the_change_is_logged(): void
     {
         $logistics = $this->department('logistics');
         $user = User::factory()->withoutRoles()->create(['name' => 'Lola']);
 
         Livewire::test(Form::class, ['department' => $logistics])
             ->set('memberUserId', $user->id)
-            ->set('memberRole', 'head')
             ->call('addMember')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('Lola');
 
-        $membership = DepartmentMember::query()->where('user_id', $user->id)->firstOrFail();
-        $this->assertSame(DepartmentRole::Head, $membership->role);
-        $this->assertTrue($membership->is_primary, 'The first membership becomes primary.');
+        $this->assertSame($logistics->id, $user->fresh()->department_id);
 
         $log = $logistics->activities()->first();
         $this->assertSame('member_added', $log->event);
         $this->assertSame('Lola', $log->properties['new']['user']);
+        $this->assertSame($this->admin->id, $log->causer_id);
     }
 
-    /** BR-O.1 */
-    public function test_a_department_has_exactly_one_head(): void
-    {
-        $logistics = $this->department('logistics');
-        User::factory()->withoutRoles()->inDepartment('logistics', DepartmentRole::Head)->create(['name' => 'First Head']);
-        $second = User::factory()->withoutRoles()->create();
-
-        Livewire::test(Form::class, ['department' => $logistics])
-            ->set('memberUserId', $second->id)
-            ->set('memberRole', 'head')
-            ->call('addMember')
-            ->assertHasErrors(['memberUserId']);
-
-        $this->assertSame(1, DepartmentMember::query()->where('department_id', $logistics->id)->where('role', 'head')->count());
-        $this->assertFalse(DepartmentMember::query()->where('user_id', $second->id)->exists());
-    }
-
-    /** BR-O.1 */
-    public function test_a_user_has_one_primary_department(): void
+    public function test_an_employee_is_in_one_department_and_adding_moves_them(): void
     {
         $user = User::factory()->withoutRoles()->inDepartment('logistics')->create();
         $purchase = $this->department('purchase');
 
         Livewire::test(Form::class, ['department' => $purchase])
             ->set('memberUserId', $user->id)
-            ->set('memberRole', 'specialist')
-            ->set('memberPrimary', true)
             ->call('addMember')
             ->assertHasNoErrors();
 
-        $primaries = DepartmentMember::query()->where('user_id', $user->id)->where('is_primary', true)->get();
-        $this->assertCount(1, $primaries);
-        $this->assertSame($purchase->id, $primaries->first()->department_id);
+        $this->assertSame($purchase->id, $user->fresh()->department_id);
+        $this->assertSame(0, $this->department('logistics')->members()->count());
+        $this->assertSame('member_removed', $this->department('logistics')->activities()->first()->event);
+        $this->assertSame('department_changed', $user->activities()->first()->event);
     }
 
-    /** BR-O.1 */
-    public function test_portal_users_cannot_become_members(): void
+    public function test_portal_users_cannot_be_put_into_a_department(): void
     {
         $portal = User::factory()->portal()->create();
 
@@ -151,26 +128,20 @@ class DepartmentManagementTest extends TestCase
             ->call('addMember')
             ->assertHasErrors(['memberUserId']);
 
-        $this->assertFalse(DepartmentMember::query()->where('user_id', $portal->id)->exists());
+        $this->assertNull($portal->fresh()->department_id);
     }
 
-    public function test_changing_role_and_removing_a_member(): void
+    public function test_nobody_is_added_to_an_inactive_department(): void
     {
-        $user = User::factory()->withoutRoles()->inDepartment('logistics')->inDepartment('purchase', primary: false)->create();
-        $logistics = $this->department('logistics');
+        $this->department('support')->update(['is_active' => false]);
+        $user = User::factory()->operator()->create();
 
-        Livewire::test(Form::class, ['department' => $logistics])
-            ->call('changeMemberRole', $user->id, 'viewer')
-            ->assertHasNoErrors();
+        Livewire::test(Form::class, ['department' => $this->department('support')])
+            ->set('memberUserId', $user->id)
+            ->call('addMember')
+            ->assertForbidden();
 
-        $this->assertSame(DepartmentRole::Viewer, DepartmentMember::query()->where('user_id', $user->id)->where('department_id', $logistics->id)->firstOrFail()->role);
-
-        Livewire::test(Form::class, ['department' => $logistics])->call('removeMember', $user->id);
-
-        $this->assertFalse(DepartmentMember::query()->where('user_id', $user->id)->where('department_id', $logistics->id)->exists());
-        $remaining = DepartmentMember::query()->where('user_id', $user->id)->where('department_id', $this->department('purchase')->id)->firstOrFail();
-        $this->assertTrue($remaining->is_primary, 'The remaining membership becomes primary.');
-        $this->assertSame(['member_removed', 'member_changed'], $logistics->activities()->pluck('event')->take(2)->all());
+        $this->assertNull($user->fresh()->department_id);
     }
 
     public function test_index_search_and_status_filter(): void

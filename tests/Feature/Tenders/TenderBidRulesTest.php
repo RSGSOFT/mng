@@ -6,7 +6,7 @@ use App\Actions\Tenders\EvaluateTender;
 use App\Actions\Tenders\ManageTenderParticipants;
 use App\Actions\Tenders\SubmitBid;
 use App\Enums\BidStatus;
-use App\Enums\DepartmentRole;
+use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\TenderBid;
 use App\Models\TenderBidLine;
@@ -29,7 +29,7 @@ class TenderBidRulesTest extends TestCase
     public function test_late_bids_are_rejected_and_logged_revisions_supersede(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         $invitation = $tender->invitations()->first();
         $first = $this->transportBid($tender, $invitation, $owner, '1000000');
         $this->assertSame(64, strlen((string) $first->payload_hash));
@@ -60,7 +60,7 @@ class TenderBidRulesTest extends TestCase
     public function test_employee_entered_bids_need_evidence(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         $invitation = $tender->invitations()->first();
         $lot = $tender->lots()->first();
         $base = [
@@ -98,7 +98,7 @@ class TenderBidRulesTest extends TestCase
     {
         $owner = $this->logistics();
         $colleague = $this->logistics();
-        $head = $this->logistics(DepartmentRole::Head);
+        $head = $this->logistics(UserRole::Manager);
         $manager = User::factory()->manager()->create();
         $admin = User::factory()->admin()->create();
         $sales = User::factory()->operator()->create();
@@ -132,7 +132,7 @@ class TenderBidRulesTest extends TestCase
         $owner = $this->logistics();
         $admin = User::factory()->admin()->create();
         $otherAdmin = User::factory()->admin()->create();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         [$a, $b] = $tender->invitations()->get()->all();
         $byAdmin = $this->transportBid($tender, $a, $admin, '1000', 'USD');
         $byOwner = $this->transportBid($tender, $b, $owner, '15000000');
@@ -173,7 +173,7 @@ class TenderBidRulesTest extends TestCase
     public function test_landed_cost_matches_the_hand_computed_fixture(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         [$a, $b] = $tender->invitations()->get()->all();
 
         // A: USD 2 000 freight, fuel not included (estimate 1 000 000 UZS), downtime USD 100/day, 10 days.

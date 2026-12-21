@@ -9,9 +9,9 @@ use App\Actions\Tenders\ManagePurchaseOrder;
 use App\Actions\Tenders\ManageTender;
 use App\Actions\Tenders\SubmitBid;
 use App\Enums\BidChannel;
-use App\Enums\DepartmentRole;
 use App\Enums\InvitationStatus;
 use App\Enums\TenderStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\TenderPrintController;
 use App\Livewire\BidLink\Page;
 use App\Livewire\Tenders\Comparison;
@@ -120,7 +120,7 @@ class TransportFlowTest extends TestCase
     public function test_bid_link_lifecycle(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         [$a, $b] = $tender->invitations()->with('counterparty')->get()->all();
         $this->transportBid($tender, $b, $owner, '987654');
 
@@ -176,7 +176,7 @@ class TransportFlowTest extends TestCase
     public function test_a_carrier_declines_through_its_link(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner, ['link_verification_required' => false]), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner, ['link_verification_required' => false]), $owner, $this->logistics(UserRole::Manager));
         $invitation = $tender->invitations()->first();
         $token = app(BidLinks::class)->issue($invitation, $owner, 'copy')['token'];
 
@@ -188,7 +188,7 @@ class TransportFlowTest extends TestCase
     public function test_comparison_snapshot_and_decision_with_step_up(): void
     {
         $owner = $this->logistics();
-        $head = $this->logistics(DepartmentRole::Head);
+        $head = $this->logistics(UserRole::Manager);
         $tender = $this->transportTender($owner);
         $spec = $tender->lots()->first()->transportSpec;
         app(ManageTender::class)->updateTransportSpec($tender->lots()->first(), ['charges_payer' => [...$spec->charges_payer, 'brokerage' => 'seller']]);
@@ -249,7 +249,7 @@ class TransportFlowTest extends TestCase
     public function test_decision_routing_amounts(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         [$a, $b, $c] = $tender->invitations()->get()->all();
         $this->transportBid($tender, $a, $owner, '40000000');
         $this->transportBid($tender, $b, $owner, '80000000');

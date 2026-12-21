@@ -2,15 +2,15 @@
 
 namespace App\Livewire\Users;
 
-use App\Actions\Departments\AssignDepartmentMember;
+use App\Actions\Users\AssignUserDepartment;
 use App\Actions\Users\AssignUserRoles;
-use App\Enums\DepartmentRole;
 use App\Enums\Locale;
 use App\Enums\UserRole;
 use App\Enums\UserType;
 use App\Models\Department;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -45,8 +45,6 @@ class Form extends Component
     /** Primary department; memberships in further departments are managed on the Departments page. */
     public ?int $departmentId = null;
 
-    public string $departmentRole = 'specialist';
-
     public string $password = '';
 
     public string $password_confirmation = '';
@@ -65,9 +63,7 @@ class Form extends Component
             $this->position = (string) $user->position;
             $this->locale = ($user->locale ?? Locale::default())->value;
 
-            $primary = $user->primaryDepartment();
-            $this->departmentId = $primary?->id;
-            $this->departmentRole = $primary?->membership->role->value ?? 'specialist';
+            $this->departmentId = $user->department_id;
 
             return;
         }
@@ -88,6 +84,21 @@ class Form extends Component
     public function canChangeRoles(): bool
     {
         return ! $this->isEditing() || auth()->user()->can('changeRole', $this->editedUser());
+    }
+
+    /**
+     * Active departments, plus the one the person is already in.
+     *
+     * @return Collection<int, Department>
+     */
+    protected function departments(): Collection
+    {
+        $currentId = $this->isEditing() ? $this->editedUser()->department_id : null;
+
+        return Department::query()
+            ->where(fn ($query) => $query->where('is_active', true)->when($currentId !== null, fn ($q) => $q->orWhere('id', $currentId)))
+            ->orderBy('sort_order')
+            ->get();
     }
 
     protected function editedUser(): User
@@ -114,10 +125,9 @@ class Form extends Component
             'position' => ['nullable', 'string', 'max:120'],
             'locale' => ['required', Rule::enum(Locale::class)],
             'departmentId' => [
-                'nullable', 'integer',
-                Rule::exists(Department::class, 'id')->where('is_active', true)->whereNull('deleted_at'),
+                $internal ? 'required' : 'nullable', 'integer',
+                Rule::in($this->departments()->modelKeys()),
             ],
-            'departmentRole' => ['required', Rule::enum(DepartmentRole::class)],
             'password' => [
                 $this->isEditing() || ! $internal ? 'nullable' : 'required',
                 'string', 'confirmed', Password::defaults(),
@@ -136,8 +146,7 @@ class Form extends Component
             'phone' => __('users.phone'),
             'position' => __('users.position'),
             'locale' => __('users.locale'),
-            'departmentId' => __('users.primary_department'),
-            'departmentRole' => __('users.department_role'),
+            'departmentId' => __('users.department'),
         ];
     }
 
@@ -191,14 +200,8 @@ class Form extends Component
                 app(AssignUserRoles::class)->handle($user, $roles);
             }
 
-            if ($this->isInternal() && $validated['departmentId'] !== null) {
-                app(AssignDepartmentMember::class)->handle(
-                    Department::query()->findOrFail($validated['departmentId']),
-                    $user,
-                    DepartmentRole::from($validated['departmentRole']),
-                    primary: true,
-                    errorKey: 'departmentId',
-                );
+            if ($this->isInternal()) {
+                app(AssignUserDepartment::class)->handle($user, Department::query()->findOrFail($validated['departmentId']));
             }
 
             return $user;
@@ -213,11 +216,7 @@ class Form extends Component
     {
         return view('livewire.users.form', [
             'roleOptions' => UserRole::options(),
-            'departments' => Department::query()->active()->orderBy('sort_order')->get(),
-            'departmentRoles' => DepartmentRole::options(),
-            'otherDepartments' => $this->isEditing()
-                ? $this->editedUser()->activeDepartments()->reject(fn (Department $department): bool => $department->membership->is_primary)
-                : collect(),
+            'departments' => $this->departments(),
         ])->title($this->isEditing() ? __('users.edit') : __('users.new'));
     }
 }

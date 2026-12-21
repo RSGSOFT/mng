@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\DepartmentRole;
 use App\Enums\Locale;
 use App\Models\Concerns\LogsActivity;
 use Database\Factories\DepartmentFactory;
@@ -11,12 +10,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Internal department (Spec 03 section 7.2). Seeded departments have no stored name and
+ * Internal department: a label that groups employees and gives no rights. Seeded departments have no stored name and
  * fall back to `departments.names.<code>`; admins may override the name per language.
  *
  * @property array<string, string|null>|null $name
@@ -40,23 +38,11 @@ class Department extends Model
     }
 
     /**
-     * @return BelongsToMany<User, $this, DepartmentMember, 'membership'>
+     * @return HasMany<User, $this>
      */
-    public function members(): BelongsToMany
+    public function members(): HasMany
     {
-        return $this->belongsToMany(User::class)
-            ->using(DepartmentMember::class)
-            ->as('membership')
-            ->withPivot(['id', 'role', 'is_primary'])
-            ->withTimestamps();
-    }
-
-    /**
-     * @return HasMany<DepartmentMember, $this>
-     */
-    public function memberships(): HasMany
-    {
-        return $this->hasMany(DepartmentMember::class);
+        return $this->hasMany(User::class);
     }
 
     /**
@@ -73,11 +59,6 @@ class Department extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
-    }
-
-    public function head(): ?User
-    {
-        return $this->members->first(fn (User $user): bool => $user->membership->role === DepartmentRole::Head);
     }
 
     /**

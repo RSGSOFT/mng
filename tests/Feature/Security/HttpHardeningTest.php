@@ -129,7 +129,7 @@ class HttpHardeningTest extends TestCase
 
     public function test_admin_cannot_escalate_or_change_own_role_via_livewire_payload(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->admin()->inDepartment('it')->create();
         $this->actingAs($admin);
 
         Livewire::test(UserForm::class, ['user' => $admin])

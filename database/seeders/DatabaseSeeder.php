@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Users\AssignUserDepartment;
 use App\Actions\Users\AssignUserRoles;
 use App\Actions\Users\EnsureAdminUser;
-use App\Enums\DepartmentRole;
 use App\Enums\UserRole;
 use App\Models\Department;
 use App\Models\User;
@@ -57,8 +57,8 @@ class DatabaseSeeder extends Seeder
 
             app(AssignUserRoles::class)->handle($user, $data['roles']);
 
-            if (! $user->departments()->exists()) {
-                $user->departments()->attach(Department::query()->where('code', $data['department'])->value('id'), ['role' => DepartmentRole::Specialist->value, 'is_primary' => true]);
+            if ($user->department_id === null) {
+                app(AssignUserDepartment::class)->handle($user, Department::query()->where('code', $data['department'])->firstOrFail());
             }
         }
 

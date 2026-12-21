@@ -93,11 +93,7 @@
                                 @endif
                             </td>
                             <td class="hidden px-4 py-3 text-ink lg:table-cell">
-                                @php($primaryDepartment = $user->primaryDepartment())
-                                {{ $primaryDepartment?->displayName() ?? '—' }}
-                                @if ($primaryDepartment)
-                                    <span class="block text-xs text-muted">{{ $primaryDepartment->membership->role->label() }}@if ($user->activeDepartments()->count() > 1) · {{ __('users.more_departments', ['count' => $user->activeDepartments()->count() - 1]) }}@endif</span>
-                                @endif
+                                {{ $user->department?->displayName() ?? '—' }}
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 @if ($user->is_active)

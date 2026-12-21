@@ -8,9 +8,9 @@ use App\Actions\Tenders\ManageTenderParticipants;
 use App\Actions\Tenders\TenderWorkflow;
 use App\Enums\CounterpartyDocumentType;
 use App\Enums\CounterpartyStatus;
-use App\Enums\DepartmentRole;
 use App\Enums\TenderStatus;
 use App\Enums\TenderType;
+use App\Enums\UserRole;
 use App\Models\Counterparty;
 use App\Models\StatusTransition;
 use App\Services\Tenders\CompletenessChecker;
@@ -142,7 +142,7 @@ class CompletenessCheckTest extends TestCase
 
     public function test_qualification_needs_a_verified_document_and_expiry_requalifies(): void
     {
-        $user = $this->logistics(DepartmentRole::Head);
+        $user = $this->logistics(UserRole::Manager);
         $carrier = Counterparty::factory()->carrier()->status(CounterpartyStatus::Prospect)->create();
         $manage = app(ManageCounterparty::class);
 

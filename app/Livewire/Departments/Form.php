@@ -2,8 +2,7 @@
 
 namespace App\Livewire\Departments;
 
-use App\Actions\Departments\AssignDepartmentMember;
-use App\Enums\DepartmentRole;
+use App\Actions\Users\AssignUserDepartment;
 use App\Enums\Locale;
 use App\Enums\UserType;
 use App\Models\Department;
@@ -38,10 +37,6 @@ class Form extends Component
     public bool $is_active = true;
 
     public ?int $memberUserId = null;
-
-    public string $memberRole = 'specialist';
-
-    public bool $memberPrimary = false;
 
     public function mount(?Department $department = null): void
     {
@@ -92,7 +87,7 @@ class Form extends Component
     }
 
     /**
-     * Active internal users who are not members yet.
+     * Active employees of other departments and of none; adding one moves them here.
      *
      * @return Collection<int, User>
      */
@@ -103,8 +98,9 @@ class Form extends Component
             ->internal()
             ->active()
             ->whereNotIn('id', $this->members->modelKeys())
+            ->with('department')
             ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+            ->get(['id', 'name', 'email', 'department_id']);
     }
 
     /**
@@ -189,65 +185,19 @@ class Form extends Component
 
         $validated = $this->validate([
             'memberUserId' => ['required', 'integer', Rule::exists(User::class, 'id')->where('type', UserType::Internal->value)],
-            'memberRole' => ['required', Rule::enum(DepartmentRole::class)],
-            'memberPrimary' => ['boolean'],
-        ], [], [
-            'memberUserId' => __('departments.member'),
-            'memberRole' => __('departments.member_role'),
-        ]);
+        ], [], ['memberUserId' => __('departments.member')]);
 
         $user = User::query()->findOrFail($validated['memberUserId']);
-        app(AssignDepartmentMember::class)->handle($this->department, $user, DepartmentRole::from($validated['memberRole']), $validated['memberPrimary'], 'memberUserId');
+        app(AssignUserDepartment::class)->handle($user, $this->department, 'memberUserId');
 
-        $this->reset(['memberUserId', 'memberRole', 'memberPrimary']);
+        $this->reset('memberUserId');
         unset($this->members, $this->candidates);
         session()->flash('status', __('departments.member_added', ['name' => $user->name]));
-    }
-
-    public function changeMemberRole(int $userId, string $role): void
-    {
-        $this->authorize('manageMembers', $this->department);
-
-        $member = $this->findMember($userId);
-        $newRole = DepartmentRole::tryFrom($role) ?? abort(422);
-
-        app(AssignDepartmentMember::class)->handle($this->department, $member, $newRole, $member->membership->is_primary, 'members.'.$userId);
-
-        unset($this->members);
-        session()->flash('status', __('departments.member_updated', ['name' => $member->name]));
-    }
-
-    public function makePrimary(int $userId): void
-    {
-        $this->authorize('manageMembers', $this->department);
-
-        $member = $this->findMember($userId);
-        app(AssignDepartmentMember::class)->handle($this->department, $member, $member->membership->role, true, 'members.'.$userId);
-
-        unset($this->members);
-        session()->flash('status', __('departments.member_updated', ['name' => $member->name]));
-    }
-
-    public function removeMember(int $userId): void
-    {
-        $this->authorize('manageMembers', $this->department);
-
-        $member = $this->findMember($userId);
-        app(AssignDepartmentMember::class)->remove($this->department, $member);
-
-        unset($this->members, $this->candidates);
-        session()->flash('status', __('departments.member_removed', ['name' => $member->name]));
-    }
-
-    protected function findMember(int $userId): User
-    {
-        return $this->department->members()->whereKey($userId)->firstOrFail();
     }
 
     public function render(): View
     {
         return view('livewire.departments.form', [
-            'roles' => DepartmentRole::options(),
             'parents' => Department::query()->whereKeyNot($this->departmentId)->orderBy('sort_order')->get(),
             'locales' => Locale::cases(),
             'activities' => $this->department?->activities()->with('causer')->limit(50)->get() ?? collect(),

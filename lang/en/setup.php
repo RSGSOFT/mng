@@ -47,7 +47,7 @@ return [
         ],
         'roles' => [
             'title' => 'Key roles assigned',
-            'hint' => 'At least one sales user, accountant, finance controller, stock manager and the CEO (head of management).',
+            'hint' => 'At least one manager or operator, accountant, financist, warehouse operator and director.',
         ],
         'scheduler' => [
             'title' => 'Scheduler running',

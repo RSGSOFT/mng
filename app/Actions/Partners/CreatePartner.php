@@ -103,7 +103,7 @@ class CreatePartner
                     'is_carrier' => $isCarrier,
                     'status' => CounterpartyStatus::Prospect,
                     'owner_id' => $partner->owner_id,
-                    'department_id' => $by->activeDepartments()->first()?->id,
+                    'department_id' => $by->department_id,
                     'fleet_size' => $isCarrier && filled($data['fleet_size'] ?? null) ? (int) $data['fleet_size'] : null,
                     'has_tir' => $isCarrier && (bool) ($data['has_tir'] ?? false),
                     'has_adr' => $isCarrier && (bool) ($data['has_adr'] ?? false),

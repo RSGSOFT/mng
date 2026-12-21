@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -77,34 +77,13 @@ class User extends Authenticatable
     }
 
     /**
-     * @return BelongsToMany<Department, $this, DepartmentMember, 'membership'>
-     */
-    public function departments(): BelongsToMany
-    {
-        return $this->belongsToMany(Department::class)
-            ->using(DepartmentMember::class)
-            ->as('membership')
-            ->withPivot(['id', 'role', 'is_primary'])
-            ->withTimestamps();
-    }
-
-    /**
-     * Memberships in active departments; loaded once per request (changes apply on the next request).
+     * The one department of an employee: a label that groups people and gives no rights.
      *
-     * @return Collection<int, Department>
+     * @return BelongsTo<Department, $this>
      */
-    public function activeDepartments(): Collection
+    public function department(): BelongsTo
     {
-        if (! $this->relationLoaded('departments')) {
-            $this->load(['departments' => fn ($query) => $query->orderBy('sort_order')]);
-        }
-
-        return $this->departments->filter(fn (Department $department): bool => $department->is_active && ! $department->trashed())->values();
-    }
-
-    public function primaryDepartment(): ?Department
-    {
-        return $this->activeDepartments()->first(fn (Department $department): bool => $department->membership->is_primary);
+        return $this->belongsTo(Department::class);
     }
 
     public function isInternal(): bool

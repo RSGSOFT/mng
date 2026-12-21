@@ -64,7 +64,7 @@ class OrganizationRoles
                     'is_carrier' => $roles['is_carrier'],
                     'status' => CounterpartyStatus::Prospect,
                     'owner_id' => $by->id,
-                    'department_id' => $by->activeDepartments()->first()?->id,
+                    'department_id' => $by->department_id,
                 ]);
                 $profile->partner_id = $organization->id;
                 $profile->save();

@@ -9,10 +9,10 @@ use App\Actions\Tenders\SubmitBid;
 use App\Actions\Tenders\TenderWorkflow;
 use App\Enums\AwardStatus;
 use App\Enums\BidStatus;
-use App\Enums\DepartmentRole;
 use App\Enums\InvitationStatus;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\TenderStatus;
+use App\Enums\UserRole;
 use App\Models\PurchaseOrder;
 use App\Models\StatusTransition;
 use App\Models\Tender;
@@ -38,7 +38,7 @@ class TenderLifecycleTest extends TestCase
     public function test_transport_tender_from_draft_to_contracted(): void
     {
         $owner = $this->logistics();
-        $head = $this->logistics(DepartmentRole::Head);
+        $head = $this->logistics(UserRole::Manager);
         $tender = $this->transportTender($owner);
 
         $this->assertMatchesRegularExpression('/^TT-\d{4}-\d{5}$/', $tender->number);
@@ -100,7 +100,7 @@ class TenderLifecycleTest extends TestCase
     public function test_purchase_award_creates_exactly_one_purchase_order(): void
     {
         $owner = $this->purchaser();
-        $head = $this->purchaser(DepartmentRole::Head);
+        $head = $this->purchaser(UserRole::Manager);
         $tender = $this->publish($this->purchaseTender($owner), $owner, $head);
         $item = $tender->lots()->first()->items()->first();
         $invitation = $tender->invitations()->first();
@@ -141,7 +141,7 @@ class TenderLifecycleTest extends TestCase
     public function test_rank_two_needs_justification_and_the_ceo(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         [$a, $b] = $tender->invitations()->get()->all();
         $this->transportBid($tender, $a, $owner, '10000000');
         $this->transportBid($tender, $b, $owner, '11000000');
@@ -161,7 +161,7 @@ class TenderLifecycleTest extends TestCase
         $award = $tender->awards()->sole();
         $this->assertSame(['ceo'], $award->required_levels);
 
-        $head = $this->logistics(DepartmentRole::Head);
+        $head = $this->logistics(UserRole::Manager);
         $this->assertFalse($head->can('decideAward', $tender->fresh()), 'The head cannot decide a CEO-level award.');
         $ceo = $this->ceo();
         $this->assertTrue($ceo->can('decideAward', $tender->fresh()));
@@ -176,7 +176,7 @@ class TenderLifecycleTest extends TestCase
     public function test_award_above_the_ceo_threshold_and_t2(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         [$a, $b] = $tender->invitations()->get()->all();
         $this->transportBid($tender, $a, $owner, '1200000000');
         $this->transportBid($tender, $b, $owner, '1300000000');
@@ -210,7 +210,7 @@ class TenderLifecycleTest extends TestCase
         $acks = collect($workflow->runCheck($tender))->where('level', 'warning')->mapWithKeys(fn ($i) => [CompletenessChecker::issueKey($i) => 'ok'])->all();
         $workflow->submitForApproval($tender, $owner, $acks);
 
-        $head = $this->logistics(DepartmentRole::Head);
+        $head = $this->logistics(UserRole::Manager);
         $admin = User::factory()->admin()->create();
         $this->assertFalse($head->can('approvePublication', $tender->fresh()), 'Budget above 60M: CEO only.');
         $this->assertFalse($admin->can('approvePublication', $tender->fresh()), 'An administrator needs the director role to approve.');
@@ -244,7 +244,7 @@ class TenderLifecycleTest extends TestCase
     public function test_addendum_extends_a_close_deadline_and_flags_submitted_bids(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
         $bid = $this->transportBid($tender, $tender->invitations()->first(), $owner, '1000000');
 
         $this->travelTo($tender->fresh()->bids_due_at->subHours(10));
@@ -260,7 +260,7 @@ class TenderLifecycleTest extends TestCase
     public function test_cancel_and_retender_copies_the_draft_without_bids(): void
     {
         $owner = $this->logistics();
-        $head = $this->logistics(DepartmentRole::Head);
+        $head = $this->logistics(UserRole::Manager);
         $tender = $this->publish($this->transportTender($owner), $owner, $head);
         $this->transportBid($tender, $tender->invitations()->first(), $owner, '1000000');
 
@@ -281,7 +281,7 @@ class TenderLifecycleTest extends TestCase
     public function test_structure_is_locked_after_submission(): void
     {
         $owner = $this->logistics();
-        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(DepartmentRole::Head));
+        $tender = $this->publish($this->transportTender($owner), $owner, $this->logistics(UserRole::Manager));
 
         $this->expectExceptionObject(new TenderActionException('not_draft'));
         app(ManageTender::class)->setCriteria($tender->fresh(), [['code' => 'cost', 'weight_bp' => 10000, 'method' => 'auto_lowest_cost']]);

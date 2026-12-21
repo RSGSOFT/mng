@@ -27,7 +27,7 @@ class DemoSeedTest extends TestCase
         $this->assertSame(0, Item::query()->whereNull('sale_price_minor')->count(), 'Every demo item has its single sale price.');
         $this->assertNotNull(Item::query()->where('sku', '00-00001001')->firstOrFail()->stockCostPrice());
         $this->assertSame(1, Customer::onlyTrashed()->count());
-        $this->assertSame(1, User::query()->where('email', 'logistics@crm.test')->firstOrFail()->activeDepartments()->count());
+        $this->assertSame('logistics', User::query()->where('email', 'logistics@crm.test')->firstOrFail()->department?->code);
         $this->assertSame(5, Offer::query()->count());
         $this->assertEqualsCanonicalizing(
             ['partially_selected', 'draft', 'pending_approval', 'accepted', 'cancelled'],

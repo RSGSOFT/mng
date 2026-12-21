@@ -2,19 +2,17 @@
 
 namespace Tests\Feature\Organization;
 
-use App\Enums\DepartmentRole;
 use App\Enums\UserRole;
 use App\Livewire\Users\Form;
 use App\Livewire\Users\Index;
 use App\Models\Department;
-use App\Models\DepartmentMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Users admin page extended with type, department and the staff role (Spec 03 section 9).
+ * The employee page of the admin: roles and the one department of an employee.
  */
 class UserDepartmentAssignmentTest extends TestCase
 {
@@ -43,7 +41,6 @@ class UserDepartmentAssignmentTest extends TestCase
             ->set('roles', ['export_manager'])
             ->set('position', 'Logistics specialist')
             ->set('departmentId', $this->departmentId('logistics'))
-            ->set('departmentRole', 'specialist')
             ->set('password', 'secure-password-1')
             ->set('password_confirmation', 'secure-password-1')
             ->call('save')
@@ -53,29 +50,19 @@ class UserDepartmentAssignmentTest extends TestCase
         $user = User::query()->where('email', 'lola@crm.test')->firstOrFail();
         $this->assertSame([UserRole::ExportManager], $user->roles());
         $this->assertSame('Logistics specialist', $user->position);
-        $this->assertSame('logistics', $user->primaryDepartment()?->code);
-        $this->assertSame(DepartmentRole::Specialist, $user->primaryDepartment()->membership->role);
+        $this->assertSame('logistics', $user->department?->code);
     }
 
-    public function test_head_conflict_rolls_back_user_creation(): void
+    public function test_an_employee_must_have_a_department(): void
     {
-        User::factory()->withoutRoles()->inDepartment('logistics', DepartmentRole::Head)->create();
+        $user = User::factory()->operator()->create();
 
-        Livewire::test(Form::class)
-            ->set('name', 'Second Head')
-            ->set('email', 'second@crm.test')
-            ->set('roles', ['export_manager'])
-            ->set('departmentId', $this->departmentId('logistics'))
-            ->set('departmentRole', 'head')
-            ->set('password', 'secure-password-1')
-            ->set('password_confirmation', 'secure-password-1')
+        Livewire::test(Form::class, ['user' => $user])
             ->call('save')
-            ->assertHasErrors(['departmentId']);
-
-        $this->assertDatabaseMissing('users', ['email' => 'second@crm.test']);
+            ->assertHasErrors(['departmentId' => 'required']);
     }
 
-    public function test_changing_primary_department_on_edit_keeps_one_primary(): void
+    public function test_changing_the_department_moves_the_employee(): void
     {
         $user = User::factory()->operator()->inDepartment('sales')->create();
 
@@ -85,11 +72,21 @@ class UserDepartmentAssignmentTest extends TestCase
             ->call('save')
             ->assertHasNoErrors();
 
-        $this->assertSame(2, DepartmentMember::query()->where('user_id', $user->id)->count());
-        $this->assertSame(
-            [$this->departmentId('support')],
-            DepartmentMember::query()->where('user_id', $user->id)->where('is_primary', true)->pluck('department_id')->all(),
-        );
+        $this->assertSame('support', $user->fresh()->department->code);
+        $this->assertSame([UserRole::Operator], $user->fresh()->roles(), 'The department does not touch the roles.');
+    }
+
+    public function test_an_inactive_department_can_be_kept_but_not_chosen(): void
+    {
+        Department::query()->where('code', 'support')->update(['is_active' => false]);
+        $member = User::factory()->operator()->inDepartment('support')->create();
+        $other = User::factory()->operator()->inDepartment('sales')->create();
+
+        Livewire::test(Form::class, ['user' => $member])->call('save')->assertHasNoErrors();
+        Livewire::test(Form::class, ['user' => $other])
+            ->set('departmentId', $this->departmentId('support'))
+            ->call('save')
+            ->assertHasErrors(['departmentId']);
     }
 
     public function test_portal_user_edit_has_no_role_or_password(): void
@@ -140,7 +137,7 @@ class UserDepartmentAssignmentTest extends TestCase
 
     public function test_role_change_is_logged(): void
     {
-        $user = User::factory()->operator()->create();
+        $user = User::factory()->operator()->inDepartment('sales')->create();
 
         Livewire::test(Form::class, ['user' => $user])->set('roles', ['manager', 'accountant'])->call('save');
 

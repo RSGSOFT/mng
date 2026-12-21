@@ -77,7 +77,6 @@ class DemoDataWiper
                 DB::table('number_sequences')->delete();
                 $demoUsers = User::query()->where('email', 'like', '%'.self::DEMO_DOMAIN)->pluck('id');
                 DB::table('telegram_links')->whereIn('user_id', $demoUsers)->delete();
-                DB::table('department_user')->whereIn('user_id', $demoUsers)->delete();
                 $removed['users'] = User::query()->whereKey($demoUsers)->delete();
             });
         } finally {

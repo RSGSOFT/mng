@@ -149,7 +149,7 @@ return [
                 ],
                 'service' => [
                     'title' => 'Follow your customers\' service tickets',
-                    'text' => 'Service > Service tickets and Equipment lookup show the repair tickets and units of your customers (sales head: your department): status, queue, history. You can register a ticket for your customer; the service team accepts, assigns and repairs.',
+                    'text' => 'Service > Service tickets and Equipment lookup show the repair tickets and units of your customers: status, queue, history. You can register a ticket for your customer; the service team accepts, assigns and repairs.',
                 ],
                 'assistant' => [
                     'title' => 'AI assistant (sales head)',

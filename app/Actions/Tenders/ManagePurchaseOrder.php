@@ -53,7 +53,7 @@ class ManagePurchaseOrder
                 'number' => NumberSequence::format('PO', $year, NumberSequence::next('purchase_order', $year)),
                 'source' => 'manual',
                 'owner_id' => $user->id,
-                'department_id' => $user->activeDepartments()->first()?->id,
+                'department_id' => $user->department_id,
                 'status' => PurchaseOrderStatus::Draft,
                 'currency' => strtoupper((string) ($data['currency'] ?? 'USD')),
                 'subtotal_minor' => 0,

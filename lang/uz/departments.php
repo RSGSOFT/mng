@@ -3,7 +3,7 @@
 return [
 
     'title' => 'Bo‘limlar',
-    'intro' => 'Bo‘limlar va ularning xodimlari. Modullardagi huquqlar tashkiliy tuzilmaga bog‘liq: bo‘limdagi rol (rahbar, mutaxassis, kuzatuvchi) global rolga qo‘shimcha huquq beradi.',
+    'intro' => 'Bo‘limlar xodimlarni guruhlaydi. Har bir xodim faqat bitta bo‘limda bo‘ladi. Bo‘lim huquq bermaydi: huquqlarni faqat rollar beradi.',
     'new' => 'Yangi bo‘lim',
     'create' => 'Bo‘lim yaratish',
     'back' => 'Bo‘limlar ro‘yxatiga qaytish',
@@ -12,43 +12,29 @@ return [
     'empty' => 'Filtrlarga mos bo‘lim topilmadi.',
 
     'code' => 'Kod',
-    'code_hint' => 'Kichik lotin harflari, raqamlar, «-» va «_». Huquqlar xaritasida ishlatiladi.',
+    'code_hint' => 'Kichik lotin harflari, raqamlar, «-» va «_».',
     'name_in' => 'Nomi (:language)',
     'names_hint' => 'Standart bo‘limlarning barcha tillarda o‘rnatilgan nomlari bor; bu maydonlarni faqat ularni almashtirish uchun to‘ldiring.',
     'parent' => 'Yuqori bo‘lim',
     'no_parent' => 'Yo‘q (yuqori daraja)',
     'sort_order' => 'Tartib raqami',
-    'is_active' => 'Faol (nofaol bo‘lim huquq bermaydi)',
-    'head' => 'Rahbar',
+    'is_active' => 'Faol (bu yerga xodim qo‘shish mumkin)',
     'members_count' => 'Xodimlar',
 
     'members' => 'Xodimlar',
-    'members_hint' => 'Har bir bo‘limda faqat bitta rahbar; har bir foydalanuvchining bitta asosiy bo‘limi bor. O‘zgarishlar foydalanuvchining keyingi so‘rovidan kuchga kiradi.',
+    'members_hint' => 'Boshqa bo‘limdagi xodim qo‘shilsa, u shu bo‘limga o‘tkaziladi.',
     'no_members' => 'Bu bo‘limda hali xodim yo‘q.',
-    'member' => 'Foydalanuvchi',
-    'member_role' => 'Bo‘limdagi rol',
-    'primary' => 'Asosiy',
-    'make_primary' => 'Asosiy qilish',
-    'choose_user' => 'Foydalanuvchini tanlang...',
-    'add_member' => 'Xodim qo‘shish',
-    'remove' => 'Chiqarish',
-    'remove_confirm' => ':name bo‘limdan chiqarilsinmi?',
+    'member' => 'Xodim',
+    'choose_user' => 'Xodimni tanlang...',
+    'without' => 'bo‘limsiz',
+    'add_member' => 'Shu bo‘limga o‘tkazish',
 
     'created' => ':name bo‘limi yaratildi.',
     'updated' => ':name bo‘limi yangilandi.',
-    'member_added' => ':name bo‘limga qo‘shildi.',
-    'member_updated' => ':name a’zoligi yangilandi.',
-    'member_removed' => ':name bo‘limdan chiqarildi.',
+    'member_added' => ':name endi shu bo‘limda.',
 
     'errors' => [
-        'head_taken' => 'Bu bo‘limning rahbari allaqachon bor (:name). Avval uning rolini o‘zgartiring.',
         'portal_user' => 'Portal foydalanuvchilari ichki bo‘lim xodimi bo‘la olmaydi.',
-    ],
-
-    'roles' => [
-        'head' => 'Rahbar',
-        'specialist' => 'Mutaxassis',
-        'viewer' => 'Kuzatuvchi',
     ],
 
     'scopes' => [

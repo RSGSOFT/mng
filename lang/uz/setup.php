@@ -47,7 +47,7 @@ return [
         ],
         'roles' => [
             'title' => 'Asosiy rollar biriktirilgan',
-            'hint' => 'Kamida bitta savdo xodimi, buxgalter, moliya nazoratchisi, omborchi va direktor (boshqaruv bo‘limi rahbari).',
+            'hint' => 'Kamida bitta menejer yoki operator, buxgalter, moliyachi, ombor operatori va direktor.',
         ],
         'scheduler' => [
             'title' => 'Rejalashtiruvchi ishlayapti',

@@ -35,13 +35,9 @@ return [
     'all_types' => 'Все типы',
     'department' => 'Отдел',
     'all_departments' => 'Все отделы',
-    'more_departments' => 'ещё :count',
     'phone' => 'Телефон',
     'position' => 'Должность',
-    'primary_department' => 'Основной отдел',
-    'department_role' => 'Роль в отделе',
-    'no_department' => 'Без отдела',
-    'other_departments' => 'Также состоит в',
+    'no_department' => 'Выберите отдел...',
     'portal_hint' => 'Пользователи портала входят через клиентский портал по одноразовым кодам; здесь у них нет роли и пароля.',
 
     'roles' => [

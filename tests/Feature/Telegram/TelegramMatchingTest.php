@@ -165,7 +165,7 @@ class TelegramMatchingTest extends TestCase
 
     public function test_default_language_is_set_on_the_user_and_used_at_sign_in_and_in_notifications(): void
     {
-        $user = User::factory()->operator()->create(['password' => 'secret-password-1']);
+        $user = User::factory()->operator()->inDepartment('sales')->create(['password' => 'secret-password-1']);
 
         Livewire::actingAs($this->admin)->test(UserForm::class, ['user' => $user])->set('locale', 'ru')->call('save')->assertHasNoErrors();
         $this->assertSame(Locale::Ru, $user->fresh()->locale);

@@ -224,7 +224,7 @@ return [
         'item_unavailable' => 'Mahsulotlardan biri endi mavjud emas.',
         'anonymised' => 'Bu lid anchadan beri yopilgan, shaxsiy ma‘lumotlari o‘chirilgan; qayta ochib bo‘lmaydi.',
         'merge_same' => 'Lidni o‘zi bilan birlashtirib bo‘lmaydi.',
-        'merge_forbidden' => 'Bu lidlarni birlashtirishga ruxsatingiz yo‘q. Ikkalasi ochiq va sizniki (yoki bo‘limingiz) bo‘lishi kerak.',
+        'merge_forbidden' => 'Bu lidlarni birlashtirishga ruxsatingiz yo‘q. Ikkalasi ochiq bo‘lishi kerak.',
         'merge_customer_conflict' => 'Lidlar turli mijozlarga bog‘langan. Birlashtirib bo‘lmaydi.',
         'merge_target_unknown' => 'Bunday raqamli ochiq lid topilmadi.',
         'read_only' => 'Lid yopilgan va endi o\'zgartirilmaydi.',

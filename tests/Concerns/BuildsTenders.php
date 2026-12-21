@@ -7,7 +7,6 @@ use App\Actions\Tenders\ManageTender;
 use App\Actions\Tenders\ManageTenderParticipants;
 use App\Actions\Tenders\SubmitBid;
 use App\Actions\Tenders\TenderWorkflow;
-use App\Enums\DepartmentRole;
 use App\Enums\TenderType;
 use App\Enums\UserRole;
 use App\Models\Counterparty;
@@ -27,14 +26,14 @@ use Carbon\CarbonImmutable;
  */
 trait BuildsTenders
 {
-    protected function logistics(DepartmentRole $role = DepartmentRole::Specialist): User
+    protected function logistics(UserRole $role = UserRole::ExportManager): User
     {
-        return User::factory()->role($role === DepartmentRole::Head ? UserRole::Manager : UserRole::ExportManager)->create();
+        return User::factory()->role($role)->create();
     }
 
-    protected function purchaser(DepartmentRole $role = DepartmentRole::Specialist): User
+    protected function purchaser(UserRole $role = UserRole::ImportManager): User
     {
-        return User::factory()->role($role === DepartmentRole::Head ? UserRole::Manager : UserRole::ImportManager)->create();
+        return User::factory()->role($role)->create();
     }
 
     protected function ceo(): User

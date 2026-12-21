@@ -35,13 +35,9 @@ return [
     'all_types' => 'All types',
     'department' => 'Department',
     'all_departments' => 'All departments',
-    'more_departments' => '+:count more',
     'phone' => 'Phone',
     'position' => 'Position',
-    'primary_department' => 'Primary department',
-    'department_role' => 'Role in department',
-    'no_department' => 'No department',
-    'other_departments' => 'Also member of',
+    'no_department' => 'Choose a department...',
     'portal_hint' => 'Portal users sign in through the customer portal with one-time codes; they have no role or password here.',
 
     'roles' => [

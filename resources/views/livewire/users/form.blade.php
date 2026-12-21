@@ -64,7 +64,7 @@
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>
-                        <label for="departmentId" class="form-label">{{ __('users.primary_department') }}</label>
+                        <label for="departmentId" class="form-label">{{ __('users.department') }}</label>
                         <select wire:model="departmentId" id="departmentId" class="form-input">
                             <option value="">{{ __('users.no_department') }}</option>
                             @foreach ($departments as $department)
@@ -73,25 +73,7 @@
                         </select>
                         @error('departmentId') <p class="form-error">{{ $message }}</p> @enderror
                     </div>
-                    <div>
-                        <label for="departmentRole" class="form-label">{{ __('users.department_role') }}</label>
-                        <select wire:model="departmentRole" id="departmentRole" class="form-input">
-                            @foreach ($departmentRoles as $value => $label)
-                                <option value="{{ $value }}">{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        @error('departmentRole') <p class="form-error">{{ $message }}</p> @enderror
-                    </div>
                 </div>
-
-                @if ($otherDepartments->isNotEmpty())
-                    <p class="text-xs text-muted">
-                        {{ __('users.other_departments') }}:
-                        @foreach ($otherDepartments as $other)
-                            <span wire:key="other-{{ $other->id }}">{{ $other->displayName() }} ({{ $other->membership->role->label() }})@if (! $loop->last), @endif</span>
-                        @endforeach
-                    </p>
-                @endif
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>

@@ -1,7 +1,7 @@
 {{-- Development only (APP_ENV=local): sign in as another staff user to check the interface and menu per role. --}}
 @if (app()->environment('local') && auth()->check() && auth()->user()->isInternal() && \Illuminate\Support\Facades\Route::has('dev.switch-user'))
     @php
-        $devUsers = \App\Models\User::query()->internal()->active()->with('roleAssignments')->orderBy('name')->limit(100)->get();
+        $devUsers = \App\Models\User::query()->internal()->active()->with(['roleAssignments', 'department'])->orderBy('name')->limit(100)->get();
         $originalId = session(\App\Http\Controllers\DevRoleSwitchController::SESSION_KEY);
     @endphp
     <form method="POST" action="{{ route('dev.switch-user') }}" class="hidden items-center gap-1 sm:flex" data-dev-role-switcher>
@@ -10,9 +10,8 @@
         <label for="dev-user" class="sr-only">{{ __('common.dev_switch_label') }}</label>
         <select id="dev-user" name="user_id" class="form-input w-56 py-1 text-xs">
             @foreach ($devUsers as $devUser)
-                @php($department = $devUser->primaryDepartment())
                 <option value="{{ $devUser->id }}" @selected($devUser->is(auth()->user()))>
-                    {{ $devUser->rolesLabel() }}@if ($department) · {{ $department->displayName() }} ({{ $department->membership->role->label() }})@endif — {{ $devUser->name }}
+                    {{ $devUser->rolesLabel() }}@if ($devUser->department) · {{ $devUser->department->displayName() }}@endif — {{ $devUser->name }}
                 </option>
             @endforeach
         </select>

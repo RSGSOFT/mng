@@ -32,7 +32,6 @@
                     <tr>
                         <th scope="col" class="px-4 py-3">{{ __('common.name') }}</th>
                         <th scope="col" class="hidden px-4 py-3 md:table-cell">{{ __('departments.code') }}</th>
-                        <th scope="col" class="px-4 py-3">{{ __('departments.head') }}</th>
                         <th scope="col" class="px-4 py-3 text-right">{{ __('departments.members_count') }}</th>
                         <th scope="col" class="px-4 py-3">{{ __('common.status') }}</th>
                         <th scope="col" class="px-4 py-3 text-right"><span class="sr-only">{{ __('common.actions') }}</span></th>
@@ -45,7 +44,6 @@
                                 <a href="{{ route('departments.show', $department) }}" wire:navigate class="hover:text-brand-700 hover:underline">{{ $department->displayName() }}</a>
                             </td>
                             <td class="hidden px-4 py-3 font-mono text-xs text-muted md:table-cell">{{ $department->code }}</td>
-                            <td class="px-4 py-3 text-ink">{{ $department->head()?->name ?? '—' }}</td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ $department->members_count }}</td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 @if ($department->is_active)
@@ -60,7 +58,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="p-0"><x-empty-state :title="__('departments.empty')" icon="departments" /></td>
+                            <td colspan="5" class="p-0"><x-empty-state :title="__('departments.empty')" icon="departments" /></td>
                         </tr>
                     @endforelse
                 </tbody>

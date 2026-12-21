@@ -6,11 +6,11 @@ use App\Actions\Tenders\AwardTender;
 use App\Actions\Tenders\ManageTender;
 use App\Actions\Tenders\SubmitBid;
 use App\Enums\CounterpartyStatus;
-use App\Enums\DepartmentRole;
 use App\Enums\OrderStatus;
 use App\Enums\PurchaseOrderStatus;
 use App\Enums\TenderStatus;
 use App\Enums\TenderType;
+use App\Enums\UserRole;
 use App\Livewire\Counterparties\Index as CounterpartyIndex;
 use App\Livewire\Counterparties\Show as CounterpartyShow;
 use App\Livewire\Orders\Show as OrderShow;
@@ -124,7 +124,7 @@ class TenderScreensTest extends TestCase
     {
         $owner = $this->logistics();
         $enterer = $this->logistics();
-        $head = $this->logistics(DepartmentRole::Head);
+        $head = $this->logistics(UserRole::Manager);
         $tender = $this->transportTender($owner, ['budget_minor' => 123_456_700, 'budget_currency' => 'UZS', 'incumbent_rate_minor' => 98_765_400]);
         $tender = $this->publish($tender, $owner, $head);
         $invitation = $tender->invitations()->first();
@@ -150,7 +150,7 @@ class TenderScreensTest extends TestCase
     {
         Storage::fake('local');
         $owner = $this->logistics();
-        $head = $this->logistics(DepartmentRole::Head);
+        $head = $this->logistics(UserRole::Manager);
         $tender = $this->publish($this->transportTender($owner), $owner, $head);
         [$a, $b] = $tender->invitations()->get()->all();
         $this->transportBid($tender, $a, $owner, '1000', 'USD');
@@ -189,7 +189,7 @@ class TenderScreensTest extends TestCase
     public function test_counterparty_screens(): void
     {
         Storage::fake('local');
-        $user = $this->logistics(DepartmentRole::Head);
+        $user = $this->logistics(UserRole::Manager);
 
         Livewire::actingAs($user)->test(CounterpartyIndex::class)
             ->set('form.name', 'Silk Road Logistics')
@@ -224,7 +224,7 @@ class TenderScreensTest extends TestCase
     public function test_purchase_order_screen_confirms_and_prints(): void
     {
         $owner = $this->purchaser();
-        $tender = $this->publish($this->purchaseTender($owner), $owner, $this->purchaser(DepartmentRole::Head));
+        $tender = $this->publish($this->purchaseTender($owner), $owner, $this->purchaser(UserRole::Manager));
         $item = $tender->lots()->first()->items()->first();
         app(SubmitBid::class)->handle($tender->invitations()->first(), [
             'currency' => 'UZS', 'valid_until' => now()->addDays(90)->toDateString(), 'conditions_accepted' => true, 'payment_days' => 30,

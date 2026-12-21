@@ -51,7 +51,7 @@ class ManageCounterparty
                 ...$data,
                 'status' => CounterpartyStatus::Prospect,
                 'owner_id' => $user->id,
-                'department_id' => $user->activeDepartments()->first()?->id,
+                'department_id' => $user->department_id,
             ]);
         }
 

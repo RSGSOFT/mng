@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Enums\UserRole;
 use App\Livewire\Users\Form;
 use App\Livewire\Users\Index;
+use App\Models\Department;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -88,6 +89,7 @@ class UserManagementTest extends TestCase
             ->set('name', 'New Rep')
             ->set('email', 'New.Rep@Example.com')
             ->set('roles', ['operator', 'cashier'])
+            ->set('departmentId', Department::query()->where('code', 'sales')->value('id'))
             ->set('password', 'secure-password-1')
             ->set('password_confirmation', 'secure-password-1')
             ->call('save')
@@ -112,7 +114,7 @@ class UserManagementTest extends TestCase
             ->set('password', 'short')
             ->set('password_confirmation', 'different')
             ->call('save')
-            ->assertHasErrors(['name', 'email', 'roles.0', 'password']);
+            ->assertHasErrors(['name', 'email', 'roles.0', 'departmentId', 'password']);
 
         $this->assertSame(2, User::count());
     }
@@ -120,7 +122,7 @@ class UserManagementTest extends TestCase
     public function test_admin_can_change_another_users_role(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        $user = User::factory()->operator()->create();
+        $user = User::factory()->operator()->inDepartment('sales')->create();
         $originalPassword = $user->password;
 
         Livewire::test(Form::class, ['user' => $user])
@@ -136,7 +138,7 @@ class UserManagementTest extends TestCase
 
     public function test_admin_cannot_change_own_roles(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->admin()->inDepartment('it')->create();
         $this->actingAs($admin);
 
         Livewire::test(Form::class, ['user' => $admin])
@@ -149,7 +151,7 @@ class UserManagementTest extends TestCase
 
     public function test_admin_can_edit_own_name_without_touching_role(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->admin()->inDepartment('it')->create();
         $this->actingAs($admin);
 
         Livewire::test(Form::class, ['user' => $admin])
@@ -175,7 +177,7 @@ class UserManagementTest extends TestCase
 
     public function test_admin_cannot_deactivate_themselves(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->admin()->inDepartment('it')->create();
         $this->actingAs($admin);
 
         Livewire::test(Index::class)->call('toggleActive', $admin->id)->assertForbidden();

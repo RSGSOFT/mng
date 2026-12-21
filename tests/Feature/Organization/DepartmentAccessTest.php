@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Organization;
 
-use App\Enums\DepartmentRole;
 use App\Enums\UserRole;
 use App\Livewire\Departments\Form;
 use App\Models\Department;
@@ -14,8 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Spec 03 section 4.10, row "Departments & memberships CRUD":
- * admin yes, manager view, department heads/specialists view own, others no.
+ * Departments: the admin manages them, manager and director view them, others do not see them.
  */
 class DepartmentAccessTest extends TestCase
 {
@@ -29,10 +27,10 @@ class DepartmentAccessTest extends TestCase
         return [
             'admin' => [fn () => User::factory()->admin()->create(), true],
             'manager' => [fn () => User::factory()->manager()->create(), true],
-            'head of a department without a role' => [fn () => User::factory()->withoutRoles()->inDepartment('logistics', DepartmentRole::Head)->create(), false],
+            'director' => [fn () => User::factory()->director()->create(), true],
+            'operator in a department' => [fn () => User::factory()->operator()->inDepartment('logistics')->create(), false],
             'sales without department' => [fn () => User::factory()->operator()->create(), false],
             'finance without department' => [fn () => User::factory()->financist()->create(), false],
-            'department viewer' => [fn () => User::factory()->withoutRoles()->inDepartment('support', DepartmentRole::Viewer)->create(), false],
             'staff without department' => [fn () => User::factory()->withoutRoles()->create(), false],
         ];
     }

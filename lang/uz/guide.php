@@ -149,7 +149,7 @@ return [
                 ],
                 'service' => [
                     'title' => 'Mijozlaringizning servis arizalari',
-                    'text' => 'Servis > Servis so‘rovlari va Uskuna qidiruvi mijozlaringizning ta’mirlash arizalari va uskunalarini ko‘rsatadi (savdo rahbari — o‘z bo‘limi): holat, navbat, tarix. Mijozingiz uchun ariza ro‘yxatdan o‘tkazishingiz mumkin; qabul qilish, tayinlash va ta’mirlashni servis xizmati bajaradi.',
+                    'text' => 'Servis > Servis so‘rovlari va Uskuna qidiruvi mijozlaringizning ta’mirlash arizalari va uskunalarini ko‘rsatadi: holat, navbat, tarix. Mijozingiz uchun ariza ro‘yxatdan o‘tkazishingiz mumkin; qabul qilish, tayinlash va ta’mirlashni servis xizmati bajaradi.',
                 ],
                 'assistant' => [
                     'title' => 'AI yordamchi (savdo rahbari)',

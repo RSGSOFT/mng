@@ -35,13 +35,9 @@ return [
     'all_types' => 'Barcha turlar',
     'department' => 'Bo‘lim',
     'all_departments' => 'Barcha bo‘limlar',
-    'more_departments' => 'yana :count',
     'phone' => 'Telefon',
     'position' => 'Lavozim',
-    'primary_department' => 'Asosiy bo‘lim',
-    'department_role' => 'Bo‘limdagi rol',
-    'no_department' => 'Bo‘limsiz',
-    'other_departments' => 'Shuningdek a’zo',
+    'no_department' => 'Bo‘limni tanlang...',
     'portal_hint' => 'Portal foydalanuvchilari mijozlar portaliga bir martalik kodlar bilan kiradi; bu yerda ularning roli va paroli yo‘q.',
 
     'roles' => [

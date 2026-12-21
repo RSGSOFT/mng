@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\DepartmentRole;
 use App\Enums\UserRole;
 use App\Enums\UserType;
 use App\Models\Department;
@@ -159,15 +158,12 @@ class UserFactory extends Factory
     }
 
     /**
-     * Membership in a seeded department (by code) or a given department, e.g. ->inDepartment('logistics', DepartmentRole::Head).
+     * In a seeded department (by code) or a given one, e.g. ->inDepartment('logistics').
      */
-    public function inDepartment(Department|string $department, DepartmentRole $role = DepartmentRole::Specialist, bool $primary = true): static
+    public function inDepartment(Department|string $department): static
     {
-        return $this->afterCreating(function (User $user) use ($department, $role, $primary): void {
-            $model = $department instanceof Department ? $department : Department::query()->where('code', $department)->firstOrFail();
-
-            $user->departments()->attach($model->id, ['role' => $role->value, 'is_primary' => $primary]);
-            $user->unsetRelation('departments');
-        });
+        return $this->state(fn (): array => [
+            'department_id' => $department instanceof Department ? $department->id : Department::query()->where('code', $department)->valueOrFail('id'),
+        ]);
     }
 }
