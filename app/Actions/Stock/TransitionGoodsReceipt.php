@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  * (PostGoodsReceipt, which records its transition here). Checks the transition map and who may
  * move it, writes `status_transitions` (the activity log records the change itself). Who moves what:
  * - start, mark checked, reopen, put on hold, post: the stock manager (`stock.receive`);
- * - release from hold, cancel a 1C receipt, post over the tolerance: the warehouse head (`stock.adjust_approve`);
+ * - release from hold, cancel a 1C receipt, post over the tolerance: the manager (`stock.adjust_approve`);
  * - cancel a CRM-created receipt (return, opening balance): the stock manager.
  * A user-cancelled receipt is available for 1C to pull (`goods_receipt.cancelled`).
  */
@@ -52,7 +52,9 @@ class TransitionGoodsReceipt
     {
         $ability = self::ability($receipt, $to);
 
-        return $ability !== null && PermissionMap::allows($user, $ability);
+        // Whoever decides on differences also posts: an over-receipt would otherwise have nobody to post it.
+        return $ability !== null
+            && (PermissionMap::allows($user, $ability) || ($to === GoodsReceiptStatus::Posted && PermissionMap::allows($user, 'stock.adjust_approve')));
     }
 
     public function handle(GoodsReceipt $receipt, GoodsReceiptStatus $to, User $user, ?string $reason = null): GoodsReceipt

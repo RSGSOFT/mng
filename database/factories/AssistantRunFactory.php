@@ -39,7 +39,7 @@ class AssistantRunFactory extends Factory
 
     public function staff(?User $user = null): static
     {
-        return $this->state(fn (array $attributes) => ['purpose' => AssistantRunPurpose::StaffReply, 'user_id' => $user?->id ?? User::factory()->sales()]);
+        return $this->state(fn (array $attributes) => ['purpose' => AssistantRunPurpose::StaffReply, 'user_id' => $user?->id ?? User::factory()->operator()]);
     }
 
     public function failed(string $error = 'api_529'): static

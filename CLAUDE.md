@@ -137,6 +137,7 @@ How the copied CRM is merged with this project's decisions. Where an older line 
 Sign-in and people
 - Every employee has a 1C user and signs in with the 1C login and password; there are no app-made passwords and no local admin account. Because nobody can sign in before 1C is reachable, the first 1C address comes from `.env`; after that the admin manages it in settings. Remove the CRM's email sign-in, password reset and local admin command.
 - Rights come only from the roles a person holds: remove the CRM's department-based rights. Departments themselves are kept as a label (changed 2026-11-20, replacing the earlier "no departments"): the admin keeps the list of departments and puts each employee into exactly one. A department groups people and projects and gives no rights.
+- Several roles add up: a person has the rights of all roles they hold. An administrator opens and sees everything and manages the settings, but approves or changes business documents only when they also hold a business role such as director (decided 2026-12-21, replacing the CRM rule "the admin has all rights").
 - Projects and project tasks (decided 2026-11-20; the company has a software and project department):
   - A project is either a job for a customer (linked to the customer and usually an order: installation, setup, integration) or internal work (for example developing our own software). One project list covers both.
   - A project belongs to one department.

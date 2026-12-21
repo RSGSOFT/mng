@@ -79,7 +79,7 @@ class TransportFlowTest extends TestCase
         $tender = app(CreateTransportTenderFromPurchaseOrder::class)->handle($po, $buyer);
         $spec = $tender->lots()->first()->transportSpec;
 
-        $this->assertNull($tender->owner_id, 'Raised by purchase: a request logistics takes over.');
+        $this->assertSame($buyer->id, $tender->owner_id, 'An import manager runs the transport tender too.');
         $this->assertSame(['TR', 'Istanbul', 'Hadımköy 12', 'UZ'], [$spec->origin_country, $spec->origin_city, $spec->origin_address, $spec->destination_country]);
         $this->assertSame(['8517620009', '9403200009'], $spec->hs_codes);
         $this->assertSame(['1730.000', '14.000'], [(string) $spec->gross_kg, (string) $spec->volume_m3], 'Lines: 1250 + 480 kg; 8 + 6 m³.');
@@ -90,8 +90,6 @@ class TransportFlowTest extends TestCase
         $this->assertTrue($tender->sources()->where('source_type', 'purchase_order')->where('source_id', $po->id)->exists());
         $this->assertTrue($buyer->can('view', $tender), 'Purchase sees tenders sourced from own POs.');
 
-        $logistics = $this->logistics();
-        app(ManageTender::class)->takeOwnership($tender, $logistics);
         $codes = collect(app(CompletenessChecker::class)->check($tender->fresh()))->where('level', 'warning')->pluck('code')->all();
         $this->assertContains('N25', $codes);
         $this->assertContains('N27', $codes);
@@ -244,7 +242,7 @@ class TransportFlowTest extends TestCase
         $this->assertSame("'+1", TenderPrintController::csvSafe('+1'));
         $this->get(route('tenders.comparison.print', ['tender' => $tender, 'lang' => 'ru']))->assertOk()->assertSee('Сравнительный отчёт по перевозке');
         $this->actingAs(User::factory()->admin()->create())->get(route('tenders.comparison', $tender))->assertOk();
-        $this->actingAs(User::factory()->sales()->create())->get(route('tenders.comparison', $tender))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('tenders.comparison', $tender))->assertForbidden();
     }
 
     /** AC-22: above 60M UZS landed or non-rank-1 → CEO. */

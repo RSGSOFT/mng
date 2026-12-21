@@ -41,7 +41,7 @@ class AmendedOrderDocumentsTest extends TestCase
         parent::setUp();
         Storage::fake('local');
         $this->setUpCompany();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->accountant = User::factory()->accountant()->create();
     }
 

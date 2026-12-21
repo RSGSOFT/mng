@@ -56,7 +56,7 @@ return [
         'cancelled' => 'Dalolatnomani bekor qilish',
     ],
     'approval_level' => [
-        'head' => 'Tasdiqlaydi: ombor mudiri',
+        'head' => 'Tasdiqlaydi: menejer',
         'high' => 'Tasdiqlaydi: direktor yoki moliya (qiymat chegarasidan yuqori)',
     ],
     'claim_status' => [

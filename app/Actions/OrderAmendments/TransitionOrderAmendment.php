@@ -30,16 +30,16 @@ class TransitionOrderAmendment
     {
         return $amendment->status === OrderAmendmentStatus::PendingApproval
             && $amendment->requested_by !== $user->id
-            && PermissionMap::allowsFor($user, 'orders.amend', $amendment->order->owner_id)
+            && PermissionMap::allowsFor($user, 'offers.approve', $amendment->order->owner_id)
             && $this->discounts->limitFor($user) >= $amendment->required_discount_bp;
     }
 
-    /** Rejecting needs no discount limit: anyone who may amend the order, except the requester. */
+    /** Rejecting needs no discount limit: anyone who may approve discounts, except the requester. */
     public function canReject(User $user, OrderAmendment $amendment): bool
     {
         return $amendment->status === OrderAmendmentStatus::PendingApproval
             && $amendment->requested_by !== $user->id
-            && PermissionMap::allowsFor($user, 'orders.amend', $amendment->order->owner_id);
+            && PermissionMap::allowsFor($user, 'offers.approve', $amendment->order->owner_id);
     }
 
     public function canRequest(User $user, OrderAmendment $amendment): bool
@@ -171,13 +171,11 @@ class TransitionOrderAmendment
             return;
         }
 
-        $mayAmend = PermissionMap::allowsFor($user, 'orders.amend', $amendment->order->owner_id);
-
-        if (! $mayAmend) {
-            throw new OrderAmendmentException('forbidden');
+        if ($amendment->requested_by === $user->id) {
+            throw new OrderAmendmentException('own_amendment');
         }
 
-        throw new OrderAmendmentException($amendment->requested_by === $user->id ? 'own_amendment' : 'approver_limit');
+        throw new OrderAmendmentException(PermissionMap::allowsFor($user, 'offers.approve', $amendment->order->owner_id) ? 'approver_limit' : 'forbidden');
     }
 
     protected function reason(?string $reason): string

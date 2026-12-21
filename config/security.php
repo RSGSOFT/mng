@@ -14,8 +14,8 @@ return [
 
     'enforce_two_factor' => (bool) env('SECURITY_ENFORCE_TWO_FACTOR', false),
 
-    /* Global roles that must use 2FA when enforcement is on. */
-    'two_factor_roles' => ['admin', 'accountant', 'finance'],
+    /* Roles that must use 2FA when enforcement is on. */
+    'two_factor_roles' => ['admin', 'director', 'accountant', 'financist'],
 
     /* Minutes a password-verified login may wait for its second factor. */
     'two_factor_challenge_minutes' => 5,

@@ -85,7 +85,7 @@
                             <span class="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-white">{{ auth()->user()->initials() }}</span>
                             <span class="hidden text-left sm:block">
                                 <span class="block text-sm leading-tight font-medium text-ink">{{ auth()->user()->name }}</span>
-                                <span class="block text-xs leading-tight text-muted">{{ auth()->user()->role?->label() }}</span>
+                                <span class="block text-xs leading-tight text-muted">{{ auth()->user()->rolesLabel() }}</span>
                             </span>
                             <x-icon name="chevron-down" class="size-4 text-muted" />
                         </button>

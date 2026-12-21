@@ -24,7 +24,7 @@ class LeadWizardTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
     }
 
     public function test_steps_validate_before_moving_on_and_review_links_back(): void
@@ -123,11 +123,11 @@ class LeadWizardTest extends TestCase
         $this->assertTrue($this->rep->fresh()->uiPreference('lead_form_single_page'));
         Livewire::actingAs($this->rep->fresh())->test(Form::class)->assertSet('singlePage', true);
 
-        $other = User::factory()->sales()->create();
+        $other = User::factory()->operator()->create();
         Livewire::actingAs($other)->test(Form::class)->assertSet('singlePage', false);
 
         $lead = Lead::factory()->create(['owner_id' => $other->id]);
         Livewire::actingAs($other)->test(Form::class, ['lead' => $lead])->call('goToStep', 3)->assertSet('step', 3);
-        $this->actingAs(User::factory()->admin()->create())->get(route('leads.create'))->assertOk();
+        $this->actingAs(User::factory()->manager()->create())->get(route('leads.create'))->assertOk();
     }
 }

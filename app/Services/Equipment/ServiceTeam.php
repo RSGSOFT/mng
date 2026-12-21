@@ -16,6 +16,6 @@ class ServiceTeam
      */
     public static function members(): Collection
     {
-        return User::query()->internal()->active()->get()->filter(fn (User $user): bool => PermissionMap::allows($user, 'service.manage'))->values();
+        return User::query()->with('roleAssignments')->internal()->active()->get()->filter(fn (User $user): bool => PermissionMap::allows($user, 'service.manage'))->values();
     }
 }

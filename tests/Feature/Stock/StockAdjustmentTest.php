@@ -6,10 +6,10 @@ use App\Actions\Stock\ClaimSerials;
 use App\Actions\Stock\ManageDeliveryNote;
 use App\Actions\StockAdjustment\ManageStockAdjustment;
 use App\Actions\StockAdjustment\TransitionStockAdjustment;
-use App\Enums\DepartmentRole;
 use App\Enums\SerialStatus;
 use App\Enums\StockAdjustmentStatus;
 use App\Enums\StockAdjustmentType;
+use App\Enums\UserRole;
 use App\Livewire\Stock\StockAdjustments;
 use App\Livewire\Stock\StockAdjustmentShow;
 use App\Models\DocumentLineSerial;
@@ -48,8 +48,9 @@ class StockAdjustmentTest extends TestCase
     {
         parent::setUp();
         $this->manager = User::factory()->manager()->create();
-        $this->stock = User::factory()->stockManager()->create();
-        $this->head = User::factory()->staff()->inDepartment('warehouse', DepartmentRole::Head)->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
+        // One person with both roles: prepares documents and approves those of others.
+        $this->head = User::factory()->roles(UserRole::WarehouseOperator, UserRole::Manager)->create();
         $this->warehouse = Warehouse::factory()->create(['name' => 'Main']);
     }
 
@@ -124,7 +125,7 @@ class StockAdjustmentTest extends TestCase
     {
         $item = $this->serializedItem($this->warehouse, '10', ['warranty_months' => 12]);
         $this->receiveSerials($this->stock, $this->warehouse, $item, ['OLD-1', 'NEW-1', 'NEW-2']);
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->orderInFulfilment($rep, $item, '1');
         $delivery = app(ManageDeliveryNote::class)->create($order, $rep, $this->warehouse->id);
         app(ClaimSerials::class)->handle($delivery->lines()->sole(), ['OLD-1'], $this->stock);
@@ -219,7 +220,7 @@ class StockAdjustmentTest extends TestCase
     public function test_screens_follow_the_permissions(): void
     {
         $item = $this->serializedItem($this->warehouse, '1');
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $this->actingAs($rep)->get(route('stock-adjustments.index'))->assertForbidden();
         $this->actingAs(User::factory()->admin()->create())->get(route('stock-adjustments.index'))->assertOk();
         $this->actingAs(User::factory()->accountant()->create())->get(route('stock-adjustments.index'))->assertOk();

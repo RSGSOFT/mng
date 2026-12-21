@@ -5,7 +5,7 @@
                 <h2 class="text-xl font-semibold text-ink">{{ __('dashboard.welcome', ['name' => auth()->user()->name]) }}</h2>
                 <p class="mt-1 text-sm text-muted">{{ __('dashboard.intro') }}</p>
             </div>
-            <span class="inline-flex w-fit items-center rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">{{ auth()->user()->role->label() }}</span>
+            <span class="inline-flex w-fit items-center rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">{{ auth()->user()->rolesLabel() }}</span>
         </div>
     </section>
 

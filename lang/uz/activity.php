@@ -173,6 +173,7 @@ return [
         'phone' => 'Telefon',
         'position' => 'Lavozim',
         'role' => 'Rol',
+        'roles' => 'Rollar',
         'type' => 'Turi',
         'is_active' => 'Faol',
         'deactivated_at' => 'Nofaol qilingan sana',

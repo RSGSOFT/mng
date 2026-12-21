@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -79,8 +80,8 @@ class ActivityLog extends Model
             $key = 'activity.fields.'.$field;
             $rows[] = [
                 'field' => trans()->has($key) ? __($key) : (string) $field,
-                'old' => self::stringify($old[$field] ?? null),
-                'new' => self::stringify($value),
+                'old' => self::stringify(self::readable((string) $field, $old[$field] ?? null)),
+                'new' => self::stringify(self::readable((string) $field, $value)),
             ];
         }
 
@@ -90,6 +91,16 @@ class ActivityLog extends Model
         }
 
         return $rows;
+    }
+
+    /** Role codes of a "role_changed" entry as role names. */
+    private static function readable(string $field, mixed $value): mixed
+    {
+        if ($field !== 'roles' || ! is_array($value)) {
+            return $value;
+        }
+
+        return $value === [] ? null : implode(', ', array_map(fn (string $role): string => UserRole::tryFrom($role)?->label() ?? $role, $value));
     }
 
     private static function stringify(mixed $value): string

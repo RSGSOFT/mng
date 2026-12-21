@@ -25,7 +25,6 @@ class OfferPolicy
     {
         return match (PermissionMap::scopeFor($user, 'offers.view')) {
             DataScope::All => true,
-            DataScope::Department => $offer->owner_id === $user->id || in_array($offer->owner_id, PermissionMap::colleagueIds($user), true),
             DataScope::Linked => $offer->owner_id === $user->id || $offer->customer?->owner_id === $user->id,
             DataScope::Own => $offer->owner_id === $user->id,
             null => false,

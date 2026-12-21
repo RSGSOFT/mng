@@ -27,7 +27,7 @@ class LeadFactory extends Factory
             'number' => sprintf('LD-%d-%05d', (int) now()->format('Y'), 90000 + $sequence),
             'status' => LeadStatus::New,
             'source' => LeadSource::Phone,
-            'owner_id' => User::factory()->sales(),
+            'owner_id' => User::factory()->operator(),
             'company_name' => fake()->company(),
             'contact_name' => fake()->name(),
             'contact_phone' => fake()->numerify('+99890#######'),

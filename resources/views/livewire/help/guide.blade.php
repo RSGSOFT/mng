@@ -6,7 +6,7 @@
             <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="panel-guide" aria-selected="{{ $current === $key ? 'true' : 'false' }}" wire:key="tab-{{ $key }}"
                     wire:click="$set('section', '{{ $key }}')" data-guide-tab="{{ $key }}"
                     @class(['-mb-px border-b-2 px-4 py-2.5 text-sm font-semibold whitespace-nowrap', 'border-brand-600 text-ink' => $current === $key, 'border-transparent text-muted hover:text-ink' => $current !== $key])>
-                {{ __('guide.sections.'.$key.'.title') }}@if ($key === $own) <span class="text-xs font-normal text-muted">· {{ __('guide.yours') }}</span>@endif
+                {{ __('guide.sections.'.$key.'.title') }}@if (in_array($key, $own, true)) <span class="text-xs font-normal text-muted">· {{ __('guide.yours') }}</span>@endif
             </button>
         @endforeach
     </div>

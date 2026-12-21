@@ -14,7 +14,6 @@ return [
     'required' => 'majburiy',
     'optional' => 'ixtiyoriy',
     'open' => 'Ochish',
-    'ceo' => 'Direktor',
     'two_factor_enable' => '2FA ni majburiy qilish',
     'two_factor_disable' => 'Majburiylikni bekor qilish',
     'confirm_two_factor_on' => 'Administrator, buxgalter va moliyachilardan ikki bosqichli tekshiruv talab qilinsinmi? 2FA siz foydalanuvchilar keyingi sahifada uni sozlashi kerak bo‘ladi.',

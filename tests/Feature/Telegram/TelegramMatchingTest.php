@@ -68,7 +68,7 @@ class TelegramMatchingTest extends TestCase
         $clientMember = $this->contact(1003);
         $this->member($clientMember, $customerGroup);
         $this->contact(1004, ['is_bot' => true]);
-        $linked = $this->contact(1005, ['user_id' => User::factory()->sales()->create()->id]);
+        $linked = $this->contact(1005, ['user_id' => User::factory()->operator()->create()->id]);
 
         $ids = app(TelegramMatching::class)->unmatched()->pluck('telegram_user_id')->all();
         $this->assertEqualsCanonicalizing([1001, 1002], $ids);
@@ -83,7 +83,7 @@ class TelegramMatchingTest extends TestCase
     public function test_pending_link_gets_nothing_until_the_user_confirms_with_the_bot_code(): void
     {
         Notification::fake();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         $contact = $this->contact(2001);
 
         Livewire::actingAs($this->admin)->test(Unmatched::class, ['userId' => $sales->id])->call('link', $contact->id)->assertHasNoErrors();
@@ -118,8 +118,8 @@ class TelegramMatchingTest extends TestCase
     public function test_one_user_per_telegram_id_portal_links_refused_and_in_person_needs_a_reason(): void
     {
         Notification::fake();
-        $first = User::factory()->sales()->create();
-        $second = User::factory()->sales()->create();
+        $first = User::factory()->operator()->create();
+        $second = User::factory()->operator()->create();
         $contact = $this->contact(3001);
         $matching = app(TelegramMatching::class);
         $matching->match($contact, $first, $this->admin);
@@ -165,7 +165,7 @@ class TelegramMatchingTest extends TestCase
 
     public function test_default_language_is_set_on_the_user_and_used_at_sign_in_and_in_notifications(): void
     {
-        $user = User::factory()->sales()->create(['password' => 'secret-password-1']);
+        $user = User::factory()->operator()->create(['password' => 'secret-password-1']);
 
         Livewire::actingAs($this->admin)->test(UserForm::class, ['user' => $user])->set('locale', 'ru')->call('save')->assertHasNoErrors();
         $this->assertSame(Locale::Ru, $user->fresh()->locale);

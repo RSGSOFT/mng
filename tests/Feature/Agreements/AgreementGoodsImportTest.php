@@ -50,7 +50,7 @@ class AgreementGoodsImportTest extends TestCase
         $this->seedAgreementTemplates();
         $this->seedBlockLibrary();
         $this->accountant = User::factory()->accountant()->create();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->customer = $this->agreementReadyCustomer($this->rep);
     }
 

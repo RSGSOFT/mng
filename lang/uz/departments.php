@@ -54,7 +54,6 @@ return [
     'scopes' => [
         'own' => 'O‘z yozuvlari',
         'linked' => 'Bog‘liq yozuvlar',
-        'department' => 'Bo‘lim yozuvlari',
         'all' => 'Barcha yozuvlar',
     ],
 

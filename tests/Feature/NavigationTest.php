@@ -36,8 +36,8 @@ class NavigationTest extends TestCase
     }
 
     /**
-     * Spec 03 section 26 (user decision 2026-11-17): the admin has all rights, so every section
-     * and every built page of the sidebar is shown to them.
+     * The administrator may open and see everything, so every section and every built page of the
+     * sidebar is shown to them.
      */
     public function test_admin_sees_every_section_and_page_of_the_sidebar(): void
     {
@@ -50,7 +50,8 @@ class NavigationTest extends TestCase
 
             foreach ($section['items'] as $item) {
                 foreach ([$item, ...($item['children'] ?? [])] as $entry) {
-                    if (isset($entry['route']) && ! ($entry['soon'] ?? false)) {
+                    // Moving goods between cells is warehouse work, not a page to look at.
+                    if (isset($entry['route']) && ! ($entry['soon'] ?? false) && $entry['route'] !== 'cells.move') {
                         $response->assertSee('href="'.route($entry['route']).'"', false);
                     }
                 }
@@ -102,7 +103,7 @@ class NavigationTest extends TestCase
 
     public function test_top_level_modules_use_the_same_definition(): void
     {
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('dashboard'))
             ->assertSeeInOrder([__('nav.overview'), __('nav.dashboard'), __('nav.sales'), __('nav.customers'), __('nav.agreements'), __('nav.catalog_section')])
             ->assertDontSee(__('nav.administration'));
@@ -149,7 +150,7 @@ class NavigationTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([__('nav.sales'), __('kb.nav.section'), 'href="'.route('assistant.articles').'"', 'href="'.route('assistant.gaps').'"', 'href="'.route('assistant.directory').'"', __('nav.catalog_section')], false);
 
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('dashboard'))
             ->assertOk()
             ->assertDontSee(__('kb.nav.section'))
@@ -158,7 +159,7 @@ class NavigationTest extends TestCase
 
     public function test_a_user_without_catalogue_access_sees_no_catalogue_section(): void
     {
-        $this->actingAs(User::factory()->role(UserRole::Staff)->create())
+        $this->actingAs(User::factory()->withoutRoles()->create())
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee(__('nav.overview'))
@@ -168,7 +169,7 @@ class NavigationTest extends TestCase
 
     public function test_the_warehouse_section_follows_the_way_goods_move(): void
     {
-        $this->actingAs(User::factory()->stockManager()->create())
+        $this->actingAs(User::factory()->warehouseOperator()->create())
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSeeInOrder([__('nav.overview'), __('nav.catalog_section'), __('nav.warehouse_section'), route('goods-receipts.index'), route('cells.index'), route('cells.move'), route('packaging.index'), route('delivery-notes.index'), route('stock-off.index')], false)
@@ -193,10 +194,10 @@ class NavigationTest extends TestCase
     public static function priceTagPrinters(): array
     {
         return [
-            'sales' => [UserRole::Sales],
-            'finance' => [UserRole::Finance],
+            'sales' => [UserRole::Operator],
+            'finance' => [UserRole::Financist],
             'accountant' => [UserRole::Accountant],
-            'stock manager' => [UserRole::StockManager],
+            'stock manager' => [UserRole::WarehouseOperator],
         ];
     }
 
@@ -206,8 +207,8 @@ class NavigationTest extends TestCase
     public static function nonAdminRoles(): array
     {
         return [
-            'sales' => [UserRole::Sales],
-            'staff' => [UserRole::Staff],
+            'sales' => [UserRole::Operator],
+            'cashier' => [UserRole::Cashier],
         ];
     }
 
@@ -220,7 +221,7 @@ class NavigationTest extends TestCase
     {
         return [
             'manager' => [UserRole::Manager],
-            'finance' => [UserRole::Finance],
+            'finance' => [UserRole::Financist],
         ];
     }
 

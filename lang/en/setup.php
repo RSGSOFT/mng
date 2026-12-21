@@ -14,7 +14,6 @@ return [
     'required' => 'required',
     'optional' => 'optional',
     'open' => 'Open',
-    'ceo' => 'CEO',
     'two_factor_enable' => 'Enforce 2FA',
     'two_factor_disable' => 'Stop enforcing',
     'confirm_two_factor_on' => 'Require two-step verification for admin, accountant and finance users? Users without 2FA must set it up at their next page view.',

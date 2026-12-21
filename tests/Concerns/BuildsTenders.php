@@ -9,6 +9,7 @@ use App\Actions\Tenders\SubmitBid;
 use App\Actions\Tenders\TenderWorkflow;
 use App\Enums\DepartmentRole;
 use App\Enums\TenderType;
+use App\Enums\UserRole;
 use App\Models\Counterparty;
 use App\Models\Item;
 use App\Models\Tender;
@@ -28,17 +29,17 @@ trait BuildsTenders
 {
     protected function logistics(DepartmentRole $role = DepartmentRole::Specialist): User
     {
-        return User::factory()->staff()->inDepartment('logistics', $role)->create();
+        return User::factory()->role($role === DepartmentRole::Head ? UserRole::Manager : UserRole::ExportManager)->create();
     }
 
     protected function purchaser(DepartmentRole $role = DepartmentRole::Specialist): User
     {
-        return User::factory()->staff()->inDepartment('purchase', $role)->create();
+        return User::factory()->role($role === DepartmentRole::Head ? UserRole::Manager : UserRole::ImportManager)->create();
     }
 
     protected function ceo(): User
     {
-        return User::factory()->staff()->inDepartment('management', DepartmentRole::Head)->create();
+        return User::factory()->director()->create();
     }
 
     /**
@@ -189,7 +190,7 @@ trait BuildsTenders
         $tender = app(TenderWorkflow::class)->close($tender->fresh());
 
         if ($rates !== null) {
-            app(EvaluateTender::class)->setFx($tender, $rates, now()->toDateString(), User::factory()->finance()->create());
+            app(EvaluateTender::class)->setFx($tender, $rates, now()->toDateString(), User::factory()->financist()->create());
         }
 
         return $tender->fresh();

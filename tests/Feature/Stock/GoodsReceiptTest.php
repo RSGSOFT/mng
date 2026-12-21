@@ -6,7 +6,6 @@ use App\Actions\Stock\AddReceiptSerials;
 use App\Actions\Stock\ManageGoodsReceipt;
 use App\Actions\Stock\PostGoodsReceipt;
 use App\Actions\Stock\TransitionGoodsReceipt;
-use App\Enums\DepartmentRole;
 use App\Enums\GoodsReceiptStatus;
 use App\Enums\SerialStatus;
 use App\Livewire\Stock\GoodsReceiptShow;
@@ -39,7 +38,7 @@ class GoodsReceiptTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->stock = User::factory()->stockManager()->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
         $this->warehouse = Warehouse::factory()->create(['name' => 'Main']);
     }
 
@@ -146,7 +145,7 @@ class GoodsReceiptTest extends TestCase
             $this->assertSame('over_receipt_needs_head', $exception->key);
         }
 
-        $head = User::factory()->staff()->inDepartment('warehouse', DepartmentRole::Head)->create();
+        $head = User::factory()->manager()->create();
         app(PostGoodsReceipt::class)->handle($receipt->fresh(), $head);
         $this->assertSame('posted', $receipt->fresh()->status->value);
     }
@@ -158,8 +157,8 @@ class GoodsReceiptTest extends TestCase
 
         $this->assertFalse(User::factory()->accountant()->create()->can('post', $receipt));
         $this->assertTrue(User::factory()->accountant()->create()->can('view', $receipt));
-        $this->assertFalse(User::factory()->sales()->create()->can('viewAny', GoodsReceipt::class));
-        $this->assertTrue(User::factory()->admin()->create()->can('create', GoodsReceipt::class), 'Admin has all rights (Spec 03 section 26).');
+        $this->assertFalse(User::factory()->operator()->create()->can('viewAny', GoodsReceipt::class));
+        $this->assertFalse(User::factory()->admin()->create()->can('create', GoodsReceipt::class));
         $this->assertFalse($this->stock->can('create', Payment::class), 'A stock manager never records money (SoD-S1).');
 
         Livewire::actingAs($this->stock)->test(GoodsReceiptShow::class, ['receipt' => $receipt])

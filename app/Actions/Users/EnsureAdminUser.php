@@ -18,6 +18,8 @@ use InvalidArgumentException;
  */
 class EnsureAdminUser
 {
+    public function __construct(protected AssignUserRoles $assignRoles) {}
+
     /**
      * @return array{user: User, created: bool, id_one_taken: bool, changes: list<string>}
      */
@@ -38,20 +40,21 @@ class EnsureAdminUser
 
         if ($user === null) {
             $idFree = ! User::query()->whereKey(1)->exists();
-            $user = new User(['name' => $name, 'email' => $email, 'password' => $password, 'role' => UserRole::Admin, 'type' => UserType::Internal, 'is_active' => true]);
+            $user = new User(['name' => $name, 'email' => $email, 'password' => $password, 'type' => UserType::Internal, 'is_active' => true]);
 
             if ($idFree) {
                 $user->forceFill(['id' => 1]);
             }
 
             $user->forceFill(['email_verified_at' => now()])->save();
+            $this->assignRoles->handle($user, [UserRole::Admin]);
 
             return ['user' => $user, 'created' => true, 'id_one_taken' => ! $idFree, 'changes' => []];
         }
 
         $changes = ['password'];
 
-        if ($user->role !== UserRole::Admin) {
+        if (! $user->isAdmin()) {
             $changes[] = 'role';
         }
 
@@ -63,7 +66,8 @@ class EnsureAdminUser
             $changes[] = 'type';
         }
 
-        $user->forceFill(['password' => $password, 'role' => UserRole::Admin, 'type' => UserType::Internal, 'is_active' => true, 'deactivated_at' => null, 'deactivated_by' => null, 'email_verified_at' => $user->email_verified_at ?? now()])->save();
+        $user->forceFill(['password' => $password, 'type' => UserType::Internal, 'is_active' => true, 'deactivated_at' => null, 'deactivated_by' => null, 'email_verified_at' => $user->email_verified_at ?? now()])->save();
+        $this->assignRoles->handle($user, [...$user->roles(), UserRole::Admin]);
 
         return ['user' => $user, 'created' => false, 'id_one_taken' => false, 'changes' => $changes];
     }

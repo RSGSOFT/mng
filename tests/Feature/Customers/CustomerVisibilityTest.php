@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Customers;
 
-use App\Enums\DepartmentRole;
 use App\Livewire\Customers\Index;
 use App\Models\Customer;
 use App\Models\User;
@@ -19,7 +18,7 @@ class CustomerVisibilityTest extends TestCase
 
     public function test_sales_reps_see_all_customers_d7(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         Customer::factory()->create(['name' => 'Someone Else Co']);
 
         $this->actingAs($rep);
@@ -27,28 +26,19 @@ class CustomerVisibilityTest extends TestCase
         Livewire::test(Index::class)->assertSee('Someone Else Co');
     }
 
-    public function test_department_scope_shows_only_colleagues_customers(): void
+    public function test_operators_and_managers_open_every_customer(): void
     {
-        $viewer = User::factory()->staff()->inDepartment('support', DepartmentRole::Viewer)->create();
-        $colleague = User::factory()->staff()->inDepartment('support')->create();
-        $outsider = User::factory()->sales()->create();
-        $visible = Customer::factory()->ownedBy($colleague)->create(['name' => 'Colleague Customer']);
-        $hidden = Customer::factory()->ownedBy($outsider)->create(['name' => 'Outsider Customer']);
+        $customer = Customer::factory()->ownedBy(User::factory()->operator()->create())->create(['name' => 'Somebody Elses Customer']);
 
-        $this->actingAs($viewer);
-
-        Livewire::test(Index::class)
-            ->assertSee('Colleague Customer')
-            ->assertDontSee('Outsider Customer');
-
-        $this->get(route('customers.show', $visible))->assertOk();
-        $this->get(route('customers.show', $hidden))->assertForbidden();
-        $this->assertSame([$visible->id], Customer::query()->visibleTo($viewer)->pluck('id')->all());
+        foreach ([User::factory()->operator()->create(), User::factory()->manager()->create()] as $user) {
+            $this->actingAs($user)->get(route('customers.show', $customer))->assertOk();
+            $this->assertSame([$customer->id], Customer::query()->visibleTo($user)->pluck('id')->all());
+        }
     }
 
     public function test_users_without_a_grant_see_nothing(): void
     {
-        $staff = User::factory()->staff()->create();
+        $staff = User::factory()->withoutRoles()->create();
         $customer = Customer::factory()->create();
 
         $this->actingAs($staff);
@@ -65,7 +55,7 @@ class CustomerVisibilityTest extends TestCase
 
     public function test_search_filters_and_archive_toggle(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         Customer::factory()->ownedBy($rep)->create(['name' => 'Alpha Trade', 'tax_id' => '301234567', 'phone' => '+998901112233']);
         Customer::factory()->create(['name' => 'Beta Foods', 'email' => 'hello@beta.uz']);
         Customer::factory()->archived()->create(['name' => 'Gamma Old']);

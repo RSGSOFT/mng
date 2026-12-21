@@ -81,7 +81,7 @@ trait BuildsOrders
     protected function seedAgreementTemplates(): void
     {
         if (! User::query()->exists()) {
-            User::factory()->finance()->create();
+            User::factory()->financist()->create();
         }
 
         app(AgreementTemplateSeeder::class)->run(app(ManageAgreementTemplates::class));

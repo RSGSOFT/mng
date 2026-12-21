@@ -55,7 +55,7 @@ class StalenessTest extends TestCase
     {
         $this->enableInbound();
 
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('dashboard'))
             ->assertOk()
             ->assertDontSee('data-onec-stale', false);

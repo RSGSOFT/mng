@@ -93,7 +93,7 @@ class OpenApiSpecTest extends TestCase
         $this->get(route('api-docs'))->assertRedirect(route('login'));
         $this->get(route('api-docs.json'))->assertRedirect(route('login'));
 
-        $this->actingAs(User::factory()->sales()->create())->get(route('api-docs'))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('api-docs'))->assertForbidden();
 
         $admin = User::factory()->admin()->create();
         $page = $this->actingAs($admin)->get(route('api-docs'))->assertOk()

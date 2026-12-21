@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Ombor tuzatishlari',
-    'intro' => 'Topilgan seriya raqamlari, rasmiylashtirilgan yukxatdagi xato seriya raqami va miqdorni tuzatish. Qoldiqni 1C yuritadi; ombor mudiri yoki menejer tasdiqlaydi, tasdiqlash tuzatishni rasmiylashtiradi.',
+    'intro' => 'Topilgan seriya raqamlari, rasmiylashtirilgan yukxatdagi xato seriya raqami va miqdorni tuzatish. Qoldiqni 1C yuritadi; menejer tasdiqlaydi, tasdiqlash tuzatishni rasmiylashtiradi.',
     'new' => 'Yangi tuzatish',
     'create' => 'Tuzatish yaratish',
     'back' => 'Ombor tuzatishlariga qaytish',

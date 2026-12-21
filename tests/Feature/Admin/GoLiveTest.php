@@ -28,7 +28,7 @@ class GoLiveTest extends TestCase
     public function test_customer_import_previews_then_creates_only_valid_rows(): void
     {
         $admin = User::factory()->admin()->create();
-        $owner = User::factory()->sales()->create(['email' => 'owner@example.uz']);
+        $owner = User::factory()->operator()->create(['email' => 'owner@example.uz']);
         Customer::factory()->create(['tax_id' => '301234567']);
         $csv = "Name;Tax ID;Phone;Email;Owner Email;Contact First Name;Sale Type\n"
             ."Alpha LLC;305555555;901234567;info@alpha.uz;owner@example.uz;Aziz;b2b\n"
@@ -96,7 +96,7 @@ class GoLiveTest extends TestCase
 
     public function test_import_and_setup_are_admin_only(): void
     {
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         $this->actingAs($sales)->get(route('settings.import'))->assertForbidden();
         $this->actingAs($sales)->get(route('settings.setup'))->assertForbidden();
@@ -110,7 +110,7 @@ class GoLiveTest extends TestCase
 
     public function test_wipe_refuses_when_real_users_own_records(): void
     {
-        $real = User::factory()->sales()->create(['email' => 'real@company.uz']);
+        $real = User::factory()->operator()->create(['email' => 'real@company.uz']);
         Customer::factory()->ownedBy($real)->create();
 
         $this->artisan('crm:wipe-demo')->assertFailed();
@@ -119,7 +119,7 @@ class GoLiveTest extends TestCase
 
     public function test_wipe_removes_demo_data_and_demo_users_only(): void
     {
-        $demo = User::factory()->sales()->create(['email' => 'sales@crm.test']);
+        $demo = User::factory()->operator()->create(['email' => 'sales@crm.test']);
         $keep = User::factory()->admin()->create(['email' => 'admin@company.uz']);
         Customer::factory()->ownedBy($demo)->count(2)->create();
         $item = Item::factory()->create();
@@ -139,7 +139,7 @@ class GoLiveTest extends TestCase
         $this->artisan('crm:wipe-demo')->assertFailed();
         $this->artisan('crm:wipe-demo --allow-real --force')->expectsConfirmation('Delete all demo business data? This cannot be undone.', 'yes')->assertSuccessful();
 
-        $real = User::factory()->sales()->create(['email' => 'real@company.uz']);
+        $real = User::factory()->operator()->create(['email' => 'real@company.uz']);
         Customer::factory()->ownedBy($real)->create();
         $this->artisan('crm:wipe-demo --allow-real --force')->assertFailed();
         $this->assertSame(1, Customer::query()->count());

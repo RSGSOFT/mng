@@ -5,8 +5,8 @@
 | Offers (Spec 05 section 7.11)
 |--------------------------------------------------------------------------
 |
-| Defaults from Spec 05 Q-7/Q-8/Q-15. Discount limits are in basis points (500 = 5%) per grant
-| (same grant syntax as config/permissions.php); a user's limit is the widest matching grant.
+| Defaults from Spec 05 Q-7/Q-8/Q-15. Discount limits are in basis points (500 = 5%) per role;
+| a user's limit is the widest of the roles they hold.
 | An offer whose worst-case discount (any line of any group, DEC-6) exceeds the owner's limit
 | needs approval by someone with `offers.approve` and a limit at least that high.
 |
@@ -29,13 +29,9 @@ return [
     'max_options_per_group' => 6,
 
     'discount_limits_bp' => [
-        // Spec 03 section 26: the admin has all rights, including the highest discount limit.
-        'role:admin' => 10000,
-        'role:sales' => 500,
-        'dept:sales:specialist' => 500,
-        'dept:sales:head' => 1000,
-        'role:manager' => 2500,
-        'dept:management:head' => 10000,
+        'operator' => 500,
+        'manager' => 2500,
+        'director' => 10000,
     ],
 
     /* Recording a customer decision on behalf (BR-12). */

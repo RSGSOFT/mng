@@ -187,7 +187,7 @@ class TenderLifecycleTest extends TestCase
         $award = $tender->awards()->sole();
         $this->assertSame(['ceo', 'finance'], $award->required_levels);
 
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
 
         try {
             app(AwardTender::class)->decide($award, $finance, true, null, 'password');
@@ -213,8 +213,10 @@ class TenderLifecycleTest extends TestCase
         $head = $this->logistics(DepartmentRole::Head);
         $admin = User::factory()->admin()->create();
         $this->assertFalse($head->can('approvePublication', $tender->fresh()), 'Budget above 60M: CEO only.');
-        $this->assertTrue($admin->can('approvePublication', $tender->fresh()), 'Admin has all rights, CEO level included (Spec 03 section 26).');
-        $this->assertFalse($admin->can('approvePublication', $tender->fresh()->forceFill(['owner_id' => $admin->id])), 'Maker != checker applies to the admin too.');
+        $this->assertFalse($admin->can('approvePublication', $tender->fresh()), 'An administrator needs the director role to approve.');
+        $director = $this->ceo();
+        $this->assertTrue($director->can('approvePublication', $tender->fresh()));
+        $this->assertFalse($director->can('approvePublication', $tender->fresh()->forceFill(['owner_id' => $director->id])), 'Maker != checker applies to the director too.');
         $this->assertFalse($owner->can('approvePublication', $tender->fresh()));
 
         try {

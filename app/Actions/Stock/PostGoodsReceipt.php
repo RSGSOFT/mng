@@ -75,7 +75,7 @@ class PostGoodsReceipt
             throw new StockActionException($receipt->isFromOneC() && $from === GoodsReceiptStatus::InProgress ? 'receipt_check_first' : 'receipt_not_open');
         }
 
-        if (! PermissionMap::allows($user, 'stock.receive')) {
+        if (! TransitionGoodsReceipt::allows($user, $receipt, GoodsReceiptStatus::Posted)) {
             throw new StockActionException('receipt_transition_forbidden', ['to' => GoodsReceiptStatus::Posted->label()]);
         }
 

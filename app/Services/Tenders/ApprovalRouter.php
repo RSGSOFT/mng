@@ -4,10 +4,7 @@ namespace App\Services\Tenders;
 
 use App\Authorization\PermissionMap;
 use App\Enums\ApprovalLevel;
-use App\Enums\DepartmentRole;
 use App\Enums\TenderMethod;
-use App\Enums\TenderType;
-use App\Enums\UserRole;
 use App\Models\Tender;
 use App\Models\TenderAward;
 use App\Models\User;
@@ -17,9 +14,9 @@ use App\Support\BusinessSettings;
  * Approval routing (Spec 03 4.10 / BR-T.10, Spec 08 9.3, user decision 2026-10-18: above
  * 60 000 000 UZS the CEO decides).
  *
- * Publishing: head of the tender department (or a manager) when the budget is ≤ the CEO threshold;
- * the CEO for single-source tenders or budgets above it.
- * Award per lot: L1 head unless any CEO condition holds (amount above the CEO threshold or unknown
+ * Publishing: a manager (or the director) when the budget is ≤ the CEO threshold;
+ * the director (CEO) for single-source tenders or budgets above it.
+ * Award per lot: L1 manager unless any CEO condition holds (amount above the CEO threshold or unknown
  * in UZS, not rank 1, fewer than 2 valid bids, above budget + 10 %); finance co-approves above T2.
  * Maker ≠ checker: never the owner, requester, award proposer or an employee who entered a bid.
  */
@@ -107,12 +104,7 @@ class ApprovalRouter
         }
 
         return match ($level) {
-            ApprovalLevel::Head => PermissionMap::allows($user, 'tenders.approve') && (
-                $user->isAdmin()
-                || $user->hasRole(UserRole::Manager)
-                || TenderAccess::isDepartmentMember($user, $tender, DepartmentRole::Head)
-                || ($award !== null && $tender->type === TenderType::Transport && PermissionMap::matchesGrant($user, 'dept:purchase:head'))
-            ),
+            ApprovalLevel::Head => PermissionMap::allows($user, 'tenders.approve'),
             ApprovalLevel::Ceo => PermissionMap::allows($user, 'tenders.ceo_approve'),
             ApprovalLevel::Finance => PermissionMap::allows($user, 'tenders.finance_approve'),
         };

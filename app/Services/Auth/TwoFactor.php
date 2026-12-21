@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Enums\UserRole;
 use App\Models\AuthEvent;
 use App\Models\User;
 use App\Support\BusinessSettings;
@@ -29,7 +30,7 @@ class TwoFactor
     {
         return $user->isInternal()
             && BusinessSettings::bool('security.enforce_two_factor')
-            && in_array($user->role?->value, (array) config('security.two_factor_roles'), true);
+            && $user->hasRole(...array_map(UserRole::from(...), (array) config('security.two_factor_roles')));
     }
 
     /**

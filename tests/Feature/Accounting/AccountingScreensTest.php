@@ -37,7 +37,7 @@ class AccountingScreensTest extends TestCase
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-10-18 10:00', 'Asia/Tashkent'));
         $this->accountant = User::factory()->accountant()->create();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         CompanyBankAccount::query()->create(['bank_name' => 'Kapitalbank', 'mfo' => '01158', 'account_number' => '20208000900123456001', 'currency' => 'UZS', 'is_default' => true, 'is_active' => true]);
     }
 
@@ -65,7 +65,7 @@ class AccountingScreensTest extends TestCase
         $this->assertSame(920_000, app(Receivables::class)->totals($rows)['UZS']['total']);
 
         $this->actingAs($this->accountant)->get(route('receivables.index'))->assertOk()->assertSee('data-receivables', false);
-        $this->assertSame([], app(Receivables::class)->aging(User::factory()->sales()->create()), 'Another rep sees nothing.');
+        $this->assertSame([], app(Receivables::class)->aging(User::factory()->cashier()->create()), 'No rights, no figures.');
     }
 
     public function test_sales_see_their_payments_without_bank_data(): void
@@ -77,15 +77,15 @@ class AccountingScreensTest extends TestCase
 
         $this->actingAs($this->rep)->get(route('payments.show', $payment))->assertOk()->assertDontSee('20208000900123456001');
         $this->actingAs($this->accountant)->get(route('payments.show', $payment))->assertOk()->assertSee('20208000900123456001');
-        $this->actingAs(User::factory()->sales()->create())->get(route('payments.show', $payment))->assertForbidden();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('payments.show', $payment))->assertForbidden();
         $this->actingAs($this->rep)->get(route('payments.index'))->assertOk()->assertSee($payment->number);
         $this->assertFalse($this->rep->can('allocate', $payment));
-        $this->assertSame(0, Payment::query()->visibleTo(User::factory()->sales()->create())->count());
+        $this->assertSame(0, Payment::query()->visibleTo(User::factory()->cashier()->create())->count());
     }
 
     public function test_settings_and_periods_screens(): void
     {
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
 
         Livewire::actingAs($finance)->test(Accounting::class)
             ->set('amounts.accounting__payment_approval_threshold_minor.UZS', '50000000.00')

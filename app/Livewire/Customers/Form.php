@@ -7,7 +7,6 @@ use App\Enums\Locale;
 use App\Enums\SaleType;
 use App\Enums\UserRole;
 use App\Models\Customer;
-use App\Models\Department;
 use App\Models\Partner;
 use App\Models\User;
 use App\Services\Customers\DuplicateCustomerFinder;
@@ -184,22 +183,19 @@ class Form extends Component
     }
 
     /**
-     * Active internal users who may own customers: sales and managers, or sales department members (BR-13).
+     * Active employees who may own customers: operators and managers (BR-13).
      *
      * @return Collection<int, User>
      */
     #[Computed]
     public function owners(): Collection
     {
-        $salesDepartmentId = Department::query()->where('code', 'sales')->value('id');
-
         return User::query()
             ->internal()
             ->active()
             ->where(fn ($query) => $query
-                ->whereIn('role', [UserRole::Sales->value, UserRole::Manager->value])
-                ->orWhereHas('departments', fn ($q) => $q->whereKey($salesDepartmentId)))
-            ->when($this->owner_id !== null, fn ($query) => $query->orWhere('id', $this->owner_id))
+                ->where(fn ($q) => $q->withRole(UserRole::Operator, UserRole::Manager))
+                ->when($this->owner_id !== null, fn ($q) => $q->orWhere('id', $this->owner_id)))
             ->orderBy('name')
             ->get(['id', 'name']);
     }

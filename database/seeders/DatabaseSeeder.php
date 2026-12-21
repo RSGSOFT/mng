@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Actions\Departments\BackfillDepartmentMemberships;
+use App\Actions\Users\AssignUserRoles;
 use App\Actions\Users\EnsureAdminUser;
 use App\Enums\DepartmentRole;
 use App\Enums\UserRole;
@@ -17,8 +17,8 @@ class DatabaseSeeder extends Seeder
      * Seed the application's database.
      *
      * Production: only the default administrator from ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD.
-     * Dev/local: one user per role with a well-known password, department memberships
-     * and staff examples, plus the demo catalog and customers. Model events stay on so the
+     * Dev/local: users for the roles with a well-known password (some hold several roles, one has none
+     * yet), each in a department, plus the demo catalog and customers. Model events stay on so the
      * same guards, normalisation and change log apply as in the app.
      */
     public function run(): void
@@ -30,17 +30,18 @@ class DatabaseSeeder extends Seeder
         }
 
         $users = [
-            ['name' => 'Admin', 'email' => 'admin@crm.test', 'role' => UserRole::Admin],
-            ['name' => 'Maria Manager', 'email' => 'manager@crm.test', 'role' => UserRole::Manager],
-            ['name' => 'Sam Sales', 'email' => 'sales@crm.test', 'role' => UserRole::Sales],
-            ['name' => 'Sara Sales', 'email' => 'sales2@crm.test', 'role' => UserRole::Sales],
-            ['name' => 'Fiona Finance', 'email' => 'finance@crm.test', 'role' => UserRole::Finance],
-            ['name' => 'Anvar Accountant', 'email' => 'accountant@crm.test', 'role' => UserRole::Accountant],
-            ['name' => 'Otabek Omborchi', 'email' => 'stock@crm.test', 'role' => UserRole::StockManager],
-            ['name' => 'Lola Logistics', 'email' => 'logistics@crm.test', 'role' => UserRole::Staff, 'department' => ['logistics', DepartmentRole::Specialist]],
-            ['name' => 'Laziz Logistics Head', 'email' => 'logistics.head@crm.test', 'role' => UserRole::Staff, 'department' => ['logistics', DepartmentRole::Head]],
-            ['name' => 'Pavel Purchase', 'email' => 'purchase@crm.test', 'role' => UserRole::Staff, 'department' => ['purchase', DepartmentRole::Head]],
-            ['name' => 'Sultan Support', 'email' => 'support@crm.test', 'role' => UserRole::Staff, 'department' => ['support', DepartmentRole::Viewer]],
+            ['name' => 'Admin', 'email' => 'admin@crm.test', 'roles' => [UserRole::Admin, UserRole::Director], 'department' => 'it'],
+            ['name' => 'Dilshod Director', 'email' => 'director@crm.test', 'roles' => [UserRole::Director], 'department' => 'management'],
+            ['name' => 'Maria Manager', 'email' => 'manager@crm.test', 'roles' => [UserRole::Manager], 'department' => 'management'],
+            ['name' => 'Sam Sales', 'email' => 'sales@crm.test', 'roles' => [UserRole::Operator], 'department' => 'sales'],
+            ['name' => 'Sara Sales', 'email' => 'sales2@crm.test', 'roles' => [UserRole::Operator, UserRole::Cashier], 'department' => 'sales'],
+            ['name' => 'Fiona Finance', 'email' => 'finance@crm.test', 'roles' => [UserRole::Financist], 'department' => 'finance'],
+            ['name' => 'Anvar Accountant', 'email' => 'accountant@crm.test', 'roles' => [UserRole::Accountant], 'department' => 'finance'],
+            ['name' => 'Otabek Omborchi', 'email' => 'stock@crm.test', 'roles' => [UserRole::WarehouseOperator], 'department' => 'warehouse'],
+            ['name' => 'Lola Logistics', 'email' => 'logistics@crm.test', 'roles' => [UserRole::ExportManager], 'department' => 'logistics'],
+            ['name' => 'Laziz Logistics Head', 'email' => 'logistics.head@crm.test', 'roles' => [UserRole::ImportManager, UserRole::ExportManager], 'department' => 'logistics'],
+            ['name' => 'Pavel Purchase', 'email' => 'purchase@crm.test', 'roles' => [UserRole::ImportManager], 'department' => 'purchase'],
+            ['name' => 'Sultan Support', 'email' => 'support@crm.test', 'roles' => [], 'department' => 'support'],
         ];
 
         foreach ($users as $data) {
@@ -48,20 +49,18 @@ class DatabaseSeeder extends Seeder
                 ['email' => $data['email']],
                 [
                     'name' => $data['name'],
-                    'role' => $data['role'],
                     'is_active' => true,
                     'password' => 'password',
                     'email_verified_at' => now(),
                 ],
             );
 
-            if (isset($data['department']) && ! $user->departments()->exists()) {
-                [$code, $role] = $data['department'];
-                $user->departments()->attach(Department::query()->where('code', $code)->value('id'), ['role' => $role->value, 'is_primary' => true]);
+            app(AssignUserRoles::class)->handle($user, $data['roles']);
+
+            if (! $user->departments()->exists()) {
+                $user->departments()->attach(Department::query()->where('code', $data['department'])->value('id'), ['role' => DepartmentRole::Specialist->value, 'is_primary' => true]);
             }
         }
-
-        (new BackfillDepartmentMemberships)->handle();
 
         $this->call([
             CatalogDemoSeeder::class,

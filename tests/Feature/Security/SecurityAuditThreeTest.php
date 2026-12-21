@@ -58,7 +58,7 @@ class SecurityAuditThreeTest extends TestCase
         };
 
         ob_start();
-        app(ReportExporter::class)->download($report, User::factory()->finance()->create(), ['from' => null, 'to' => null], 'xlsx')->sendContent();
+        app(ReportExporter::class)->download($report, User::factory()->financist()->create(), ['from' => null, 'to' => null], 'xlsx')->sendContent();
         $path = tempnam(sys_get_temp_dir(), 'xlsx');
         file_put_contents($path, (string) ob_get_clean());
 

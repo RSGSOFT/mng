@@ -45,7 +45,7 @@ class VolumeRegressionTest extends TestCase
 
     public function test_stock_serials_report_counts_serials_with_constant_queries(): void
     {
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         $warehouse = Warehouse::factory()->create();
         $items = Item::factory()->serialized()->count(5)->create();
         Item::factory()->create(['name' => 'Plain item']);
@@ -69,7 +69,7 @@ class VolumeRegressionTest extends TestCase
 
     public function test_reconciliation_shows_differences_by_default_without_per_row_queries(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         [$a, $b] = Warehouse::factory()->count(2)->create();
         $matching = Item::factory()->serialized()->create(['name' => 'Matching item']);
         $short = Item::factory()->serialized()->create(['name' => 'Short item']);

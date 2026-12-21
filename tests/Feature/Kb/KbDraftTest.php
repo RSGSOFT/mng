@@ -262,7 +262,7 @@ class KbDraftTest extends TestCase
 
     public function test_people_without_the_knowledge_right_cannot_draft(): void
     {
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         $this->actingAs($sales)->get(route('assistant.gaps'))->assertForbidden();
         Livewire::actingAs($sales)->test(KbGaps::class)->assertForbidden();

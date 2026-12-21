@@ -46,7 +46,7 @@ class ItemTest extends TestCase
     /** AC-I.29: no Livewire path can change 1C-owned fields. */
     public function test_sales_cannot_change_local_fields_and_no_action_edits_1c_fields(): void
     {
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         $item = Item::factory()->create(['name' => 'Original']);
 
         Livewire::test(Show::class, ['item' => $item])->set('min_order_qty', '2')->call('saveLocalFields')->assertForbidden();
@@ -70,7 +70,7 @@ class ItemTest extends TestCase
 
     public function test_duplicate_sku_is_shown_as_an_informational_warning(): void
     {
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         $first = Item::factory()->create(['sku' => '00-00009999', 'name' => 'Twin A']);
         Item::factory()->create(['sku' => '00-00009999', 'name' => 'Twin B']);
         $single = Item::factory()->create(['name' => 'Single']);
@@ -89,7 +89,7 @@ class ItemTest extends TestCase
     /** AC-2.7 */
     public function test_inactive_items_are_hidden_by_default_but_viewable(): void
     {
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         $inactive = Item::factory()->inactive()->create(['name' => 'Legacy Router']);
         Item::factory()->create(['name' => 'Current Router']);
 
@@ -106,7 +106,7 @@ class ItemTest extends TestCase
 
     public function test_category_filter_includes_sub_categories(): void
     {
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         $root = Category::factory()->create();
         $child = Category::factory()->childOf($root)->create();
         Item::factory()->inCategory($child)->create(['name' => 'Child Item']);
@@ -120,7 +120,7 @@ class ItemTest extends TestCase
 
     public function test_list_shows_the_sale_price_and_available_stock(): void
     {
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         $item = Item::factory()->priced('1250000.50')->create();
         ItemStock::factory()->for($item)->create(['quantity' => '120', 'reserved' => '20']);
         ItemStock::factory()->for($item)->create(['quantity' => '-5', 'reserved' => '0']);
@@ -136,7 +136,7 @@ class ItemTest extends TestCase
 
     public function test_item_page_shows_only_the_sale_price_and_stock_quantities(): void
     {
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         app()->setLocale('en');
         $item = Item::factory()->priced('200.00', 'UZS', false, '150.00')->create(['tax_rate_bp' => 1200]);
         ItemStock::factory()->for($item)->create(['quantity' => '10', 'cost_minor' => 120000, 'cost_currency' => 'UZS']);

@@ -26,8 +26,8 @@ class SearchAndTimelineTest extends TestCase
 
     public function test_search_finds_records_across_modules_within_visibility(): void
     {
-        $rep = User::factory()->sales()->create();
-        $other = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
+        $other = User::factory()->operator()->create();
         Lead::factory()->ownedBy($rep)->create(['company_name' => 'Zarafshon Mining One']);
         Lead::factory()->ownedBy($other)->create(['company_name' => 'Zarafshon Mining Two']);
         Customer::factory()->ownedBy($rep)->create(['name' => 'Zarafshon Gold']);
@@ -35,8 +35,7 @@ class SearchAndTimelineTest extends TestCase
 
         $groups = app(GlobalSearch::class)->search($rep, 'zarafshon');
         $this->assertSame(['leads', 'customers', 'items'], array_keys($groups));
-        $this->assertCount(1, $groups['leads'], 'Another rep\'s lead is not found.');
-        $this->assertStringContainsString('Mining One', $groups['leads'][0]['title']);
+        $this->assertCount(2, $groups['leads'], 'Operators find every lead.');
 
         $accountant = User::factory()->accountant()->create();
         $this->assertArrayNotHasKey('leads', app(GlobalSearch::class)->search($accountant, 'zarafshon'));
@@ -48,7 +47,7 @@ class SearchAndTimelineTest extends TestCase
 
     public function test_like_wildcards_are_escaped(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         Customer::factory()->ownedBy($rep)->create(['name' => 'Plain Name']);
 
         $this->assertSame([], app(GlobalSearch::class)->search($rep, '%%'));
@@ -56,7 +55,7 @@ class SearchAndTimelineTest extends TestCase
 
     public function test_customer_timeline_merges_related_history(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create(['currency' => 'UZS']);
         $lead = Lead::factory()->ownedBy($rep)->create(['customer_id' => $customer->id]);
         app(LeadWorkflow::class)->markContacted($lead, $rep);
@@ -71,7 +70,7 @@ class SearchAndTimelineTest extends TestCase
             ->assertSee(route('offers.show', $offer), false);
 
         // A colleague who cannot see the offer or lead does not see their history.
-        $colleague = User::factory()->sales()->create();
+        $colleague = User::factory()->accountant()->create();
         Livewire::actingAs($colleague)->withQueryParams(['tab' => 'timeline'])->test(CustomerShow::class, ['customer' => $customer])
             ->assertDontSee($lead->number);
     }

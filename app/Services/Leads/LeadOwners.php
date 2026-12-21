@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Users a lead may be assigned to by the given user (Spec 04 section 3): active internal users who
- * may create leads, within the assigner's `leads.assign` scope (department colleagues or all).
+ * may create leads, within the assigner's `leads.assign` scope (themselves or everyone).
  */
 class LeadOwners
 {
@@ -25,9 +25,9 @@ class LeadOwners
             return collect([$user]);
         }
 
-        $ids = $scope === DataScope::All ? null : [$user->id, ...PermissionMap::colleagueIds($user)];
+        $ids = $scope === DataScope::All ? null : [$user->id];
 
-        return User::query()->where('is_active', true)
+        return User::query()->with('roleAssignments')->where('is_active', true)
             ->when($ids !== null, fn ($query) => $query->whereKey($ids))
             ->orderBy('name')
             ->get()

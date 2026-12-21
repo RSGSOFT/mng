@@ -26,7 +26,7 @@ class PowerOfAttorneyTest extends TestCase
 
     public function test_default_follows_legal_type_and_sale_type(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $this->assertTrue($this->simpleOrder($rep)->poa_required, 'Legal entities on B2B need it.');
 
         $person = Customer::factory()->create(['owner_id' => $rep->id, 'legal_type' => 'individual', 'tax_id' => null]);
@@ -39,16 +39,16 @@ class PowerOfAttorneyTest extends TestCase
 
     public function test_tick_untick_override_and_requirement_rights(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         $record = app(RecordPowerOfAttorney::class);
 
-        $this->assertFalse(User::factory()->sales()->create()->can('tickPoa', $order), 'Another sales rep cannot tick.');
+        $this->assertFalse(User::factory()->warehouseOperator()->create()->can('tickPoa', $order), 'The warehouse cannot tick.');
         $this->assertTrue($rep->can('tickPoa', $order));
         $record->tick($order, $rep, 'No. 7 of 19.10.2026');
         $this->assertTrue($order->fresh()->poaSatisfied());
         $this->assertSame($rep->id, $order->fresh()->poa_received_by);
-        $this->assertFalse($rep->can('untickPoa', $order->fresh()), 'The sales rep cannot untick.');
+        $this->assertFalse($rep->can('untickPoa', $order->fresh()), 'The operator cannot untick.');
 
         $accountant = User::factory()->accountant()->create();
         try {
@@ -66,14 +66,14 @@ class PowerOfAttorneyTest extends TestCase
         $record->override($order->fresh(), User::factory()->manager()->create(), 'Customer collects in person, POA follows');
         $this->assertTrue($order->fresh()->poaSatisfied());
 
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         $record->setRequired($order->fresh(), false, $finance, 'Own courier');
         $this->assertFalse($order->fresh()->poa_required);
     }
 
     public function test_flow_step_component_and_payload(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         $keys = array_column(app(OrderFlow::class)->steps($order), 'key');
         $this->assertSame(array_search('invoice', $keys, true) - 1, array_search('power_of_attorney', $keys, true), 'Power of attorney comes right before the invoice.');

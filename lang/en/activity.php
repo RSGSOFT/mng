@@ -173,6 +173,7 @@ return [
         'phone' => 'Phone',
         'position' => 'Position',
         'role' => 'Role',
+        'roles' => 'Roles',
         'type' => 'Type',
         'is_active' => 'Active',
         'deactivated_at' => 'Deactivated at',

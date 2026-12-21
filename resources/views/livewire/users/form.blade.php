@@ -44,20 +44,23 @@
             </div>
 
             @if ($this->isInternal())
-                <div>
-                    <label for="role" class="form-label">{{ __('users.role') }}</label>
-                    <select wire:model.live="role" id="role" class="form-input" @disabled(! $this->canChangeRole())>
-                        @foreach ($roles as $value => $label)
-                            <option value="{{ $value }}">{{ $label }}</option>
+                <fieldset @disabled(! $this->canChangeRoles()) aria-describedby="roles-hint">
+                    <legend class="form-label">{{ __('users.roles_label') }}</legend>
+                    <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($roleOptions as $value => $label)
+                            <label wire:key="role-{{ $value }}" class="flex min-h-10 items-center gap-2 rounded-md border border-line px-3 py-2 text-sm text-ink">
+                                <input type="checkbox" wire:model="roles" value="{{ $value }}" class="size-4 accent-brand-600"> {{ $label }}
+                            </label>
                         @endforeach
-                    </select>
-                    @if (! $this->canChangeRole())
-                        <p class="mt-1 flex items-center gap-1 text-xs text-muted"><x-icon name="lock" class="size-3.5" /> {{ __('users.cannot_change_own_role') }}</p>
-                    @elseif ($role === 'staff')
-                        <p class="mt-1 text-xs text-muted">{{ __('users.staff_hint') }}</p>
+                    </div>
+                    @if ($this->canChangeRoles())
+                        <p id="roles-hint" class="mt-1 text-xs text-muted">{{ __('users.roles_hint') }}</p>
+                    @else
+                        <p id="roles-hint" class="mt-1 flex items-center gap-1 text-xs text-muted"><x-icon name="lock" class="size-3.5" /> {{ __('users.cannot_change_own_role') }}</p>
                     @endif
-                    @error('role') <p class="form-error">{{ $message }}</p> @enderror
-                </div>
+                    @error('roles') <p class="form-error">{{ $message }}</p> @enderror
+                    @error('roles.*') <p class="form-error">{{ $message }}</p> @enderror
+                </fieldset>
 
                 <div class="grid gap-5 sm:grid-cols-2">
                     <div>

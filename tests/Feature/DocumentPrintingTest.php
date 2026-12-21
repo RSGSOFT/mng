@@ -48,7 +48,7 @@ class DocumentPrintingTest extends TestCase
             ->assertSee(__('documents.offer.title', [], $document->value))
             ->assertSee(__('documents.total_with_vat', [], $document->value))
             ->assertSee(__('documents.units.pcs', [], $document->value))
-            ->assertSee(__('users.roles.sales', [], $document->value))
+            ->assertSee(__('users.roles.operator', [], $document->value))
             // ...toolbar in the interface language.
             ->assertSee(__('common.print.print_button', [], $ui->value))
             ->assertSee('window.print()', false);

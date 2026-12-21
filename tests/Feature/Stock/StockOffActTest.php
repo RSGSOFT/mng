@@ -7,11 +7,11 @@ use App\Actions\Stock\PostGoodsReceipt;
 use App\Actions\Stock\TransitionGoodsReceipt;
 use App\Actions\StockOff\ManageStockOffAct;
 use App\Actions\StockOff\TransitionStockOffAct;
-use App\Enums\DepartmentRole;
 use App\Enums\GoodsReceiptStatus;
 use App\Enums\SerialStatus;
 use App\Enums\StockOffReason;
 use App\Enums\StockOffStatus;
+use App\Enums\UserRole;
 use App\Livewire\Stock\StockOffActs;
 use App\Livewire\Stock\StockOffActShow;
 use App\Models\Item;
@@ -50,8 +50,9 @@ class StockOffActTest extends TestCase
     {
         parent::setUp();
         User::factory()->manager()->create();
-        $this->stock = User::factory()->stockManager()->create();
-        $this->head = User::factory()->staff()->inDepartment('warehouse', DepartmentRole::Head)->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
+        // One person with both roles: prepares documents and approves those of others.
+        $this->head = User::factory()->roles(UserRole::WarehouseOperator, UserRole::Manager)->create();
         $this->warehouse = Warehouse::factory()->create(['name' => 'Main']);
     }
 
@@ -121,7 +122,7 @@ class StockOffActTest extends TestCase
         $moves = app(TransitionStockOffAct::class);
         $moves->handle($act->fresh(), StockOffStatus::Submitted, $this->stock);
         $this->assertFalse(TransitionStockOffAct::allows($this->head, $act->fresh(), StockOffStatus::Approved), 'Above the limit the warehouse head does not approve.');
-        $moves->handle($act->fresh(), StockOffStatus::Approved, User::factory()->finance()->create());
+        $moves->handle($act->fresh(), StockOffStatus::Approved, User::factory()->financist()->create());
         $moves->handle($act->fresh(), StockOffStatus::Posted, $this->head);
         $this->assertSame('4.000', (string) ItemStock::query()->where('item_id', $item->id)->value('quantity'));
     }
@@ -173,7 +174,7 @@ class StockOffActTest extends TestCase
         // Claims belong to receipt damage.
         $this->assertFalse($this->stock->can('manageClaim', $act->fresh()));
         $receiptAct = $manage->create(['warehouse_id' => $this->warehouse->id, 'reason' => 'damaged_at_receipt', 'goods_receipt_id' => $this->receiptFromOneC($this->warehouse, [[$item, '1']])->id], $this->stock);
-        $this->assertTrue(User::factory()->staff()->inDepartment('purchase')->create()->can('manageClaim', $receiptAct));
+        $this->assertTrue(User::factory()->importManager()->create()->can('manageClaim', $receiptAct));
         $this->expectOffError('claim_ref_required', fn () => $manage->updateClaim($receiptAct, ['claim_status' => 'open']));
         $manage->updateClaim($receiptAct, ['claim_status' => 'open', 'claim_ref' => 'CL-77']);
         $manage->updateClaim($receiptAct->fresh(), ['claim_status' => 'settled']);
@@ -192,10 +193,9 @@ class StockOffActTest extends TestCase
         $value = Money::of(300_000, 'UZS')->format();
 
         Livewire::actingAs($this->stock)->test(StockOffActShow::class, ['act' => $act])->assertDontSee($value);
-        Livewire::actingAs($this->head)->test(StockOffActShow::class, ['act' => $act])->assertDontSee($value);
         Livewire::actingAs(User::factory()->accountant()->create())->test(StockOffActShow::class, ['act' => $act])->assertSee($value);
 
-        $this->actingAs($this->head)->get(route('stock-off.print', ['act' => $act]))->assertOk()->assertDontSee(__('documents.stock_off.value'));
+        $this->actingAs($this->stock)->get(route('stock-off.print', ['act' => $act]))->assertOk()->assertDontSee(__('documents.stock_off.value'));
         $this->actingAs(User::factory()->accountant()->create())->get(route('stock-off.print', ['act' => $act]))->assertOk()->assertSee(__('documents.stock_off.value'));
     }
 
@@ -224,11 +224,11 @@ class StockOffActTest extends TestCase
 
         $attachment = $act->attachments()->sole();
         $this->actingAs(User::factory()->accountant()->create())->get(route('attachments.download', $attachment))->assertOk();
-        $this->actingAs(User::factory()->sales()->create())->get(route('attachments.download', $attachment))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('attachments.download', $attachment))->assertForbidden();
 
         $this->actingAs($this->head)->get(route('stock-off.print', ['act' => $act, 'lang' => 'ru']))->assertOk()->assertSee(__('documents.stock_off.title', [], 'ru'));
-        $this->actingAs(User::factory()->sales()->create())->get(route('stock-off.index'))->assertForbidden();
-        $this->assertTrue(User::factory()->admin()->create()->can('create', StockOffAct::class), 'Admin has all rights (Spec 03 section 26).');
+        $this->actingAs(User::factory()->operator()->create())->get(route('stock-off.index'))->assertForbidden();
+        $this->assertFalse(User::factory()->admin()->create()->can('create', StockOffAct::class));
         $this->actingAs($this->head)->get(route('stock-off.index'))->assertOk()->assertSee($act->number);
     }
 

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Enums\DepartmentRole;
 use App\Models\Category;
 use App\Models\Item;
 use App\Models\User;
@@ -28,11 +27,11 @@ class CatalogAccessTest extends TestCase
         return [
             'admin' => [fn () => User::factory()->admin()->create(), ['view' => true, 'local' => true, 'precision' => true]],
             'manager' => [fn () => User::factory()->manager()->create(), ['view' => true, 'local' => true, 'precision' => false]],
-            'sales' => [fn () => User::factory()->sales()->create(), ['view' => true, 'local' => false, 'precision' => false]],
-            'finance' => [fn () => User::factory()->finance()->create(), ['view' => true, 'local' => false, 'precision' => false]],
-            'logistics staff' => [fn () => User::factory()->staff()->inDepartment('logistics')->create(), ['view' => true, 'local' => false, 'precision' => false]],
-            'finance head (staff)' => [fn () => User::factory()->staff()->inDepartment('finance', DepartmentRole::Head)->create(), ['view' => true, 'local' => false, 'precision' => false]],
-            'staff without department' => [fn () => User::factory()->staff()->create(), ['view' => false, 'local' => false, 'precision' => false]],
+            'sales' => [fn () => User::factory()->operator()->create(), ['view' => true, 'local' => false, 'precision' => false]],
+            'finance' => [fn () => User::factory()->financist()->create(), ['view' => true, 'local' => false, 'precision' => false]],
+            'logistics staff' => [fn () => User::factory()->exportManager()->create(), ['view' => true, 'local' => false, 'precision' => false]],
+            'finance head (staff)' => [fn () => User::factory()->financist()->create(), ['view' => true, 'local' => false, 'precision' => false]],
+            'staff without department' => [fn () => User::factory()->withoutRoles()->create(), ['view' => false, 'local' => false, 'precision' => false]],
         ];
     }
 
@@ -69,13 +68,13 @@ class CatalogAccessTest extends TestCase
 
     public function test_navigation_shows_the_catalog_group(): void
     {
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('dashboard'))
             ->assertSee('data-nav-group="catalog"', false)
             ->assertSee(route('items.index'), false)
             ->assertSee(route('customers.index'), false);
 
-        $this->actingAs(User::factory()->staff()->create())
+        $this->actingAs(User::factory()->withoutRoles()->create())
             ->get(route('dashboard'))
             ->assertDontSee(route('items.index'), false)
             ->assertDontSee(route('customers.index'), false);
@@ -85,7 +84,7 @@ class CatalogAccessTest extends TestCase
     {
         Item::factory()->create(['name' => 'Router RX-200', 'synced_at' => now()->subMinutes(5)]);
 
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('items.index'))
             ->assertOk()
             ->assertSee(__('integration.badge.synced_from_1c'))

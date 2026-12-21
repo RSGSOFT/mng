@@ -41,7 +41,7 @@ class CustomerOutboxTest extends TestCase
     public function test_customer_created_in_the_crm_waits_in_the_outbox_without_any_http_call(): void
     {
         Http::fake();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
 
         Livewire::actingAs($rep)->withQueryParams(['role' => 'customer'])->test(Form::class)
             ->set('form.name', 'Alpha Trade')
@@ -194,7 +194,7 @@ class CustomerOutboxTest extends TestCase
     /** AC-I.35 */
     public function test_failed_ack_stores_the_error_and_resync_requeues(): void
     {
-        $owner = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
         $customer = Customer::factory()->syncing()->ownedBy($owner)->create();
         $this->onec('GET', '/customers/pending');
 

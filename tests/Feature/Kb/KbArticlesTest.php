@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Kb;
 
-use App\Enums\DepartmentRole;
 use App\Enums\KbArticleKind;
 use App\Enums\KbArticleStatus;
 use App\Livewire\Assistant\KbArticleForm;
@@ -25,7 +24,7 @@ class KbArticlesTest extends TestCase
     {
         $article = KbArticle::factory()->create();
 
-        foreach ([User::factory()->sales()->create(), User::factory()->accountant()->create()] as $user) {
+        foreach ([User::factory()->operator()->create(), User::factory()->accountant()->create()] as $user) {
             $this->actingAs($user);
 
             $this->get(route('assistant.articles'))->assertForbidden();
@@ -42,7 +41,7 @@ class KbArticlesTest extends TestCase
         $users = [
             User::factory()->admin()->create(),
             User::factory()->manager()->create(),
-            User::factory()->sales()->inDepartment('sales', DepartmentRole::Head)->create(),
+            User::factory()->manager()->create(),
         ];
 
         foreach ($users as $user) {
@@ -146,7 +145,7 @@ class KbArticlesTest extends TestCase
     {
         $article = KbArticle::factory()->create();
         $manager = User::factory()->manager()->create();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
 
         foreach (['publish', 'archive', 'delete'] as $action) {
             $list = Livewire::actingAs($manager)->test(KbArticles::class);

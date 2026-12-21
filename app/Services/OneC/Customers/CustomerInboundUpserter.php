@@ -255,8 +255,8 @@ class CustomerInboundUpserter
 
         return ($email !== null ? $internal()->where('email', $email)->value('id') : null)
             ?? (filled(config('onec.customers.default_owner_email')) ? $internal()->where('email', mb_strtolower((string) config('onec.customers.default_owner_email')))->value('id') : null)
-            ?? $internal()->where('role', UserRole::Manager)->orderBy('id')->value('id')
-            ?? $internal()->where('role', UserRole::Admin)->orderBy('id')->value('id');
+            ?? $internal()->withRole(UserRole::Manager)->orderBy('id')->value('id')
+            ?? $internal()->withRole(UserRole::Admin)->orderBy('id')->value('id');
     }
 
     /**

@@ -4,10 +4,8 @@ namespace App\Policies;
 
 use App\Authorization\PermissionMap;
 use App\Enums\AwardStatus;
-use App\Enums\DepartmentRole;
 use App\Enums\TenderStatus;
 use App\Enums\TenderType;
-use App\Enums\UserRole;
 use App\Models\Tender;
 use App\Models\TenderAward;
 use App\Models\User;
@@ -15,10 +13,9 @@ use App\Services\Tenders\ApprovalRouter;
 use App\Services\Tenders\TenderAccess;
 
 /**
- * Spec 03 4.10 via config/permissions.php (`tenders.*`) and TenderAccess: department owners
- * manage their tenders, heads/CEO/finance approve through ApprovalRouter (maker ≠ checker),
- * committee members score after declaring no conflict of interest. The admin has all rights
- * (Spec 03 section 26) within the same general rules. Tenders are never hard-deleted.
+ * Spec 03 4.10 via config/permissions.php (`tenders.*`) and TenderAccess: import and export managers
+ * prepare tenders, manager/director/financist approve through ApprovalRouter (maker ≠ checker),
+ * committee members score after declaring no conflict of interest. Tenders are never hard-deleted.
  */
 class TenderPolicy
 {
@@ -177,8 +174,7 @@ class TenderPolicy
     }
 
     /**
-     * Before publishing: the owner side; after publishing: the department head or a manager
-     * (Spec 03 4.10 "Cancel tender (before / after publish): owner / head").
+     * Before publishing: the owner side; after publishing: a manager or the director.
      */
     public function cancel(User $user, Tender $tender): bool
     {
@@ -190,7 +186,7 @@ class TenderPolicy
             return TenderAccess::canManage($user, $tender) || ($tender->owner_id === null && $tender->requested_by === $user->id);
         }
 
-        return $user->isAdmin() || $user->hasRole(UserRole::Manager) || TenderAccess::isDepartmentMember($user, $tender, DepartmentRole::Head);
+        return PermissionMap::allows($user, 'tenders.approve');
     }
 
     public function retender(User $user, Tender $tender): bool

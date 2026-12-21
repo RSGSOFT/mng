@@ -5,6 +5,7 @@ namespace Tests\Feature\Accounting;
 use App\Actions\Customers\ManagePortalAccess;
 use App\Enums\DunningStage;
 use App\Enums\Locale;
+use App\Enums\UserRole;
 use App\Models\Customer;
 use App\Models\DunningEvent;
 use App\Models\Order;
@@ -36,7 +37,7 @@ class DunningTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         User::factory()->accountant()->create();
         $this->customer = Customer::factory()->ownedBy($this->rep)->create(['currency' => 'UZS', 'preferred_locale' => 'ru']);
         $this->order = $this->simpleOrder($this->rep, '10', '100', $this->customer);
@@ -72,7 +73,7 @@ class DunningTest extends TestCase
         $this->assertSame([DunningStage::PreDue, 'in_app', $item->id], [$event->stage, $event->channel, $event->schedule_item_id]);
         $this->assertSame($this->order->gross_minor, $event->amount_minor);
         Notification::assertSentTo($this->rep, PaymentDue::class, fn (PaymentDue $note): bool => ! $note->stage->isOverdue() && ! $note->forPortal);
-        Notification::assertNothingSentTo(User::query()->where('role', 'accountant')->first());
+        Notification::assertNothingSentTo(User::query()->withRole(UserRole::Accountant)->first());
 
         $this->artisan('accounting:dunning')->assertExitCode(0);
         $this->assertSame(1, DunningEvent::query()->count(), 'Rerun is idempotent.');
@@ -83,7 +84,7 @@ class DunningTest extends TestCase
 
         $this->assertSame([DunningStage::PreDue->value, DunningStage::Due7->value], DunningEvent::query()->orderBy('id')->pluck('stage')->map(fn ($stage) => $stage->value)->all(), 'An item 8 days overdue sends due_7 only, not due_1.');
         Notification::assertSentToTimes($this->rep, PaymentDue::class, 2);
-        Notification::assertSentTo(User::query()->where('role', 'accountant')->first(), PaymentOverdueDigest::class, fn (PaymentOverdueDigest $digest): bool => $digest->items === 1);
+        Notification::assertSentTo(User::query()->withRole(UserRole::Accountant)->first(), PaymentOverdueDigest::class, fn (PaymentOverdueDigest $digest): bool => $digest->items === 1);
         $this->assertSame($item->id, DunningEvent::query()->latest('id')->value('schedule_item_id'));
     }
 
@@ -153,8 +154,8 @@ class DunningTest extends TestCase
 
         $this->actingAs($manager)->get(route('receivables.reminder.print', ['customer' => $this->customer, 'lang' => 'ru']))->assertOk()->assertSee('просрочено 4 дн.');
         $this->actingAs($this->rep)->get(route('receivables.reminder.print', $this->customer))->assertOk()->assertSee($this->order->number);
-        $this->actingAs(User::factory()->sales()->create())->get(route('receivables.reminder.print', $this->customer))->assertForbidden();
-        $this->actingAs(User::factory()->stockManager()->create())->get(route('receivables.reminder.print', $this->customer))->assertForbidden();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('receivables.reminder.print', $this->customer))->assertForbidden();
+        $this->actingAs(User::factory()->warehouseOperator()->create())->get(route('receivables.reminder.print', $this->customer))->assertForbidden();
         $this->actingAs($manager)->get(route('receivables.index'))->assertOk()->assertSeeHtml('data-action="print-reminder"');
     }
 }

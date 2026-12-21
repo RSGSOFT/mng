@@ -27,7 +27,7 @@ class CellScreensTest extends TestCase
 
     public function test_stock_manager_opens_the_cell_screens_and_sees_them_in_the_menu(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $cell = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'A-01-03', 'note' => 'Top shelf']);
 
@@ -40,7 +40,7 @@ class CellScreensTest extends TestCase
 
     public function test_sales_cannot_open_the_cell_screens(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $cell = WarehouseCell::factory()->create();
 
         $this->actingAs($rep)->get(route('cells.index'))->assertForbidden();
@@ -72,7 +72,7 @@ class CellScreensTest extends TestCase
 
     public function test_adding_cells_reports_created_existing_and_invalid_codes(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'A-01']);
 
@@ -94,7 +94,7 @@ class CellScreensTest extends TestCase
 
     public function test_note_is_edited_and_an_empty_cell_is_switched_off_and_on(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $cell = WarehouseCell::factory()->create(['code' => 'N-01']);
 
         Livewire::actingAs($stock)->test(Cells::class)
@@ -115,7 +115,7 @@ class CellScreensTest extends TestCase
 
     public function test_a_cell_that_holds_goods_cannot_be_switched_off(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $withSerial = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'S-01']);
         $withQuantity = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'Q-01']);
@@ -135,7 +135,7 @@ class CellScreensTest extends TestCase
 
     public function test_the_list_counts_the_contents_and_shows_goods_without_a_cell(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $cell = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'C-01']);
         $cable = Item::factory()->create(['is_serialized' => false, 'name' => 'Patch cable']);
@@ -154,7 +154,7 @@ class CellScreensTest extends TestCase
 
     public function test_scanning_a_cell_and_a_serial_puts_the_unit_into_the_cell(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $first = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'A-01']);
         $second = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'A-02']);
@@ -198,7 +198,7 @@ class CellScreensTest extends TestCase
 
     public function test_a_serial_shared_by_two_items_asks_which_item(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $cell = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'D-01']);
         $router = $this->serializedItem($warehouse, '10', ['name' => 'Router X']);
@@ -221,7 +221,7 @@ class CellScreensTest extends TestCase
 
     public function test_a_quantity_is_put_away_moved_and_taken_out(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $first = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'B-01']);
         $second = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'B-02']);
@@ -268,7 +268,7 @@ class CellScreensTest extends TestCase
 
     public function test_the_cell_page_shows_its_contents_and_changes(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $cell = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'E-01']);
         $item = $this->serializedItem($warehouse);
@@ -286,7 +286,7 @@ class CellScreensTest extends TestCase
 
     public function test_the_label_sheet_prints_one_label_per_cell_with_a_barcode(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $first = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'L-01-01']);
         WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'L-01-02']);
@@ -314,7 +314,7 @@ class CellScreensTest extends TestCase
 
     public function test_the_serial_screens_show_the_cell(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $cell = WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'F-07']);
         $item = $this->serializedItem($warehouse);

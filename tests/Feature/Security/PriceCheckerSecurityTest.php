@@ -138,7 +138,7 @@ class PriceCheckerSecurityTest extends TestCase
         $device = PriceCheckerDevice::factory()->create();
         $token = $device->token;
         $admin = User::factory()->admin()->create();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         $calls = [
             [PriceCheckerDevices::class, 'show', [$device->id]],

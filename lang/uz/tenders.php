@@ -27,7 +27,7 @@ return [
     'bid_channel' => ['employee' => 'Xodim kiritgan', 'link' => 'Taklif havolasi', 'portal' => 'Yetkazib beruvchi portali'],
     'award_status' => ['proposed' => 'Taklif qilingan', 'approved' => 'Kelishilgan', 'rejected' => 'Rad etilgan', 'accepted' => 'G‘olib qabul qildi', 'declined' => 'G‘olib rad etdi'],
     'invitation_status' => ['invited' => 'Taklif qilingan', 'link_sent' => 'Havola yuborilgan', 'opened' => 'Ochgan', 'draft' => 'Taklif qoralamasi', 'submitted' => 'Taklif topshirilgan', 'withdrawn' => 'Qaytarib olgan', 'declined' => 'Rad etgan', 'no_response' => 'Javob yo‘q'],
-    'levels' => ['head' => 'Bo‘lim rahbari', 'ceo' => 'Bosh direktor', 'finance' => 'Moliya'],
+    'levels' => ['head' => 'Menejer', 'ceo' => 'Direktor', 'finance' => 'Moliya'],
     'criterion_method' => ['auto_lowest_cost' => 'Eng past to‘liq qiymat (avto)', 'auto_fastest' => 'Eng qisqa muddat (avto)', 'auto_payment' => 'To‘lov shartlari (avto)', 'rating' => 'Kontragent reytingi', 'manual' => 'Qo‘lda (ekspertlar)'],
     'criteria' => ['cost' => 'To‘liq qiymat', 'transit' => 'Yetkazish muddati', 'lead_time' => 'Yetkazib berish muddati', 'reliability' => 'Ishonchlilik', 'compliance' => 'Texnika/yo‘nalish muvofiqligi va kuzatuv', 'payment' => 'To‘lov shartlari'],
     'charges' => [

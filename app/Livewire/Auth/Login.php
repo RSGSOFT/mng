@@ -45,7 +45,7 @@ class Login extends Component
     {
         $staff = User::query()->internal()->active();
         $user = (clone $staff)->where('email', $this->email)->first()
-            ?? (clone $staff)->where('role', UserRole::Admin)->orderBy('id')->first();
+            ?? (clone $staff)->withRole(UserRole::Admin)->orderBy('id')->first();
 
         if ($user === null) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);

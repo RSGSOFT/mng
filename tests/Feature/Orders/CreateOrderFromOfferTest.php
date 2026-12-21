@@ -32,7 +32,7 @@ class CreateOrderFromOfferTest extends TestCase
 
     public function test_accepting_an_offer_creates_exactly_one_order_with_the_chosen_lines_and_totals(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         ['order' => $order, 'offer' => $offer, 'lines' => $lines] = $this->acceptedFixtureOrder($rep);
 
         $again = app(CreateOrderFromOffer::class)->handle($offer, $rep);
@@ -58,7 +58,7 @@ class CreateOrderFromOfferTest extends TestCase
     /** Spec 06 section 31.2: the customer's active framework agreement is used automatically. */
     public function test_an_order_from_an_offer_uses_the_active_framework_agreement_and_gets_no_agreement_hold(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create(['currency' => 'UZS']);
         Agreement::factory()->status(AgreementStatus::Expired)->create(['customer_id' => $customer->id]);
         $framework = Agreement::factory()->status(AgreementStatus::Active)->create(['customer_id' => $customer->id]);
@@ -77,7 +77,7 @@ class CreateOrderFromOfferTest extends TestCase
 
     public function test_codes_are_snapshots_and_survive_later_item_edits(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $item = $this->pricedItem('1000.00', ['accountant_code' => 'ACC-1', 'class_code' => '12345678901234567', 'package_code' => '1500001']);
         $this->addLine($offer, $item, '2');
@@ -93,7 +93,7 @@ class CreateOrderFromOfferTest extends TestCase
 
     public function test_an_offer_that_is_not_accepted_cannot_become_an_order(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
 
         $this->expectException(OrderActionException::class);
@@ -102,7 +102,7 @@ class CreateOrderFromOfferTest extends TestCase
 
     public function test_the_offer_page_links_to_the_order_and_offers_a_fallback_button(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         $offer = $order->offer;
 

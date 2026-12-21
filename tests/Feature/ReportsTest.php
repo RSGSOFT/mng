@@ -30,16 +30,16 @@ class ReportsTest extends TestCase
     {
         $keys = fn (User $user): array => array_map(fn ($report) => $report->key(), app(ReportRegistry::class)->allowedFor($user));
 
-        $salesKeys = $keys(User::factory()->sales()->create());
+        $salesKeys = $keys(User::factory()->operator()->create());
         $this->assertSame(['sales_funnel', 'offers_win_rate', 'orders_backlog'], array_slice($salesKeys, 0, 3));
         $this->assertNotContains('payments', $salesKeys);
         $this->assertNotContains('stock_serials', $salesKeys);
         $this->assertContains('receivables_aging', $keys(User::factory()->accountant()->create()));
         $this->assertContains('payments', $keys(User::factory()->accountant()->create()));
         $this->assertNotContains('sales_funnel', $keys(User::factory()->accountant()->create()));
-        $this->assertContains('stock_serials', $keys(User::factory()->stockManager()->create()));
+        $this->assertContains('stock_serials', $keys(User::factory()->warehouseOperator()->create()));
 
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         $this->actingAs($sales)->get(route('reports.index'))->assertOk()->assertSee(__('reports.list.sales_funnel.title'));
         $this->actingAs($sales)->get(route('reports.show', 'payments'))->assertForbidden();
         $this->actingAs($sales)->get(route('reports.export', ['report' => 'payments', 'format' => 'csv']))->assertForbidden();
@@ -52,28 +52,28 @@ class ReportsTest extends TestCase
         // 20:30 UTC on 31 March is 01:30 on 1 April in Tashkent.
         $this->travelTo(CarbonImmutable::parse('2026-03-31 20:30:00', 'UTC'));
 
-        Livewire::actingAs(User::factory()->sales()->create())->test(Show::class, ['report' => 'sales_funnel'])
+        Livewire::actingAs(User::factory()->operator()->create())->test(Show::class, ['report' => 'sales_funnel'])
             ->assertSet('from', '2026-04-01')
             ->assertSet('to', '2026-04-01');
     }
 
-    public function test_sales_funnel_counts_only_visible_leads(): void
+    public function test_sales_funnel_counts_every_lead_for_an_operator(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         Lead::factory()->ownedBy($rep)->create(['source' => LeadSource::Telegram]);
         Lead::factory()->ownedBy($rep)->create(['source' => LeadSource::Telegram, 'status' => LeadStatus::Converted, 'qualified_at' => now(), 'converted_at' => now()]);
         Lead::factory()->create(['source' => LeadSource::Telegram]);
 
         $rows = iterator_to_array(app(ReportRegistry::class)->find('sales_funnel')->rows($rep, ['from' => null, 'to' => null]), false);
         $this->assertCount(1, $rows);
-        $this->assertSame([2, 1, 1, 50.0], [$rows[0]['leads'], $rows[0]['converted'], $rows[0]['qualified'], $rows[0]['conversion']]);
+        $this->assertSame([3, 1, 1, 33.3], [$rows[0]['leads'], $rows[0]['converted'], $rows[0]['qualified'], $rows[0]['conversion']]);
 
-        Livewire::actingAs($rep)->test(Show::class, ['report' => 'sales_funnel'])->assertSee(LeadSource::Telegram->label())->assertSee('50 %');
+        Livewire::actingAs($rep)->test(Show::class, ['report' => 'sales_funnel'])->assertSee(LeadSource::Telegram->label())->assertSee('33');
     }
 
     public function test_csv_and_xlsx_exports(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create(['name' => '=HYPERLINK("x")', 'currency' => 'UZS']);
         $order = $this->simpleOrder($rep, '2', '100', $customer);
         app(ConfirmOrder::class)->handle($order, $rep, true);

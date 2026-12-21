@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Enums\DepartmentRole;
 use App\Enums\OptionGroupKind;
 use App\Livewire\Catalog\ItemAnalogues;
 use App\Livewire\Catalog\Items\Show;
@@ -29,7 +28,7 @@ class ItemPageTabsTest extends TestCase
     public function test_tabs_default_url_selection_visibility_and_accessibility_attributes(): void
     {
         $item = Item::factory()->create(['name' => 'Router RX']);
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         $page = Livewire::actingAs($sales)->test(Show::class, ['item' => $item])->assertSet('tab', 'overview');
         $html = $page->html();
@@ -42,7 +41,7 @@ class ItemPageTabsTest extends TestCase
         $this->actingAs($sales)->get(route('items.show', ['item' => $item, 'tab' => 'analogues']))->assertOk()->assertSee('data-item-analogues', false);
         Livewire::actingAs($sales)->withQueryParams(['tab' => 'nonsense'])->test(Show::class, ['item' => $item])->assertSet('tab', 'overview');
 
-        $clerk = User::factory()->staff()->inDepartment('support', DepartmentRole::Viewer)->create();
+        $clerk = User::factory()->cashier()->create();
         $tabs = Livewire::actingAs($clerk)->test(Show::class, ['item' => $item])->instance()->tabs();
         $this->assertArrayNotHasKey('usage', $tabs, 'Hidden when the user cannot see offers, orders or leads.');
     }
@@ -75,7 +74,7 @@ class ItemPageTabsTest extends TestCase
         $analogue = $this->pricedItem('90.00', ['name' => 'Analogue pump']);
         $upgrade = $this->pricedItem('150.00', ['name' => 'Upgrade pump']);
 
-        Livewire::actingAs(User::factory()->sales()->create())->test(ItemAnalogues::class, ['itemId' => $original->id])->call('add')->assertForbidden();
+        Livewire::actingAs(User::factory()->operator()->create())->test(ItemAnalogues::class, ['itemId' => $original->id])->call('add')->assertForbidden();
 
         $tab = Livewire::actingAs($manager)->test(ItemAnalogues::class, ['itemId' => $original->id])
             ->set('search', 'Analog')->assertSee('Analogue pump')
@@ -88,7 +87,7 @@ class ItemPageTabsTest extends TestCase
         Livewire::actingAs($manager)->test(ItemAnalogues::class, ['itemId' => $upgrade->id])->assertSee(__('catalog.analogues.used_by'))->assertSee('Original pump');
 
         // Builder: an alternative group with the analogue suggests the original through the two-way link.
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $group = $this->addGroup($offer, OptionGroupKind::Alternative);
         $this->addLine($offer, $analogue, '1', $group);

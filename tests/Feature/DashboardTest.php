@@ -32,7 +32,7 @@ class DashboardTest extends TestCase
 
     public function test_users_link_is_only_shown_to_admins(): void
     {
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('dashboard'))
             ->assertDontSee(route('users.index'));
 

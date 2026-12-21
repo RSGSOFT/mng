@@ -95,7 +95,7 @@ class ItemImagesTest extends TestCase
     public function test_gallery_limits_permissions_and_main_picture(): void
     {
         $item = $this->pricedItem('100.00');
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         Livewire::actingAs($sales)->test(ItemGallery::class, ['itemId' => $item->id])->assertDontSee(__('catalog.images.upload'))->set('upload', $this->jpegWithExif())->call('save')->assertForbidden();
 
@@ -121,7 +121,7 @@ class ItemImagesTest extends TestCase
 
     public function test_sent_offer_keeps_its_picture_snapshot(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $item = $this->pricedItem('100.00');
         $first = $this->upload($item);
         $offer = $this->draftOffer($rep);
@@ -141,12 +141,12 @@ class ItemImagesTest extends TestCase
         $this->assertSame($snapshot, $line->fresh()->image_path);
 
         $this->actingAs($rep)->get(route('media.offer-line-image', ['line' => $line->id]))->assertOk();
-        $this->actingAs(User::factory()->sales()->create())->get(route('media.offer-line-image', ['line' => $line->id]))->assertNotFound();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('media.offer-line-image', ['line' => $line->id]))->assertNotFound();
     }
 
     public function test_offer_print_embeds_pictures_with_placeholder_and_toggles(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $withPicture = $this->pricedItem('100.00', ['name' => 'Pictured pump']);
         $this->upload($withPicture);
         $without = $this->pricedItem('50.00', ['name' => 'Plain valve']);

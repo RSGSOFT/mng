@@ -33,7 +33,7 @@ class DevRoleSwitcherTest extends TestCase
     public function test_in_local_it_signs_in_as_the_chosen_staff_user_and_remembers_the_first(): void
     {
         $admin = User::factory()->admin()->create();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         $portal = User::factory()->portal()->create();
         $this->app['env'] = 'local';
         $this->actingAs($admin);

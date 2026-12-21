@@ -2,9 +2,11 @@
 
 namespace Tests\Feature\Organization;
 
+use App\Actions\Users\AssignUserRoles;
 use App\Enums\UserRole;
 use App\Enums\UserType;
 use App\Livewire\Auth\Login;
+use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +20,7 @@ class UserRealmTest extends TestCase
 
     public function test_existing_users_default_to_the_internal_realm(): void
     {
-        $user = User::factory()->sales()->create();
+        $user = User::factory()->operator()->create();
 
         $this->assertSame(UserType::Internal, $user->fresh()->type);
         $this->assertTrue($user->isInternal());
@@ -28,10 +30,9 @@ class UserRealmTest extends TestCase
     public function test_portal_user_with_a_role_forced_in_the_database_has_no_role_rights(): void
     {
         $portal = User::factory()->portal()->create();
-        DB::table('users')->where('id', $portal->id)->update(['role' => UserRole::Admin->value]);
+        DB::table('user_roles')->insert(['user_id' => $portal->id, 'role' => UserRole::Admin->value]);
         $portal->refresh();
 
-        $this->assertSame(UserRole::Admin, $portal->role);
         $this->assertFalse($portal->isAdmin());
         $this->assertFalse($portal->hasRole(UserRole::Admin));
         $this->assertFalse($portal->can('viewAny', User::class));
@@ -45,21 +46,21 @@ class UserRealmTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_saving_a_portal_user_clears_any_role(): void
+    public function test_a_portal_user_is_never_given_roles(): void
     {
         $portal = User::factory()->portal()->create();
-        $portal->role = UserRole::Manager;
-        $portal->save();
-
-        $this->assertNull($portal->fresh()->role);
-        $this->assertNull($portal->fresh()->password);
-    }
-
-    public function test_internal_user_without_role_is_rejected(): void
-    {
         $this->expectException(InvalidArgumentException::class);
 
-        User::factory()->create(['role' => null]);
+        app(AssignUserRoles::class)->handle($portal, [UserRole::Manager]);
+    }
+
+    public function test_an_employee_without_roles_is_a_normal_state_without_rights(): void
+    {
+        $user = User::factory()->withoutRoles()->create();
+
+        $this->assertSame([], $user->roles());
+        $this->assertFalse($user->can('viewAny', User::class));
+        $this->assertFalse($user->can('viewAny', Customer::class));
     }
 
     public function test_portal_user_cannot_sign_in_on_the_staff_login(): void
@@ -93,7 +94,7 @@ class UserRealmTest extends TestCase
 
     public function test_successful_login_records_last_login_time(): void
     {
-        $user = User::factory()->sales()->create(['email' => 'rep@crm.test']);
+        $user = User::factory()->operator()->create(['email' => 'rep@crm.test']);
 
         Livewire::test(Login::class)
             ->set('email', 'rep@crm.test')

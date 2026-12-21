@@ -31,7 +31,7 @@ class ConfirmOrderTest extends TestCase
 
     public function test_confirming_reserves_stock_and_is_logged(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep, '10', '100');
 
         app(ConfirmOrder::class)->handle($order, $rep);
@@ -49,7 +49,7 @@ class ConfirmOrderTest extends TestCase
     /** Spec 06 section 31: a blocked customer keeps the new order in `new` (it cannot start). */
     public function test_a_customer_deleted_in_1c_blocks_confirmation(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $this->addLine($offer, $this->pricedItem('1000.00', ['name' => 'Pump'], '100'), '10');
         app(SendOffer::class)->handle($offer->fresh(), $rep, SelectionChannel::Email);
@@ -73,7 +73,7 @@ class ConfirmOrderTest extends TestCase
     /** AC-3, Spec 06 section 31: the order starts on creation; shortages become backorder lines. */
     public function test_shortage_needs_acknowledgement_and_reserves_only_what_is_available(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep, '10', '4');
 
         $order->refresh();
@@ -87,7 +87,7 @@ class ConfirmOrderTest extends TestCase
     public function test_shortage_blocks_when_the_setting_says_so(): void
     {
         config(['orders.block_confirm_on_shortage' => true]);
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep, '10', '4');
 
         $this->expectExceptionObject(new OrderActionException('shortage_blocked', ['lines' => 'Pump (4 / 10)']));
@@ -97,7 +97,7 @@ class ConfirmOrderTest extends TestCase
     /** AC-4 */
     public function test_credit_limit_hold_refuses_confirmation_until_finance_releases_it(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create(['currency' => 'UZS', 'credit_limit_minor' => 1_000_000_00, 'credit_limit_currency' => 'UZS']);
         $earlier = $this->simpleOrder($rep, '800', '10000', $customer);
         app(ConfirmOrder::class)->handle($earlier, $rep);
@@ -115,7 +115,7 @@ class ConfirmOrderTest extends TestCase
         $this->assertSame([HoldReason::CreditLimit], $order->activeHolds());
         $this->assertFalse($rep->can('overrideHold', [$order, HoldReason::CreditLimit]));
 
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         $this->assertTrue($finance->can('overrideHold', [$order, HoldReason::CreditLimit]));
         app(OverrideHold::class)->handle($order, HoldReason::CreditLimit, $finance, 'Director approved');
         app(ConfirmOrder::class)->handle($order->fresh(), $rep);
@@ -142,7 +142,7 @@ class ConfirmOrderTest extends TestCase
 
     public function test_a_manual_customer_hold_blocks_confirmation(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         $order->customer->forceFill(['manual_hold' => true, 'manual_hold_reason' => 'Disputed invoices'])->saveQuietly();
 
@@ -152,7 +152,7 @@ class ConfirmOrderTest extends TestCase
 
     public function test_reservations_of_one_order_reduce_availability_for_the_next(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $first = $this->simpleOrder($rep, '6', '10');
         app(ConfirmOrder::class)->handle($first, $rep);
         $itemId = $first->lines->first()->item_id;

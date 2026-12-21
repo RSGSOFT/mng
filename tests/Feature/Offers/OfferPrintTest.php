@@ -38,7 +38,7 @@ class OfferPrintTest extends TestCase
     #[DataProvider('languages')]
     public function test_blank_form_prints_boxes_letters_tick_boxes_and_footnote(Locale $document, Locale $ui): void
     {
-        $rep = User::factory()->sales()->create(['locale' => $ui]);
+        $rep = User::factory()->operator()->create(['locale' => $ui]);
         ['offer' => $offer] = $this->fixtureOffer($rep);
         $offer->update(['internal_notes' => 'INTERNAL-ONLY-NOTE']);
 
@@ -70,7 +70,7 @@ class OfferPrintTest extends TestCase
 
     public function test_language_defaults_to_the_offer_then_the_customer(): void
     {
-        $rep = User::factory()->sales()->create(['locale' => Locale::Uz]);
+        $rep = User::factory()->operator()->create(['locale' => Locale::Uz]);
         $customer = Customer::factory()->ownedBy($rep)->create(['preferred_locale' => 'ru']);
         $offer = $this->draftOffer($rep, $customer);
         $this->addLine($offer, $this->pricedItem('10.00'));
@@ -84,7 +84,7 @@ class OfferPrintTest extends TestCase
     /** AC-26 */
     public function test_selected_mode_after_acceptance_prints_only_chosen_lines_with_amount_in_words(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         ['offer' => $offer, 'alternative' => $alt, 'lines' => $lines] = $this->fixtureOffer($rep);
         app(SendOffer::class)->handle($offer, $rep, SelectionChannel::Email);
         app(RecordCustomerSelection::class)->handle($offer->fresh(), $rep, [$alt->id => [$lines['C']->id]], SelectionChannel::Email, 'mail');
@@ -107,7 +107,7 @@ class OfferPrintTest extends TestCase
 
     public function test_accountant_code_is_printed_only_behind_the_flag_and_tax_codes_never(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $this->addLine($offer, $this->pricedItem('10.00', ['accountant_code' => 'ACC-PRINT-1', 'class_code' => '08517620001000000', 'package_code' => '1503778']));
 

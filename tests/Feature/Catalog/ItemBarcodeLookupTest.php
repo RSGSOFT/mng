@@ -92,7 +92,7 @@ class ItemBarcodeLookupTest extends TestCase
 
     public function test_cell_move_finds_an_item_by_its_1c_barcode(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         WarehouseCell::factory()->create(['warehouse_id' => $warehouse->id, 'code' => 'B-01']);
         $cable = $this->itemWithBarcodes(['4780012345677'], ['is_serialized' => false, 'name' => 'Patch cable']);
@@ -110,7 +110,7 @@ class ItemBarcodeLookupTest extends TestCase
         $this->itemWithBarcodes(['4780012345677'], ['name' => 'Barcode scanner ZX-1']);
         Item::factory()->create(['name' => 'Other thing']);
 
-        $result = app(StaffAssistantTools::class)->run(User::factory()->sales()->create(), StaffAssistantTools::SEARCH_ITEMS, ['query' => '4780012345677']);
+        $result = app(StaffAssistantTools::class)->run(User::factory()->operator()->create(), StaffAssistantTools::SEARCH_ITEMS, ['query' => '4780012345677']);
 
         $this->assertSame(1, $result['rows']);
         $this->assertStringContainsString('Barcode scanner ZX-1', $result['content']);

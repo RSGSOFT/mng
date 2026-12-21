@@ -57,7 +57,7 @@ class LeadConversionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
     }
 
     /**
@@ -197,23 +197,13 @@ class LeadConversionTest extends TestCase
         $this->assertSame(1, Partner::withTrashed()->where('tax_id', '305123456')->count());
     }
 
-    public function test_user_who_cannot_edit_the_customer_cannot_overwrite_its_data(): void
+    public function test_linking_keeps_the_customer_data_and_never_changes_the_owner(): void
     {
-        $other = User::factory()->sales()->create();
+        $other = User::factory()->operator()->create();
         $existing = Customer::factory()->ownedBy($other)->create(['name' => 'Old Name', 'tax_id' => '305123456']);
-        $lead = $this->lead();
 
-        Livewire::actingAs($this->rep)->test(ConvertToCustomer::class, ['leadId' => $lead->id])
-            ->assertSet('mode', 'link')->assertSet('fields.name', 'keep')->assertSee(__('leads.conversion.diff_read_only'));
+        $this->convert($this->lead(), ['mode' => 'link', 'partner_id' => $existing->id, 'fields' => ['name' => 'keep']]);
 
-        try {
-            $this->convert($lead, ['mode' => 'link', 'partner_id' => $existing->id, 'fields' => ['name' => 'lead']]);
-            $this->fail('Overwriting needs the right to edit the customer.');
-        } catch (LeadActionException $exception) {
-            $this->assertSame('customer_update_denied', $exception->key);
-        }
-
-        $this->convert($lead, ['mode' => 'link', 'partner_id' => $existing->id, 'fields' => ['name' => 'keep']]);
         $this->assertSame('Old Name', $existing->fresh()->name);
         $this->assertSame($other->id, $existing->fresh()->owner_id, 'Owner is never changed silently.');
     }
@@ -306,19 +296,19 @@ class LeadConversionTest extends TestCase
         $this->assertSame($groupCustomer->id, $group->fresh()->customer_id);
     }
 
-    public function test_permissions_admin_and_managers_convert_and_reps_convert_only_their_leads(): void
+    public function test_operators_and_managers_convert_every_lead_and_others_do_not(): void
     {
         $lead = $this->lead();
         $admin = User::factory()->admin()->create();
-        $otherRep = User::factory()->sales()->create();
+        $otherRep = User::factory()->operator()->create();
         $manager = User::factory()->manager()->create();
 
-        $this->assertTrue($admin->can('convertToCustomer', $lead), 'Admin has all rights (Spec 03 section 26).');
-        $this->assertFalse($otherRep->can('convertToCustomer', $lead));
+        $this->assertFalse($admin->can('convertToCustomer', $lead));
+        $this->assertTrue($otherRep->can('convertToCustomer', $lead));
         $this->assertTrue($manager->can('convertToCustomer', $lead));
         $this->assertTrue($this->rep->can('convertToCustomer', $lead));
-        Livewire::actingAs($otherRep)->test(ConvertToCustomer::class, ['leadId' => $lead->id])->assertForbidden();
-        Livewire::actingAs($admin)->test(ConvertToCustomer::class, ['leadId' => $lead->id])->assertOk();
+        Livewire::actingAs($admin)->test(ConvertToCustomer::class, ['leadId' => $lead->id])->assertForbidden();
+        Livewire::actingAs($otherRep)->test(ConvertToCustomer::class, ['leadId' => $lead->id])->assertOk();
         Livewire::actingAs($this->rep)->test(Show::class, ['lead' => $lead])->assertSee('data-action="convert-customer"', false)
             ->call('openPanel', 'convert')->assertSee(__('leads.conversion.option_onec'));
 

@@ -22,7 +22,7 @@ class StartOrderTest extends TestCase
 
     public function test_order_starts_on_creation_and_stays_editable_until_packaging(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
 
         $this->assertSame(OrderStatus::Confirmed, $order->status);

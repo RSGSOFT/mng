@@ -49,7 +49,7 @@ class InternalAlerts
      */
     public static function admins(): Collection
     {
-        return User::query()->where('is_active', true)->get()
+        return User::query()->with('roleAssignments')->where('is_active', true)->get()
             ->filter(fn (User $user): bool => $user->isInternal() && PermissionMap::allows($user, 'settings.manage'))->values();
     }
 }

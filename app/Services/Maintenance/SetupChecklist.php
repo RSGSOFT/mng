@@ -6,7 +6,6 @@ use App\Enums\UserRole;
 use App\Models\AgreementTemplate;
 use App\Models\CompanyBankAccount;
 use App\Models\CompanySignatory;
-use App\Models\Department;
 use App\Models\IntegrationToken;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -29,9 +28,8 @@ class SetupChecklist
     public function steps(): array
     {
         $base = (string) config('crm.base_currency', 'UZS');
-        $roles = [UserRole::Sales, UserRole::Accountant, UserRole::Finance, UserRole::StockManager];
-        $missingRoles = array_values(array_filter($roles, fn (UserRole $role): bool => ! User::query()->where('role', $role)->where('is_active', true)->where('email', 'not like', '%'.DemoDataWiper::DEMO_DOMAIN)->exists()));
-        $ceo = Department::query()->where('code', 'management')->first()?->members()->wherePivot('role', 'head')->exists() ?? false;
+        $roles = [UserRole::Director, UserRole::Manager, UserRole::Accountant, UserRole::Financist, UserRole::WarehouseOperator];
+        $missingRoles = array_values(array_filter($roles, fn (UserRole $role): bool => ! User::query()->withRole($role)->where('is_active', true)->where('email', 'not like', '%'.DemoDataWiper::DEMO_DOMAIN)->exists()));
         $heartbeat = (int) Cache::get(self::HEARTBEAT_KEY, 0);
 
         return [
@@ -41,7 +39,7 @@ class SetupChecklist
             ['key' => 'templates', 'done' => AgreementTemplate::query()->get()->contains(fn (AgreementTemplate $template): bool => $template->publishedVersion('uz') !== null), 'required' => true, 'detail' => null, 'route' => 'settings.agreement-templates'],
             ['key' => 'onec_token', 'done' => IntegrationToken::query()->active()->exists(), 'required' => true, 'detail' => null, 'route' => 'settings.integrations'],
             ['key' => 'warehouses', 'done' => Warehouse::query()->where('is_active', true)->exists(), 'required' => true, 'detail' => (string) Warehouse::query()->where('is_active', true)->count(), 'route' => null],
-            ['key' => 'roles', 'done' => $missingRoles === [] && $ceo, 'required' => true, 'detail' => implode(', ', array_map(fn (UserRole $role): string => $role->label(), $missingRoles)).($ceo ? '' : ($missingRoles === [] ? '' : ', ').__('setup.ceo')), 'route' => 'users.index'],
+            ['key' => 'roles', 'done' => $missingRoles === [], 'required' => true, 'detail' => implode(', ', array_map(fn (UserRole $role): string => $role->label(), $missingRoles)), 'route' => 'users.index'],
             ['key' => 'scheduler', 'done' => $heartbeat > now()->subMinutes(5)->timestamp, 'required' => true, 'detail' => $heartbeat > 0 ? date('Y-m-d H:i', $heartbeat) : null, 'route' => null],
             ['key' => 'two_factor', 'done' => BusinessSettings::bool('security.enforce_two_factor'), 'required' => false, 'detail' => null, 'route' => 'settings.accounting'],
             ['key' => 'telegram', 'done' => app(TelegramClient::class)->enabled(), 'required' => false, 'detail' => null, 'route' => 'settings.telegram'],

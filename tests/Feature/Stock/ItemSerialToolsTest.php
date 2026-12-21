@@ -33,7 +33,7 @@ class ItemSerialToolsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->stock = User::factory()->stockManager()->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
         $this->main = Warehouse::factory()->create(['name' => 'Main']);
     }
 
@@ -43,17 +43,16 @@ class ItemSerialToolsTest extends TestCase
         $this->receiveSerials($this->stock, $this->main, $item, ['TL-001', 'TL-002']);
         $plain = Item::factory()->create(['is_serialized' => false]);
         $admin = User::factory()->admin()->create();
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
 
         Livewire::actingAs($this->stock)->test(ItemSerials::class, ['itemId' => $item->id])
             ->assertSee('TL-001')->assertSee('data-action="serial-template"', false)->assertSee('data-bulk-move', false)->assertSee(__('stock.serials.history_title'));
-        // Spec 03 section 26: the admin has all rights, so the stock tools are shown to them too.
         Livewire::actingAs($admin)->test(ItemSerials::class, ['itemId' => $item->id])
-            ->assertDontSee(__('stock.serials.entry_by_stock'))->assertSee('data-action="serial-template"', false)->assertSee('data-bulk-move', false)->assertSee('TL-001');
+            ->assertSee(__('stock.serials.entry_by_stock'))->assertDontSee('data-action="serial-template"', false)->assertDontSee('data-bulk-move', false)->assertSee('TL-001');
         Livewire::actingAs($finance)->test(ItemSerials::class, ['itemId' => $item->id])
             ->assertSee(__('stock.serials.entry_by_stock'))->assertDontSee('data-action="serial-template"', false)->assertDontSee('data-action="edit-serial"', false)->assertSee('TL-001');
 
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         Livewire::actingAs($sales)->test(ItemSerials::class, ['itemId' => $plain->id])->assertSee(__('stock.serials.tracking_off'))->assertSee(__('stock.serials.tracking_who'));
         Livewire::actingAs($sales)->test(ItemSerials::class, ['itemId' => $plain->id])->call('toggleTracking')->assertForbidden();
         Livewire::actingAs($finance)->test(ItemSerials::class, ['itemId' => $plain->id])->assertSee('data-action="enable-tracking"', false)->call('toggleTracking');
@@ -87,7 +86,7 @@ class ItemSerialToolsTest extends TestCase
         }
 
         $this->expectException(AuthorizationException::class);
-        app(CorrectSerial::class)->handle(ItemSerial::query()->where('serial_normalized', 'AB-200')->sole(), ['serial' => 'AB-201'], 'Typo at receipt', User::factory()->sales()->create());
+        app(CorrectSerial::class)->handle(ItemSerial::query()->where('serial_normalized', 'AB-200')->sole(), ['serial' => 'AB-201'], 'Typo at receipt', User::factory()->operator()->create());
     }
 
     public function test_template_export_and_bulk_move(): void
@@ -98,11 +97,11 @@ class ItemSerialToolsTest extends TestCase
 
         $template = $this->actingAs($this->stock)->get(route('items.serials.template', $item))->assertOk()->streamedContent();
         $this->assertStringContainsString('serial_number;warranty_until;note', $template);
-        $this->actingAs(User::factory()->sales()->create())->get(route('items.serials.template', $item))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('items.serials.template', $item))->assertForbidden();
 
         $export = $this->actingAs($this->stock)->get(route('items.serials.export', $item))->assertOk()->streamedContent();
         $this->assertStringContainsString('MV-001', $export);
-        $this->actingAs(User::factory()->sales()->create())->get(route('items.serials.export', $item))->assertForbidden();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('items.serials.export', $item))->assertForbidden();
 
         $ids = ItemSerial::query()->whereIn('serial_normalized', ['MV-001', 'MV-002'])->pluck('id')->all();
         Livewire::actingAs($this->stock)->test(ItemSerials::class, ['itemId' => $item->id])

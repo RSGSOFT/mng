@@ -219,7 +219,7 @@ class AuthenticationSecurityTest extends TestCase
 
     public function test_admin_role_is_needed_even_with_valid_session_for_admin_pages(): void
     {
-        $this->actingAs(User::factory()->role(UserRole::Sales)->create());
+        $this->actingAs(User::factory()->role(UserRole::Operator)->create());
 
         $this->get(route('users.index'))->assertForbidden();
         $this->get(route('settings.appearance'))->assertForbidden();

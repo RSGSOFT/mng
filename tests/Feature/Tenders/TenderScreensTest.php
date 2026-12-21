@@ -61,12 +61,12 @@ class TenderScreensTest extends TestCase
 
         $this->assertFalse($logistics->can('create', [Tender::class, 'purchase']));
         $this->actingAs($this->purchaser())->get(route('tenders.purchase.index'))->assertOk();
-        $this->actingAs(User::factory()->sales()->create())->get(route('tenders.show', $tender))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('tenders.show', $tender))->assertForbidden();
     }
 
     public function test_sales_raises_a_transport_request_and_logistics_takes_it(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         $order->forceFill(['status' => OrderStatus::Confirmed, 'delivery_address' => 'Samarkand, depot 4'])->save();
 
@@ -157,7 +157,7 @@ class TenderScreensTest extends TestCase
         $this->transportBid($tender, $b, $owner, '15000000');
         $tender = $this->closeAfterDeadline($tender, null);
 
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         Livewire::actingAs($finance)->test(Evaluation::class, ['tenderId' => $tender->id])
             ->assertSee(__('tenders.problems.fx_missing', ['currency' => 'USD']))
             ->set('fx.USD', '12650')
@@ -218,7 +218,7 @@ class TenderScreensTest extends TestCase
             ->call('changeStatus');
         $this->assertSame(CounterpartyStatus::Qualified, $carrier->fresh()->status);
         $this->actingAs($user)->get(route('attachments.download', $document->attachment))->assertOk();
-        $this->actingAs(User::factory()->sales()->create())->get(route('counterparties.index'))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('counterparties.index'))->assertForbidden();
     }
 
     public function test_purchase_order_screen_confirms_and_prints(): void
@@ -243,6 +243,6 @@ class TenderScreensTest extends TestCase
             ->call('confirm');
         $this->assertSame([PurchaseOrderStatus::Confirmed, 'ZP-000123'], [$po->fresh()->status, $po->fresh()->onec_number]);
         $this->actingAs($owner)->get(route('purchase-orders.print', ['purchaseOrder' => $po, 'lang' => 'uz']))->assertOk()->assertSee('Yetkazib beruvchiga buyurtma');
-        $this->actingAs(User::factory()->sales()->create())->get(route('purchase-orders.show', $po))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('purchase-orders.show', $po))->assertForbidden();
     }
 }

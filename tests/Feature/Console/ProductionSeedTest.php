@@ -34,7 +34,7 @@ class ProductionSeedTest extends TestCase
 
         $this->assertSame(1, User::query()->count(), 'No demo users in production.');
         $admin = User::query()->sole();
-        $this->assertSame([1, 'Owner', 'owner@example.com', UserRole::Admin, true], [$admin->id, $admin->name, $admin->email, $admin->role, $admin->is_active]);
+        $this->assertSame([1, 'Owner', 'owner@example.com', [UserRole::Admin], true], [$admin->id, $admin->name, $admin->email, $admin->roles(), $admin->is_active]);
         $this->assertTrue(Hash::check('Strong-pass-1', $admin->password));
         $this->assertDatabaseMissing('users', ['email' => 'admin@crm.test']);
     }

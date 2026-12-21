@@ -28,7 +28,7 @@ class CreateCustomerTest extends TestCase
     /** AC-1.1 */
     public function test_sales_rep_creates_customer_and_becomes_owner(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $manager = User::factory()->manager()->create();
 
         $this->wizard($rep)
@@ -63,7 +63,7 @@ class CreateCustomerTest extends TestCase
     public function test_manager_chooses_owner_and_commercial_terms(): void
     {
         $manager = User::factory()->manager()->create();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
 
         $this->wizard($manager)
             ->set('form.name', 'Beta Foods')
@@ -84,7 +84,7 @@ class CreateCustomerTest extends TestCase
     {
         Customer::factory()->create(['tax_id' => '123456789', 'name' => 'Existing Co']);
 
-        $this->wizard(User::factory()->sales()->create())
+        $this->wizard(User::factory()->operator()->create())
             ->set('form.name', 'Another Name')
             ->set('form.legal_name', 'Another Name MChJ')
             ->set('form.tax_id', ' 123-456-789 ')
@@ -101,7 +101,7 @@ class CreateCustomerTest extends TestCase
     {
         Customer::factory()->archived()->create(['tax_id' => '123456789', 'name' => 'Archived Co']);
 
-        $this->wizard(User::factory()->admin()->create())
+        $this->wizard(User::factory()->manager()->create())
             ->set('form.name', 'New Co')
             ->set('form.legal_name', 'New Co MChJ')
             ->set('form.tax_id', '123456789')
@@ -109,7 +109,7 @@ class CreateCustomerTest extends TestCase
             ->call('save')
             ->assertHasErrors(['form.tax_id']);
 
-        $this->wizard(User::factory()->sales()->create())
+        $this->wizard(User::factory()->operator()->create())
             ->set('form.name', 'New Co')
             ->set('form.legal_name', 'New Co MChJ')
             ->set('form.tax_id', '123456789')
@@ -140,7 +140,7 @@ class CreateCustomerTest extends TestCase
     {
         Customer::factory()->create(['name' => 'Alpha Trade LLC', 'tax_id' => null]);
 
-        $this->wizard(User::factory()->sales()->create())
+        $this->wizard(User::factory()->operator()->create())
             ->set('form.name', 'ALPHA TRADE')
             ->assertSeeHtml('data-duplicates')
             ->assertSee('Alpha Trade LLC')
@@ -158,7 +158,7 @@ class CreateCustomerTest extends TestCase
         $existing = Customer::factory()->create(['name' => 'Gamma', 'phone' => '+998901234567']);
         $existing->contacts()->create(['first_name' => 'Ann', 'email' => 'ann@gamma.uz']);
 
-        $this->wizard(User::factory()->sales()->create())
+        $this->wizard(User::factory()->operator()->create())
             ->set('form.email', 'ANN@gamma.uz')
             ->assertSee('Gamma')
             ->assertSee(__('customers.duplicates.reasons.email'))
@@ -170,7 +170,7 @@ class CreateCustomerTest extends TestCase
     /** AC-1.5 */
     public function test_uzbek_tax_id_must_have_nine_digits(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
 
         $this->wizard($rep)
             ->set('form.name', 'Short INN')
@@ -190,7 +190,7 @@ class CreateCustomerTest extends TestCase
 
     public function test_country_is_chosen_from_the_list_and_its_iso_code_is_not_typed(): void
     {
-        $this->wizard(User::factory()->sales()->create())
+        $this->wizard(User::factory()->operator()->create())
             ->assertSeeHtml('<select wire:model.live="form.country"')
             ->set('form.name', 'Free Typed Country')
             ->set('form.country', 'XX')
@@ -200,7 +200,7 @@ class CreateCustomerTest extends TestCase
 
     public function test_finance_cannot_create_customers(): void
     {
-        $this->actingAs(User::factory()->finance()->create());
+        $this->actingAs(User::factory()->financist()->create());
 
         $this->get(route('customers.create'))->assertForbidden();
         Livewire::test(Form::class)->assertForbidden();

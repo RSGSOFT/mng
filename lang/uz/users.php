@@ -10,6 +10,9 @@ return [
 
     'search_placeholder' => 'Ism yoki email bo‘yicha qidirish',
     'role' => 'Rol',
+    'roles_label' => 'Rollar',
+    'roles_hint' => 'Bir kishida bir nechta rol bo‘lishi mumkin, u holda barchasining huquqlari beriladi. Rolsiz xodim hali hech narsa qila olmaydi.',
+    'no_roles' => 'Rol berilmagan',
     'all_roles' => 'Barcha rollar',
     'you' => 'siz',
     'empty' => 'Filtrlarga mos foydalanuvchi topilmadi.',
@@ -19,7 +22,7 @@ return [
     'deactivate_confirm' => ':name nofaol qilinsinmi? U tizimdan chiqariladi va qayta kira olmaydi.',
 
     'password_optional' => 'Yangi parol (ixtiyoriy)',
-    'cannot_change_own_role' => 'O‘z rolingizni o‘zgartira olmaysiz.',
+    'cannot_change_own_role' => 'O‘z rollaringizni o‘zgartira olmaysiz.',
     'create' => 'Foydalanuvchi yaratish',
     'save_changes' => 'O‘zgarishlarni saqlash',
 
@@ -39,19 +42,22 @@ return [
     'department_role' => 'Bo‘limdagi rol',
     'no_department' => 'Bo‘limsiz',
     'other_departments' => 'Shuningdek a’zo',
-    'staff_hint' => 'Xodimning global huquqlari yo‘q: barcha huquqlar bo‘limlardagi a’zolikdan keladi.',
-    'staff_needs_department' => '«Xodim» roli uchun asosiy bo‘lim kerak, aks holda unda hech qanday huquq bo‘lmaydi.',
     'portal_hint' => 'Portal foydalanuvchilari mijozlar portaliga bir martalik kodlar bilan kiradi; bu yerda ularning roli va paroli yo‘q.',
 
     'roles' => [
         'admin' => 'Administrator',
+        'director' => 'Direktor',
         'manager' => 'Menejer',
-        'sales' => 'Savdo',
-        'finance' => 'Moliya',
+        'operator' => 'Operator',
+        'cashier' => 'Kassir',
         'accountant' => 'Hisobchi',
-        'stock_manager' => 'Omborchi',
+        'financist' => 'Moliyachi',
+        'warehouse_operator' => 'Omborchi',
+        'delivery' => 'Yetkazib berish',
+        'import_manager' => 'Import menejeri',
+        'export_manager' => 'Eksport menejeri',
         'service_engineer' => 'Servis muhandisi',
-        'staff' => 'Xodim',
+        'project_manager' => 'Loyiha rahbari',
     ],
 
     'types' => [

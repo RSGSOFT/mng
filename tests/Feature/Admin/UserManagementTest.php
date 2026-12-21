@@ -49,7 +49,7 @@ class UserManagementTest extends TestCase
     public function test_admin_can_view_users_list(): void
     {
         $admin = User::factory()->admin()->create();
-        $other = User::factory()->finance()->create(['name' => 'Fiona Finance']);
+        $other = User::factory()->financist()->create(['name' => 'Fiona Finance']);
 
         $this->actingAs($admin)
             ->get(route('users.index'))
@@ -61,13 +61,13 @@ class UserManagementTest extends TestCase
     public function test_users_list_can_be_filtered(): void
     {
         $admin = User::factory()->admin()->create(['name' => 'Alice Admin']);
-        User::factory()->finance()->create(['name' => 'Fiona Finance']);
-        User::factory()->sales()->inactive()->create(['name' => 'Sid Sales']);
+        User::factory()->financist()->create(['name' => 'Fiona Finance']);
+        User::factory()->operator()->inactive()->create(['name' => 'Sid Sales']);
 
         $this->actingAs($admin);
 
         Livewire::test(Index::class)
-            ->set('role', 'finance')
+            ->set('role', 'financist')
             ->assertSee('Fiona Finance')
             ->assertDontSee('Sid Sales')
             ->set('role', '')
@@ -87,7 +87,7 @@ class UserManagementTest extends TestCase
         Livewire::test(Form::class)
             ->set('name', 'New Rep')
             ->set('email', 'New.Rep@Example.com')
-            ->set('role', 'sales')
+            ->set('roles', ['operator', 'cashier'])
             ->set('password', 'secure-password-1')
             ->set('password_confirmation', 'secure-password-1')
             ->call('save')
@@ -95,7 +95,7 @@ class UserManagementTest extends TestCase
             ->assertRedirect(route('users.index'));
 
         $user = User::where('email', 'new.rep@example.com')->firstOrFail();
-        $this->assertSame(UserRole::Sales, $user->role);
+        $this->assertEqualsCanonicalizing([UserRole::Operator, UserRole::Cashier], $user->roles());
         $this->assertTrue($user->is_active);
         $this->assertTrue(Hash::check('secure-password-1', $user->password));
     }
@@ -108,11 +108,11 @@ class UserManagementTest extends TestCase
         Livewire::test(Form::class)
             ->set('name', '')
             ->set('email', 'taken@example.com')
-            ->set('role', 'superuser')
+            ->set('roles', ['superuser'])
             ->set('password', 'short')
             ->set('password_confirmation', 'different')
             ->call('save')
-            ->assertHasErrors(['name', 'email', 'role', 'password']);
+            ->assertHasErrors(['name', 'email', 'roles.0', 'password']);
 
         $this->assertSame(2, User::count());
     }
@@ -120,31 +120,31 @@ class UserManagementTest extends TestCase
     public function test_admin_can_change_another_users_role(): void
     {
         $this->actingAs(User::factory()->admin()->create());
-        $user = User::factory()->sales()->create();
+        $user = User::factory()->operator()->create();
         $originalPassword = $user->password;
 
         Livewire::test(Form::class, ['user' => $user])
-            ->assertSet('role', 'sales')
-            ->set('role', 'manager')
+            ->assertSet('roles', ['operator'])
+            ->set('roles', ['manager', 'operator'])
             ->call('save')
             ->assertHasNoErrors();
 
         $user->refresh();
-        $this->assertSame(UserRole::Manager, $user->role);
+        $this->assertEqualsCanonicalizing([UserRole::Manager, UserRole::Operator], $user->roles());
         $this->assertSame($originalPassword, $user->password, 'Blank password must not change the password.');
     }
 
-    public function test_admin_cannot_change_own_role(): void
+    public function test_admin_cannot_change_own_roles(): void
     {
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin);
 
         Livewire::test(Form::class, ['user' => $admin])
-            ->set('role', 'sales')
+            ->set('roles', ['operator'])
             ->call('save')
             ->assertForbidden();
 
-        $this->assertSame(UserRole::Admin, $admin->fresh()->role);
+        $this->assertSame([UserRole::Admin], $admin->fresh()->roles());
     }
 
     public function test_admin_can_edit_own_name_without_touching_role(): void
@@ -190,8 +190,8 @@ class UserManagementTest extends TestCase
     {
         return [
             'manager' => [UserRole::Manager],
-            'sales' => [UserRole::Sales],
-            'finance' => [UserRole::Finance],
+            'sales' => [UserRole::Operator],
+            'finance' => [UserRole::Financist],
         ];
     }
 }

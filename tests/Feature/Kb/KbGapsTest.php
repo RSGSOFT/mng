@@ -24,7 +24,7 @@ class KbGapsTest extends TestCase
         $gap = KbGap::query()->create(['question' => 'Do you deliver to Nukus?', 'locale' => 'en']);
         $page = Livewire::actingAs(User::factory()->manager()->create())->test(KbGaps::class);
 
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
 
         $this->get(route('assistant.gaps'))->assertForbidden();
         Livewire::test(KbGaps::class)->assertForbidden();

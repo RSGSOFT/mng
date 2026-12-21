@@ -61,7 +61,7 @@ class DalionSettingsScreenTest extends TestCase
 
     public function test_nobody_but_an_administrator_opens_the_page(): void
     {
-        foreach ([User::factory()->manager()->create(), User::factory()->stockManager()->create()] as $user) {
+        foreach ([User::factory()->manager()->create(), User::factory()->warehouseOperator()->create()] as $user) {
             $this->actingAs($user)->get(route('settings.dalion'))->assertForbidden();
             Livewire::actingAs($user)->test(Dalion::class)->assertForbidden();
             $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertDontSee(__('nav.settings_dalion'));

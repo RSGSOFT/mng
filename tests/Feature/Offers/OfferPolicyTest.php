@@ -2,12 +2,11 @@
 
 namespace Tests\Feature\Offers;
 
-use App\Enums\DepartmentRole;
 use App\Enums\OfferStatus;
+use App\Enums\UserRole;
 use App\Livewire\Offers\Builder;
 use App\Livewire\Offers\Index;
 use App\Livewire\Offers\Show;
-use App\Models\Customer;
 use App\Models\Offer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,20 +33,20 @@ class OfferPolicyTest extends TestCase
     }
 
     #[DataProvider('offerRoutes')]
-    public function test_a_sales_rep_cannot_open_another_reps_offer(string $route): void
+    public function test_a_person_without_offer_rights_cannot_open_an_offer(string $route): void
     {
-        $owner = User::factory()->sales()->create();
-        $intruder = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
+        $intruder = User::factory()->cashier()->create();
         $offer = $this->draftOffer($owner);
 
         $this->actingAs($intruder)->get(route($route, $offer))->assertForbidden();
         $this->actingAs($owner)->get(route($route, $offer))->assertOk();
     }
 
-    public function test_livewire_actions_on_a_foreign_offer_are_refused(): void
+    public function test_livewire_actions_are_refused_without_the_right(): void
     {
-        $owner = User::factory()->sales()->create();
-        $intruder = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
+        $intruder = User::factory()->cashier()->create();
         ['offer' => $offer, 'lines' => $lines] = $this->fixtureOffer($owner);
 
         Livewire::actingAs($intruder)->test(Show::class, ['offer' => $offer])->assertForbidden();
@@ -66,50 +65,35 @@ class OfferPolicyTest extends TestCase
         $this->assertSame(OfferStatus::Draft, $offer->fresh()->status);
     }
 
-    public function test_index_lists_only_visible_offers(): void
+    public function test_operators_see_and_edit_every_offer(): void
     {
-        $rep = User::factory()->sales()->create();
-        $other = User::factory()->sales()->create();
-        $mine = $this->draftOffer($rep);
-        $foreign = $this->draftOffer($other);
-        $ownCustomer = Customer::factory()->ownedBy($rep)->create();
-        $linked = $this->draftOffer($other, $ownCustomer);
+        $operator = User::factory()->operator()->create();
+        $mine = $this->draftOffer($operator);
+        $theirs = $this->draftOffer(User::factory()->operator()->create());
 
-        Livewire::actingAs($rep)->test(Index::class)
-            ->assertSee($mine->number)
-            ->assertSee($linked->number)
-            ->assertDontSee($foreign->number);
-
-        $this->assertTrue($rep->can('view', $linked), 'Sales see offers of customers they own (linked).');
-        $this->assertFalse($rep->can('update', $linked), 'Seeing is not editing.');
+        Livewire::actingAs($operator)->test(Index::class)->assertSee($mine->number)->assertSee($theirs->number);
+        $this->assertTrue($operator->can('view', $theirs));
+        $this->assertTrue($operator->can('update', $theirs));
     }
 
-    public function test_department_head_sees_and_manages_the_department(): void
+    public function test_finance_and_admin_read_only_and_the_manager_does_everything(): void
     {
-        $head = User::factory()->sales()->inDepartment('sales', DepartmentRole::Head)->create();
-        $member = User::factory()->sales()->inDepartment('sales')->create();
-        $outsider = User::factory()->sales()->create();
-        $offer = $this->draftOffer($member);
-        $outside = $this->draftOffer($outsider);
-
-        $this->assertTrue($head->can('view', $offer));
-        $this->assertTrue($head->can('update', $offer));
-        $this->assertFalse($head->can('view', $outside));
-    }
-
-    public function test_finance_reads_only_manager_and_admin_everything(): void
-    {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
 
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         $this->assertTrue($finance->can('view', $offer));
         $this->assertTrue($finance->can('print', $offer));
         $this->assertFalse($finance->can('update', $offer));
         $this->assertFalse($finance->can('create', Offer::class));
 
-        // Spec 03 section 26: the admin has all rights.
-        foreach ([User::factory()->manager()->create(), User::factory()->admin()->create()] as $user) {
+        $admin = User::factory()->admin()->create();
+        $this->assertTrue($admin->can('view', $offer));
+        $this->assertFalse($admin->can('update', $offer));
+        $this->assertFalse($admin->can('cancel', $offer));
+        $this->assertFalse($admin->can('create', Offer::class));
+
+        foreach ([User::factory()->manager()->create(), User::factory()->roles(UserRole::Admin, UserRole::Manager)->create()] as $user) {
             $this->assertTrue($user->can('view', $offer));
             $this->assertTrue($user->can('update', $offer));
             $this->assertTrue($user->can('cancel', $offer));
@@ -119,7 +103,7 @@ class OfferPolicyTest extends TestCase
 
     public function test_withdrawing_a_sent_offer_needs_a_manager(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = Offer::factory()->ownedBy($rep)->status(OfferStatus::Sent)->create();
 
         $this->assertFalse($rep->can('cancel', $offer));
@@ -130,7 +114,7 @@ class OfferPolicyTest extends TestCase
 
     public function test_staff_without_offer_rights_cannot_open_offers(): void
     {
-        $logistics = User::factory()->staff()->inDepartment('logistics')->create();
+        $logistics = User::factory()->exportManager()->create();
 
         $this->actingAs($logistics)->get(route('offers.index'))->assertForbidden();
     }

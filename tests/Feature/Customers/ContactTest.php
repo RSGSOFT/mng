@@ -25,7 +25,7 @@ class ContactTest extends TestCase
     {
         parent::setUp();
 
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->customer = Customer::factory()->ownedBy($this->rep)->create();
         $this->actingAs($this->rep);
     }
@@ -73,10 +73,10 @@ class ContactTest extends TestCase
     }
 
     /** AC-1.6 (contacts via the parent) */
-    public function test_other_sales_rep_cannot_manage_contacts(): void
+    public function test_people_who_only_view_customers_cannot_manage_contacts(): void
     {
         $contact = Contact::factory()->for($this->customer)->create();
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->financist()->create());
 
         Livewire::test(Show::class, ['customer' => $this->customer])->call('newContact')->assertForbidden();
         Livewire::test(Show::class, ['customer' => $this->customer])->call('archiveContact', $contact->id)->assertForbidden();

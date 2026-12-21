@@ -27,33 +27,34 @@ class EnsureAdminCommandTest extends TestCase
         $this->artisan('crm:admin')->expectsOutputToContain('Administrator created: #1 Root Admin <root@example.com>')->assertExitCode(0);
 
         $user = User::query()->findOrFail(1);
-        $this->assertSame([UserRole::Admin, true, 'root@example.com'], [$user->role, $user->is_active, $user->email]);
+        $this->assertSame([[UserRole::Admin], true, 'root@example.com'], [$user->roles(), $user->is_active, $user->email]);
         $this->assertTrue(Hash::check('S3cret-pass', $user->password));
         $this->assertNotNull($user->email_verified_at);
     }
 
     public function test_an_existing_user_with_the_email_gets_the_password_reset_and_admin_access_back(): void
     {
-        $user = User::factory()->sales()->create(['email' => 'root@example.com', 'is_active' => false, 'password' => 'old-password']);
+        $user = User::factory()->operator()->create(['email' => 'root@example.com', 'is_active' => false, 'password' => 'old-password']);
         $this->configure('Root@Example.com');
 
         $this->artisan('crm:admin')->expectsOutputToContain('Password reset for #'.$user->id)->assertExitCode(0);
 
         $user->refresh();
         $this->assertTrue(Hash::check('S3cret-pass', $user->password));
-        $this->assertSame([UserRole::Admin, true], [$user->role, $user->is_active]);
+        $this->assertEqualsCanonicalizing([UserRole::Admin, UserRole::Operator], $user->roles(), 'The other roles stay.');
+        $this->assertTrue($user->is_active);
         $this->assertSame(1, User::query()->count());
     }
 
     public function test_id_one_belonging_to_someone_else_is_never_overwritten(): void
     {
-        $other = User::factory()->sales()->create(['id' => 1, 'email' => 'someone@example.com']);
+        $other = User::factory()->operator()->create(['id' => 1, 'email' => 'someone@example.com']);
         $this->configure();
 
         $this->artisan('crm:admin')->expectsOutputToContain('User id 1 already belongs to someone else')->assertExitCode(0);
 
         $this->assertSame('someone@example.com', $other->fresh()->email);
-        $this->assertSame(UserRole::Admin, User::query()->where('email', 'root@example.com')->sole()->role);
+        $this->assertSame([UserRole::Admin], User::query()->where('email', 'root@example.com')->sole()->roles());
     }
 
     public function test_it_refuses_without_a_valid_email_or_password(): void

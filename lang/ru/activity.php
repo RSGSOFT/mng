@@ -173,6 +173,7 @@ return [
         'phone' => 'Телефон',
         'position' => 'Должность',
         'role' => 'Роль',
+        'roles' => 'Роли',
         'type' => 'Тип',
         'is_active' => 'Активен',
         'deactivated_at' => 'Дата деактивации',

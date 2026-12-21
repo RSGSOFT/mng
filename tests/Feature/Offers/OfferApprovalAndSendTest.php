@@ -7,10 +7,10 @@ use App\Actions\Offers\SendOffer;
 use App\Actions\Offers\SubmitOfferForApproval;
 use App\Actions\Offers\UpdateOfferLine;
 use App\Enums\ApprovalStatus;
-use App\Enums\DepartmentRole;
 use App\Enums\OfferStatus;
 use App\Enums\OptionGroupKind;
 use App\Enums\SelectionChannel;
+use App\Enums\UserRole;
 use App\Livewire\Offers\Show;
 use App\Models\OfferVersion;
 use App\Models\User;
@@ -36,18 +36,18 @@ class OfferApprovalAndSendTest extends TestCase
     {
         $rules = app(DiscountRules::class);
 
-        $this->assertSame(500, $rules->limitFor(User::factory()->sales()->create()));
-        $this->assertSame(1000, $rules->limitFor(User::factory()->sales()->inDepartment('sales', DepartmentRole::Head)->create()));
+        $this->assertSame(500, $rules->limitFor(User::factory()->operator()->create()));
         $this->assertSame(2500, $rules->limitFor(User::factory()->manager()->create()));
-        $this->assertSame(10000, $rules->limitFor(User::factory()->staff()->inDepartment('management', DepartmentRole::Head)->create()));
-        $this->assertSame(10000, $rules->limitFor(User::factory()->admin()->create()), 'Admin has all rights (Spec 03 section 26).');
+        $this->assertSame(10000, $rules->limitFor(User::factory()->director()->create()));
+        $this->assertSame(0, $rules->limitFor(User::factory()->admin()->create()), 'An administrator gives no discounts.');
+        $this->assertSame(10000, $rules->limitFor(User::factory()->roles(UserRole::Operator, UserRole::Director)->create()), 'The widest limit of all roles.');
     }
 
     /** AC-10, AC-12 */
     public function test_a_non_recommended_option_above_the_limit_requires_approval_by_someone_else(): void
     {
-        $rep = User::factory()->sales()->inDepartment('sales')->create();
-        $head = User::factory()->sales()->inDepartment('sales', DepartmentRole::Head)->create();
+        $rep = User::factory()->operator()->create();
+        $head = User::factory()->manager()->create();
         ['offer' => $offer, 'lines' => $lines] = $this->fixtureOffer($rep);
 
         app(UpdateOfferLine::class)->handle($lines['C'], $rep, ['discount_bp' => 800]);
@@ -71,8 +71,8 @@ class OfferApprovalAndSendTest extends TestCase
         $this->assertSame('2C', $approval->reasons[0]['label'], 'Block 2 (the alternative group), option C.');
 
         $this->assertFalse($rep->can('approve', $offer), 'Nobody approves their own offer.');
-        $this->assertTrue(User::factory()->admin()->create()->can('approve', $offer), 'Admin has all rights (Spec 03 section 26).');
-        $this->assertFalse(User::factory()->finance()->create()->can('approve', $offer));
+        $this->assertFalse(User::factory()->admin()->create()->can('approve', $offer), 'An administrator needs a business role to approve.');
+        $this->assertFalse(User::factory()->financist()->create()->can('approve', $offer));
         $this->assertTrue($head->can('approve', $offer));
 
         app(DecideOfferApproval::class)->approve($offer, $head, 'ok');
@@ -84,23 +84,23 @@ class OfferApprovalAndSendTest extends TestCase
         $this->assertSame(OfferStatus::Sent, $offer->fresh()->status);
     }
 
-    public function test_a_head_cannot_approve_above_their_own_limit(): void
+    public function test_nobody_approves_above_their_own_limit(): void
     {
-        $rep = User::factory()->sales()->inDepartment('sales')->create();
-        $head = User::factory()->sales()->inDepartment('sales', DepartmentRole::Head)->create();
+        $rep = User::factory()->operator()->create();
         $manager = User::factory()->manager()->create();
+        $director = User::factory()->director()->create();
         ['offer' => $offer, 'lines' => $lines] = $this->fixtureOffer($rep);
-        app(UpdateOfferLine::class)->handle($lines['fixed'], $rep, ['discount_bp' => 1500]);
+        app(UpdateOfferLine::class)->handle($lines['fixed'], $rep, ['discount_bp' => 3000]);
         app(SubmitOfferForApproval::class)->handle($offer->refresh(), $rep);
 
-        $this->assertFalse($head->can('approve', $offer->refresh()));
-        $this->assertTrue($manager->can('approve', $offer));
+        $this->assertFalse($manager->can('approve', $offer->refresh()));
+        $this->assertTrue($director->can('approve', $offer));
     }
 
     /** AC-11 */
     public function test_editing_an_approved_offer_returns_it_to_draft_and_invalidates_the_approval(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $manager = User::factory()->manager()->create();
         ['offer' => $offer, 'lines' => $lines] = $this->fixtureOffer($rep);
         app(UpdateOfferLine::class)->handle($lines['A'], $rep, ['discount_bp' => 700]);
@@ -119,7 +119,7 @@ class OfferApprovalAndSendTest extends TestCase
 
     public function test_return_needs_a_comment_and_goes_back_to_draft(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $manager = User::factory()->manager()->create();
         ['offer' => $offer, 'lines' => $lines] = $this->fixtureOffer($rep);
         app(UpdateOfferLine::class)->handle($lines['A'], $rep, ['discount_bp' => 700]);
@@ -143,7 +143,7 @@ class OfferApprovalAndSendTest extends TestCase
         $delivery->shouldReceive('deliver')->once();
         $this->app->instance(OfferDelivery::class, $delivery);
 
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         ['offer' => $offer] = $this->fixtureOffer($rep);
 
         Livewire::actingAs($rep)->test(Show::class, ['offer' => $offer])
@@ -171,7 +171,7 @@ class OfferApprovalAndSendTest extends TestCase
     /** V1 / V2 blockers stop submit and send. */
     public function test_invalid_offers_cannot_be_sent(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $group = $this->addGroup($offer, OptionGroupKind::Alternative);
         $this->addLine($offer, $this->pricedItem('10.00'), '1', $group);

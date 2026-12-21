@@ -22,7 +22,7 @@ class CustomerCreateMenuTest extends TestCase
 
     public function test_menu_shows_only_allowed_actions_with_prefill_links(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->create(['owner_id' => $rep->id]);
 
         Livewire::actingAs($rep)->test(Show::class, ['customer' => $customer])
@@ -39,8 +39,8 @@ class CustomerCreateMenuTest extends TestCase
             ->assertDontSeeHtml('data-create="order"')
             ->assertDontSeeHtml('data-create="offer"');
 
-        $otherRep = User::factory()->sales()->create();
-        Livewire::actingAs($otherRep)->test(Show::class, ['customer' => $customer])->assertDontSeeHtml('data-create="order"');
+        $otherOperator = User::factory()->operator()->create();
+        Livewire::actingAs($otherOperator)->test(Show::class, ['customer' => $customer])->assertSeeHtml('data-create="order"');
 
         $customer->delete();
         Livewire::actingAs($rep)->test(Show::class, ['customer' => Customer::withTrashed()->find($customer->id)])->assertDontSeeHtml('data-create-menu');
@@ -48,7 +48,7 @@ class CustomerCreateMenuTest extends TestCase
 
     public function test_forms_are_prefilled_from_the_query_string(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->create(['owner_id' => $rep->id, 'name' => 'Fergana Textile']);
 
         Livewire::withQueryParams(['customer' => (string) $customer->id])->actingAs($rep)->test(OrderCreate::class)
@@ -59,16 +59,11 @@ class CustomerCreateMenuTest extends TestCase
             ->assertSet('customerId', (string) $customer->id);
     }
 
-    public function test_invalid_or_foreign_ids_are_ignored(): void
+    public function test_invalid_ids_are_ignored(): void
     {
-        $outsider = User::factory()->staff()->create();
-        $outsider->forceFill(['role' => 'sales'])->save();
-        $limited = User::factory()->staff()->inDepartment('support')->create();
-        $customer = Customer::factory()->create(['owner_id' => User::factory()->sales()->create()->id]);
+        $operator = User::factory()->operator()->create();
 
-        // A support specialist only sees the department's customers: the foreign prefill is dropped.
-        Livewire::withQueryParams(['customer' => (string) $customer->id])->actingAs($limited)->test(LeadForm::class)->assertSet('customerId', null);
-        Livewire::withQueryParams(['customer' => '999999'])->actingAs($outsider)->test(OrderCreate::class)->assertSet('customerId', '');
-        Livewire::withQueryParams(['customer' => 'abc'])->actingAs($outsider)->test(LeadForm::class)->assertSet('customerId', null);
+        Livewire::withQueryParams(['customer' => '999999'])->actingAs($operator)->test(OrderCreate::class)->assertSet('customerId', '');
+        Livewire::withQueryParams(['customer' => 'abc'])->actingAs($operator)->test(LeadForm::class)->assertSet('customerId', null);
     }
 }

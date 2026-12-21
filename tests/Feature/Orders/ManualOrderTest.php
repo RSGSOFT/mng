@@ -45,7 +45,7 @@ class ManualOrderTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->warehouse = Warehouse::factory()->create(['is_active' => true]);
         $this->customer = Customer::factory()->create(['owner_id' => $this->rep->id]);
         $this->item = $this->pricedItem('1000.00', ['name' => 'Pump']);
@@ -125,11 +125,10 @@ class ManualOrderTest extends TestCase
         $cheap = $this->pricedItem('100.00', ['name' => 'Cable', 'purchase_price_minor' => 50_000, 'purchase_currency' => 'UZS']);
         $refused(['lines' => [['item_id' => $cheap->id, 'quantity' => '1']]], 'below_cost');
         $refused(['delivery_address' => ''], 'address_required');
-        $refused([], 'create_forbidden', User::factory()->sales()->create());
+        $refused([], 'create_forbidden', User::factory()->accountant()->create());
 
-        // Spec 03 section 26: the admin has all rights.
-        $this->assertTrue(User::factory()->admin()->create()->can('create', Order::class));
-        $this->actingAs(User::factory()->admin()->create())->get(route('orders.create'))->assertOk();
+        $this->assertFalse(User::factory()->admin()->create()->can('create', Order::class));
+        $this->actingAs(User::factory()->admin()->create())->get(route('orders.create'))->assertForbidden();
     }
 
     public function test_framework_agreement_is_linked_unless_a_new_agreement_is_chosen(): void
@@ -156,7 +155,7 @@ class ManualOrderTest extends TestCase
         $delivery->forceFill(['packed_at' => now()])->save();
 
         try {
-            app(PostDeliveryNote::class)->handle($delivery, User::factory()->stockManager()->create());
+            app(PostDeliveryNote::class)->handle($delivery, User::factory()->warehouseOperator()->create());
             $this->fail('Pick-up details are required.');
         } catch (StockActionException $exception) {
             $this->assertSame('pickup_details_required', $exception->key);

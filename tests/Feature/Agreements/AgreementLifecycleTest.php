@@ -52,7 +52,7 @@ class AgreementLifecycleTest extends TestCase
         $this->setUpCompany();
         $this->seedAgreementTemplates();
         $accountant = User::factory()->accountant()->create();
-        $customer = $this->agreementReadyCustomer(User::factory()->sales()->create());
+        $customer = $this->agreementReadyCustomer(User::factory()->operator()->create());
         $this->travelTo(CarbonImmutable::parse('2026-10-18 10:00', 'Asia/Tashkent'));
         $old = Agreement::factory()->status(AgreementStatus::Active)->create([
             'customer_id' => $customer->id, 'template_id' => AgreementTemplate::query()->where('code', 'framework-standard')->value('id'),
@@ -87,7 +87,7 @@ class AgreementLifecycleTest extends TestCase
     /** BR-AG.3 + AC-18 */
     public function test_framework_link_satisfies_the_requirement_and_blocks_termination_while_orders_are_open(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         $framework = Agreement::factory()->status(AgreementStatus::Active)->create(['customer_id' => $order->customer_id, 'notice_days' => 30]);
         $order->forceFill(['hold_reasons' => [['reason' => 'agreement_unsigned', 'set_at' => now()->toIso8601String(), 'overridden_at' => null, 'overridden_by' => null, 'override_reason' => null]], 'on_hold' => true])->save();
@@ -97,7 +97,7 @@ class AgreementLifecycleTest extends TestCase
         $this->assertTrue($order->hasBindingAgreement());
         $this->assertNotContains(HoldReason::AgreementUnsigned, $order->activeHolds());
 
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
 
         try {
             app(TerminateAgreement::class)->handle($framework, $finance, now()->addDays(40)->toDateString(), 'customer_request', 'Moving to tenders');

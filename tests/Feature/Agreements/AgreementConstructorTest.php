@@ -52,7 +52,7 @@ class AgreementConstructorTest extends TestCase
         $this->seedAgreementTemplates();
         $this->seedBlockLibrary();
         $this->accountant = User::factory()->accountant()->create();
-        $this->customer = $this->agreementReadyCustomer(User::factory()->sales()->create());
+        $this->customer = $this->agreementReadyCustomer(User::factory()->operator()->create());
         $this->template = $this->blockTemplate(AgreementKind::Framework);
     }
 
@@ -342,7 +342,7 @@ class AgreementConstructorTest extends TestCase
         $this->blocks()->edit($agreement, $this->accountant, 'delivery', 'ПОСТАВКА', 'Доставка до двери.');
 
         app(ReviewAgreement::class)->submit($agreement, $this->accountant);
-        app(ReviewAgreement::class)->approve($agreement, User::factory()->finance()->create());
+        app(ReviewAgreement::class)->approve($agreement, User::factory()->financist()->create());
         app(SendAgreement::class)->handle($agreement->fresh(), $this->accountant, [AgreementChannel::Print]);
 
         $stored = $agreement->fresh()->renderedHtml('ru');

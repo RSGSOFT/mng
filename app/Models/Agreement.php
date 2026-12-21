@@ -199,7 +199,6 @@ class Agreement extends Model implements HasDocumentLanguage
     {
         $owners = match (PermissionMap::scopeFor($user, 'agreements.view')) {
             DataScope::All => null,
-            DataScope::Department => [$user->id, ...PermissionMap::colleagueIds($user)],
             DataScope::Own, DataScope::Linked => [$user->id],
             null => [],
         };

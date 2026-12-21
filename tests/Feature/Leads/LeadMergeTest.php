@@ -31,7 +31,7 @@ class LeadMergeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
     }
 
     public function test_merge_moves_everything_to_the_target_and_closes_the_source_as_duplicate(): void
@@ -98,15 +98,16 @@ class LeadMergeTest extends TestCase
         $this->assertSame($customer->id, $target->fresh()->customer_id);
     }
 
-    public function test_only_open_leads_the_user_manages_can_be_merged(): void
+    public function test_only_open_leads_can_be_merged_and_only_with_the_right(): void
     {
         $mine = Lead::factory()->ownedBy($this->rep)->create();
-        $foreign = Lead::factory()->create();
+        $other = Lead::factory()->create();
         $closed = Lead::factory()->ownedBy($this->rep)->create(['status' => LeadStatus::Lost, 'closed_at' => now()]);
+        $cashier = User::factory()->cashier()->create();
 
-        foreach ([[$mine, $foreign], [$mine, $closed], [$closed, $mine]] as [$source, $target]) {
+        foreach ([[$mine, $other, $cashier], [$mine, $closed, $this->rep], [$closed, $mine, $this->rep]] as [$source, $target, $user]) {
             try {
-                app(MergeLeads::class)->handle($source, $target, $this->rep);
+                app(MergeLeads::class)->handle($source, $target, $user);
                 $this->fail('Expected a refusal.');
             } catch (LeadActionException $exception) {
                 $this->assertSame('merge_forbidden', $exception->key);
@@ -132,12 +133,11 @@ class LeadMergeTest extends TestCase
         $this->assertSame($target->id, $source->fresh()->merged_into_id);
     }
 
-    public function test_the_merge_button_is_hidden_for_closed_and_foreign_leads(): void
+    public function test_the_merge_button_is_hidden_for_closed_leads(): void
     {
         $closed = Lead::factory()->ownedBy($this->rep)->create(['status' => LeadStatus::Lost, 'closed_at' => now()]);
-        $foreign = Lead::factory()->create();
 
         Livewire::actingAs($this->rep)->test(Show::class, ['lead' => $closed])->assertDontSeeHtml('data-action="merge"');
-        $this->assertFalse($this->rep->can('merge', $foreign));
+        $this->assertTrue($this->rep->can('merge', Lead::factory()->create()), 'Operators work on every open lead.');
     }
 }

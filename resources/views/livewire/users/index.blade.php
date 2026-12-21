@@ -59,7 +59,7 @@
                     <tr>
                         <th scope="col" class="px-4 py-3">{{ __('common.name') }}</th>
                         <th scope="col" class="px-4 py-3">{{ __('common.email') }}</th>
-                        <th scope="col" class="px-4 py-3">{{ __('users.role') }}</th>
+                        <th scope="col" class="px-4 py-3">{{ __('users.roles_label') }}</th>
                         <th scope="col" class="hidden px-4 py-3 lg:table-cell">{{ __('users.department') }}</th>
                         <th scope="col" class="px-4 py-3">{{ __('common.status') }}</th>
                         <th scope="col" class="px-4 py-3 text-right"><span class="sr-only">{{ __('common.actions') }}</span></th>
@@ -77,11 +77,17 @@
                             <td class="px-4 py-3 whitespace-nowrap text-muted">{{ $user->email }}</td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 @if ($user->isInternal())
-                                    <span @class([
-                                        'inline-flex rounded-full px-2 py-0.5 text-xs font-semibold',
-                                        'bg-brand-600 text-white' => $user->isAdmin(),
-                                        'bg-neutral-200 text-ink' => ! $user->isAdmin(),
-                                    ])>{{ $user->role?->label() }}</span>
+                                    <div class="flex max-w-72 flex-wrap gap-1">
+                                        @forelse ($user->roles() as $held)
+                                            <span @class([
+                                                'inline-flex rounded-full px-2 py-0.5 text-xs font-semibold',
+                                                'bg-brand-600 text-white' => $held === \App\Enums\UserRole::Admin,
+                                                'bg-neutral-200 text-ink' => $held !== \App\Enums\UserRole::Admin,
+                                            ])>{{ $held->label() }}</span>
+                                        @empty
+                                            <x-badge tone="outline">{{ __('users.no_roles') }}</x-badge>
+                                        @endforelse
+                                    </div>
                                 @else
                                     <x-badge tone="outline">{{ $user->type->label() }}</x-badge>
                                 @endif

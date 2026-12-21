@@ -4,7 +4,6 @@ namespace Tests\Feature\Service;
 
 use App\Actions\Service\ManageServiceTicket;
 use App\Enums\AssetSource;
-use App\Enums\DepartmentRole;
 use App\Livewire\Service\Assets;
 use App\Livewire\Service\AssetShow;
 use App\Livewire\Service\Tickets;
@@ -39,19 +38,19 @@ class SalesServiceAccessTest extends TestCase
         return [$asset, $ticket];
     }
 
-    public function test_sales_see_only_their_customers_tickets_and_equipment_without_manage_actions(): void
+    public function test_operators_see_every_ticket_and_equipment_without_manage_actions(): void
     {
-        $rep = User::factory()->sales()->create(['name' => 'Rep A']);
-        $other = User::factory()->sales()->create(['name' => 'Rep B']);
+        $rep = User::factory()->operator()->create(['name' => 'Rep A']);
+        $other = User::factory()->operator()->create(['name' => 'Rep B']);
         [$ownAsset, $ownTicket] = $this->ticketFor($rep, 'SRV-001');
         [$foreignAsset, $foreignTicket] = $this->ticketFor($other, 'SRV-002');
 
-        Livewire::actingAs($rep)->test(Tickets::class)->set('queue', 'all')->assertSee($ownTicket->number)->assertDontSee($foreignTicket->number);
-        Livewire::actingAs($rep)->test(Assets::class)->assertSee('SRV-001')->assertDontSee('SRV-002');
+        Livewire::actingAs($rep)->test(Tickets::class)->set('queue', 'all')->assertSee($ownTicket->number)->assertSee($foreignTicket->number);
+        Livewire::actingAs($rep)->test(Assets::class)->assertSee('SRV-001')->assertSee('SRV-002');
 
         $this->actingAs($rep)->get(route('service.tickets.show', $ownTicket))->assertOk();
-        $this->actingAs($rep)->get(route('service.tickets.show', $foreignTicket))->assertForbidden();
-        $this->actingAs($rep)->get(route('service.assets.show', $foreignAsset))->assertForbidden();
+        $this->actingAs($rep)->get(route('service.tickets.show', $foreignTicket))->assertOk();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('service.assets.show', $foreignAsset))->assertForbidden();
 
         Livewire::actingAs($rep)->test(TicketShow::class, ['ticket' => $ownTicket])
             ->assertViewHas('canManage', false)
@@ -60,21 +59,16 @@ class SalesServiceAccessTest extends TestCase
         $this->assertFalse($rep->can('manage', $ownTicket));
     }
 
-    public function test_sales_head_sees_the_department_and_admin_works_on_all(): void
+    public function test_the_manager_works_on_all_tickets_and_the_admin_only_looks(): void
     {
-        $head = User::factory()->staff()->inDepartment('sales', DepartmentRole::Head)->create();
-        $member = User::factory()->staff()->inDepartment('sales')->create();
-        $outsider = User::factory()->sales()->create();
-        [, $memberTicket] = $this->ticketFor($member, 'SRV-101');
-        [, $outsiderTicket] = $this->ticketFor($outsider, 'SRV-102');
+        $member = User::factory()->operator()->create();
+        [, $ticket] = $this->ticketFor($member, 'SRV-101');
 
-        Livewire::actingAs($head)->test(Tickets::class)->set('queue', 'all')->assertSee($memberTicket->number)->assertDontSee($outsiderTicket->number);
-        $this->assertTrue($head->can('view', $memberTicket));
-        $this->assertFalse($head->can('view', $outsiderTicket));
+        $this->assertTrue(User::factory()->manager()->create()->can('manage', $ticket));
 
         $admin = User::factory()->admin()->create();
-        Livewire::actingAs($admin)->test(Tickets::class)->set('queue', 'all')->assertSee($memberTicket->number)->assertSee($outsiderTicket->number);
-        $this->assertTrue($admin->can('manage', $memberTicket), 'Admin has all rights (Spec 03 section 26).');
+        Livewire::actingAs($admin)->test(Tickets::class)->set('queue', 'all')->assertSee($ticket->number);
+        $this->assertFalse($admin->can('manage', $ticket));
         $this->actingAs($member)->get(route('dashboard'))->assertOk()->assertDontSee(__('dashboard.tiles.service_overdue'));
     }
 }

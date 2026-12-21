@@ -38,7 +38,7 @@ class NotificationCenterTest extends TestCase
 
     public function test_preferences_defaults_saving_and_telegram_availability(): void
     {
-        $user = User::factory()->sales()->create();
+        $user = User::factory()->operator()->create();
         $preferences = app(NotificationPreferences::class);
 
         $this->assertSame(['database', 'mail'], $preferences->channels($user, NotificationEvent::ApprovalRequested));
@@ -60,7 +60,7 @@ class NotificationCenterTest extends TestCase
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => []])]);
         Setting::putMany(['telegram.enabled' => '1', 'telegram.bot_token' => Crypt::encryptString('123:'.str_repeat('A', 35))]);
 
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $manager = User::factory()->manager()->create();
         TelegramLink::query()->create(['user_id' => $manager->id, 'chat_id' => 777, 'telegram_user_id' => 777, 'linked_at' => now(), 'verified_at' => now()]);
         $offer = $this->draftOffer($rep);
@@ -77,7 +77,7 @@ class NotificationCenterTest extends TestCase
     public function test_payment_received_and_deadline_scan_once(): void
     {
         Notification::fake();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $accountant = User::factory()->accountant()->create();
         $order = $this->simpleOrder($rep, '1');
         app(ConfirmOrder::class)->handle($order, $rep, true);
@@ -96,7 +96,7 @@ class NotificationCenterTest extends TestCase
     public function test_offer_expiring_window_follows_the_business_date_in_tashkent(): void
     {
         Notification::fake();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         // 20:30 UTC on 10 March is 01:30 on 11 March in Tashkent.
         $this->travelTo(CarbonImmutable::parse('2026-03-10 20:30:00', 'UTC'));
         $inWindow = $this->draftOffer($rep);

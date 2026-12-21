@@ -38,7 +38,7 @@ class LeadCaptureTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
     }
 
     public function test_identifiers_and_score(): void
@@ -103,7 +103,7 @@ class LeadCaptureTest extends TestCase
     public function test_picking_a_customer_prefills_and_shows_context(): void
     {
         $manager = User::factory()->manager()->create();
-        $owner = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($owner)->create(['name' => 'Qarshi Neft', 'tax_id' => '301999888', 'sale_type' => SaleType::Retail, 'preferred_locale' => 'ru', 'currency' => 'UZS']);
         $contact = Contact::factory()->create(['partner_id' => $customer->id, 'is_primary' => true]);
 
@@ -123,7 +123,7 @@ class LeadCaptureTest extends TestCase
 
     public function test_only_assigners_may_set_another_owner(): void
     {
-        $colleague = User::factory()->sales()->create();
+        $colleague = User::factory()->operator()->create();
 
         Livewire::actingAs($this->rep)->test(Form::class)
             ->set('company_name', 'ACME')->set('contact_phone', '901234567')

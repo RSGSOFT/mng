@@ -199,7 +199,7 @@ class Payment extends Model
             return;
         }
 
-        $owners = $scope === DataScope::Department ? [$user->id, ...PermissionMap::colleagueIds($user)] : [$user->id];
+        $owners = [$user->id];
 
         $query->where(fn (Builder $visible) => $visible
             ->whereIn($query->qualifyColumn('id'), PaymentAllocation::query()->select('payment_id')->whereIn('order_id', Order::query()->select('id')->whereIn('owner_id', $owners)))

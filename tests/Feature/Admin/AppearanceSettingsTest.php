@@ -41,7 +41,7 @@ class AppearanceSettingsTest extends TestCase
 
     public function test_settings_link_is_only_shown_to_admins(): void
     {
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('dashboard'))
             ->assertDontSee(route('settings.appearance'));
 
@@ -143,7 +143,7 @@ class AppearanceSettingsTest extends TestCase
         Setting::factory()->themeColor(ThemeColor::Primary, '#1d4ed8')->create();
         Setting::factory()->themeColor(ThemeColor::Sidebar, '#c0c4cc')->create();
 
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('--color-brand-600:#1d4ed8', false)
@@ -318,8 +318,8 @@ class AppearanceSettingsTest extends TestCase
     {
         return [
             'manager' => [UserRole::Manager],
-            'sales' => [UserRole::Sales],
-            'finance' => [UserRole::Finance],
+            'sales' => [UserRole::Operator],
+            'finance' => [UserRole::Financist],
         ];
     }
 }

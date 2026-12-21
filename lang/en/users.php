@@ -10,6 +10,9 @@ return [
 
     'search_placeholder' => 'Search name or email',
     'role' => 'Role',
+    'roles_label' => 'Roles',
+    'roles_hint' => 'One person may hold several roles and then has the rights of all of them. Without a role the person can do nothing yet.',
+    'no_roles' => 'No role yet',
     'all_roles' => 'All roles',
     'you' => 'you',
     'empty' => 'No users match your filters.',
@@ -19,7 +22,7 @@ return [
     'deactivate_confirm' => 'Deactivate :name? They will be signed out and unable to log in.',
 
     'password_optional' => 'New password (optional)',
-    'cannot_change_own_role' => 'You cannot change your own role.',
+    'cannot_change_own_role' => 'You cannot change your own roles.',
     'create' => 'Create user',
     'save_changes' => 'Save changes',
 
@@ -39,19 +42,22 @@ return [
     'department_role' => 'Role in department',
     'no_department' => 'No department',
     'other_departments' => 'Also member of',
-    'staff_hint' => 'Staff have no global rights: everything comes from their department memberships.',
-    'staff_needs_department' => 'A staff user needs a primary department, otherwise they have no rights at all.',
     'portal_hint' => 'Portal users sign in through the customer portal with one-time codes; they have no role or password here.',
 
     'roles' => [
         'admin' => 'Admin',
+        'director' => 'Director',
         'manager' => 'Manager',
-        'sales' => 'Sales',
-        'finance' => 'Finance',
+        'operator' => 'Operator',
+        'cashier' => 'Cashier',
         'accountant' => 'Accountant',
-        'stock_manager' => 'Stock manager',
+        'financist' => 'Financist',
+        'warehouse_operator' => 'Warehouse operator',
+        'delivery' => 'Delivery',
+        'import_manager' => 'Import manager',
+        'export_manager' => 'Export manager',
         'service_engineer' => 'Service engineer',
-        'staff' => 'Staff',
+        'project_manager' => 'Project manager',
     ],
 
     'types' => [

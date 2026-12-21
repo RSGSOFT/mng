@@ -311,7 +311,6 @@ class Offer extends Model implements HasDocumentLanguage
 
         match ($scope) {
             DataScope::All => null,
-            DataScope::Department => $query->whereIn($query->qualifyColumn('owner_id'), [$user->id, ...PermissionMap::colleagueIds($user)]),
             DataScope::Linked => $query->where(fn (Builder $q) => $q
                 ->where($q->qualifyColumn('owner_id'), $user->id)
                 ->orWhereIn($q->qualifyColumn('customer_id'), Customer::withTrashed()->select('id')->where('owner_id', $user->id))),

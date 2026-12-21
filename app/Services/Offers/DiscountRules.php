@@ -3,13 +3,14 @@
 namespace App\Services\Offers;
 
 use App\Authorization\PermissionMap;
+use App\Enums\UserRole;
 use App\Models\Offer;
 use App\Models\OfferLine;
 use App\Models\User;
 
 /**
  * Discount limits and approval rules (Spec 05 4.3, DEC-6; rev. 4 cost basis). Limits come from
- * config/offers.php `discount_limits_bp` (grant => basis points); approval needs `offers.approve`.
+ * config/offers.php `discount_limits_bp` (role => basis points); approval needs `offers.approve`.
  * The offer's worst case (`max_discount_bp`: discount + manual price below the item sale price,
  * every line of every group) is compared with the owner's limit. Any line sold below its cost
  * basis (stock cost price, else purchase price) needs approval by someone with
@@ -22,8 +23,8 @@ class DiscountRules
     {
         $limit = 0;
 
-        foreach ((array) config('offers.discount_limits_bp') as $grant => $bp) {
-            if (PermissionMap::matchesGrant($user, (string) $grant)) {
+        foreach ((array) config('offers.discount_limits_bp') as $role => $bp) {
+            if ($user->is_active && $user->hasRole(UserRole::from((string) $role))) {
                 $limit = max($limit, (int) $bp);
             }
         }

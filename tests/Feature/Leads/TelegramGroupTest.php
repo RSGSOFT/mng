@@ -96,7 +96,7 @@ class TelegramGroupTest extends TestCase
     public function test_private_and_group_chats_are_told_apart(): void
     {
         Notification::fake();
-        User::factory()->sales()->create();
+        User::factory()->operator()->create();
 
         $this->tg(['message' => ['message_id' => 1, 'chat' => ['id' => 7001, 'type' => 'private', 'first_name' => 'Aziz'], 'from' => $this->user(7001, 'Aziz', 'aziz'), 'text' => 'Need 5 routers']]);
         $this->groupMessage($this->user(7002, 'Bekzod', 'bek'), 'We need 20 laptops', type: 'group', chatId: -4001, title: 'Beta LLC');
@@ -115,7 +115,7 @@ class TelegramGroupTest extends TestCase
     public function test_group_has_one_open_lead_and_messages_append_with_the_sender_named(): void
     {
         Notification::fake();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         $this->groupMessage($this->user(8001, 'Dilshod', 'dilshod'), 'Price for 10 printers?');
         $this->groupMessage($this->user(8002, 'Malika', 'malika'), 'And 2 scanners please');
@@ -155,7 +155,7 @@ class TelegramGroupTest extends TestCase
     public function test_bot_removed_notifies_the_owner_and_bot_added_registers_the_group(): void
     {
         Notification::fake();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         $this->tg(['my_chat_member' => ['chat' => ['id' => self::GROUP, 'type' => 'supergroup', 'title' => 'Alfa'], 'from' => $this->user(1, 'Owner'), 'new_chat_member' => ['status' => 'administrator', 'user' => $this->user(42, 'crm', 'crm_test_bot', true)]]]);
         $this->assertSame(TelegramBotStatus::Admin, TelegramChat::query()->sole()->bot_status);
 
@@ -170,7 +170,7 @@ class TelegramGroupTest extends TestCase
     public function test_chat_member_update_edits_and_supergroup_migration_keep_one_chat(): void
     {
         Notification::fake();
-        User::factory()->sales()->create();
+        User::factory()->operator()->create();
         $this->groupMessage($this->user(3001, 'Anvar'), 'First request', type: 'group', chatId: -555);
         $this->tg(['chat_member' => ['chat' => ['id' => -555, 'type' => 'group', 'title' => 'Gamma'], 'from' => $this->user(3001, 'Anvar'), 'new_chat_member' => ['status' => 'administrator', 'user' => $this->user(3002, 'Sardor', 'sardor')]]]);
         $this->tg(['edited_message' => ['message_id' => 77, 'edit_date' => time(), 'chat' => ['id' => -555, 'type' => 'group', 'title' => 'Gamma'], 'from' => $this->user(3001, 'Anvar'), 'text' => 'First request, corrected']]);
@@ -206,7 +206,7 @@ class TelegramGroupTest extends TestCase
     public function test_create_company_from_group_links_the_chat_and_later_leads(): void
     {
         Notification::fake();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         $this->groupMessage($this->user(8001, 'Dilshod', 'dilshod'), 'Need printers');
         $lead = Lead::query()->sole();
 
@@ -229,7 +229,7 @@ class TelegramGroupTest extends TestCase
     public function test_contacts_from_members_with_pending_portal_access_and_conflicts(): void
     {
         Notification::fake();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($sales)->create(['portal_enabled' => true]);
         $other = Customer::factory()->ownedBy($sales)->create(['name' => 'Other Co']);
         $staff = User::factory()->accountant()->create();
@@ -316,11 +316,11 @@ class TelegramGroupTest extends TestCase
             ->assertDontSee('<img src=x', false);
     }
 
-    public function test_tenant_isolation_for_portal_users_and_other_reps(): void
+    public function test_tenant_isolation_for_portal_users_and_people_without_the_right(): void
     {
         Notification::fake();
-        $repA = User::factory()->sales()->create();
-        $repB = User::factory()->sales()->create();
+        $repA = User::factory()->operator()->create();
+        $repB = User::factory()->operator()->create();
         $companyA = Customer::factory()->ownedBy($repA)->create(['portal_enabled' => true]);
         $companyB = Customer::factory()->ownedBy($repB)->create(['portal_enabled' => true, 'name' => 'Company B']);
         $this->groupMessage($this->user(5001, 'B buyer'), 'Secret B request', title: 'B private group');
@@ -335,13 +335,14 @@ class TelegramGroupTest extends TestCase
         $this->get(route('telegram.chats'))->assertRedirect();
 
         // Staff follow customer visibility (Spec 01 D-7: every commercial role sees all customers),
-        // but only the owner side may change the group's company or create its contacts.
+        // and operators and managers work on all of them; an administrator only looks.
         $this->assertTrue($repA->can('view', $chatB));
-        $this->assertFalse($repA->can('createContacts', $chatB));
-        $this->assertTrue($repB->can('createContacts', $chatB));
-        Livewire::actingAs($repA)->test(ChatPanel::class, ['chatId' => $chatB->id])->call('unlinkCustomer')->assertForbidden();
+        $this->assertTrue($repA->can('createContacts', $chatB));
+        $admin = User::factory()->admin()->create();
+        $this->assertFalse($admin->can('createContacts', $chatB));
+        Livewire::actingAs($admin)->test(ChatPanel::class, ['chatId' => $chatB->id])->call('unlinkCustomer')->assertForbidden();
         $this->assertSame($companyB->id, $chatB->fresh()->customer_id);
-        $finance = User::factory()->stockManager()->create();
+        $finance = User::factory()->warehouseOperator()->create();
         $this->assertFalse($finance->can('viewAny', TelegramChat::class));
         Auth::guard('portal')->logout();
         $this->actingAs($repB)->get(route('customers.show', ['customer' => $companyB, 'tab' => 'telegram']))->assertOk()->assertSee('B private group');

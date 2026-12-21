@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Actions\Orders\ConfirmOrder;
-use App\Enums\DepartmentRole;
 use App\Models\Lead;
 use App\Models\User;
 use App\Services\Dashboard\DashboardMetrics;
@@ -31,7 +30,7 @@ class DashboardRolesTest extends TestCase
 
     public function test_sales_sees_own_leads_and_funnel(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         Lead::factory()->ownedBy($rep)->create();
         Lead::factory()->ownedBy($rep)->create(['last_activity_at' => now()->subDays(30)]);
         Lead::factory()->create();
@@ -40,14 +39,14 @@ class DashboardRolesTest extends TestCase
         $this->assertArrayHasKey('sales', $tiles);
         $this->assertArrayNotHasKey('accounting', $tiles);
         $this->assertSame('2', $tiles['sales'][__('dashboard.tiles.my_open_leads')]);
-        $this->assertStringContainsString(__('leads.status.new').' 2', $tiles['sales'][__('dashboard.tiles.funnel')], 'Only visible leads count.');
+        $this->assertStringContainsString(__('leads.status.new').' 3', $tiles['sales'][__('dashboard.tiles.funnel')], 'The funnel counts every lead.');
 
         $this->actingAs($rep)->get(route('dashboard'))->assertOk()->assertSee('data-dashboard-section="sales"', false)->assertSee(__('dashboard.tiles.stale', ['count' => 1]));
     }
 
     public function test_accountant_sees_receivables_and_unpaid_orders(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep, '2');
         app(ConfirmOrder::class)->handle($order, $rep, true);
         $accountant = User::factory()->accountant()->create();
@@ -61,14 +60,14 @@ class DashboardRolesTest extends TestCase
 
     public function test_warehouse_logistics_and_approvers(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         app(ConfirmOrder::class)->handle($this->simpleOrder($rep, '1'), $rep, true);
 
-        $stock = $this->tiles(User::factory()->stockManager()->create());
+        $stock = $this->tiles(User::factory()->warehouseOperator()->create());
         $this->assertArrayHasKey('warehouse', $stock);
         $this->assertSame('1', $stock['warehouse'][__('dashboard.tiles.to_pack')]);
 
-        $logistics = $this->tiles(User::factory()->staff()->inDepartment('logistics', DepartmentRole::Head)->create());
+        $logistics = $this->tiles(User::factory()->exportManager()->create());
         $this->assertArrayHasKey('procurement', $logistics);
 
         $manager = $this->tiles(User::factory()->manager()->create());

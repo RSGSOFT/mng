@@ -93,7 +93,7 @@ trait BuildsAgreementBlocks
 
     protected function libraryManager(): User
     {
-        return User::query()->where('role', 'finance')->first() ?? User::factory()->finance()->create();
+        return User::query()->where('role', 'finance')->first() ?? User::factory()->financist()->create();
     }
 
     /**

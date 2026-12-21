@@ -22,7 +22,7 @@ class OfferIndexTest extends TestCase
     public function test_filters_and_search(): void
     {
         $manager = User::factory()->manager()->create();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $alpha = Customer::factory()->ownedBy($rep)->create(['name' => 'Alpha Trade']);
         $beta = Customer::factory()->ownedBy($rep)->create(['name' => 'Beta Foods']);
         $draft = Offer::factory()->ownedBy($rep)->forCustomer($alpha)->create(['number' => 'OF-2026-10001']);
@@ -46,11 +46,11 @@ class OfferIndexTest extends TestCase
 
     public function test_navigation_shows_offers_to_sales_but_not_to_staff_without_rights(): void
     {
-        $this->actingAs(User::factory()->sales()->create())
+        $this->actingAs(User::factory()->operator()->create())
             ->get(route('dashboard'))
             ->assertSee(route('offers.index'), false);
 
-        $this->actingAs(User::factory()->staff()->inDepartment('logistics')->create())
+        $this->actingAs(User::factory()->exportManager()->create())
             ->get(route('dashboard'))
             ->assertDontSee(route('offers.index'), false);
     }

@@ -68,7 +68,7 @@ class TelegramTest extends TestCase
 
     private function portalUser(string $email = 'buyer@client.uz'): User
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create();
         app(ManagePortalAccess::class)->configure($customer, true, null);
 
@@ -87,7 +87,7 @@ class TelegramTest extends TestCase
 
     public function test_start_with_a_token_links_once_and_updates_are_processed_once(): void
     {
-        $user = User::factory()->sales()->create();
+        $user = User::factory()->operator()->create();
         $token = $this->token($user);
 
         $this->webhook($this->message(10, 777, '/start '.$token))->assertOk();
@@ -107,8 +107,8 @@ class TelegramTest extends TestCase
 
     public function test_one_chat_cannot_be_linked_to_two_users(): void
     {
-        $first = User::factory()->sales()->create();
-        $second = User::factory()->sales()->create();
+        $first = User::factory()->operator()->create();
+        $second = User::factory()->operator()->create();
         $this->webhook($this->message(20, 900, '/start '.$this->token($first)));
 
         $this->webhook($this->message(21, 900, '/start '.$this->token($second)));
@@ -119,7 +119,7 @@ class TelegramTest extends TestCase
 
     public function test_expired_tokens_are_refused(): void
     {
-        $user = User::factory()->sales()->create();
+        $user = User::factory()->operator()->create();
         $token = $this->token($user);
         $this->travel(11)->minutes();
 
@@ -130,8 +130,8 @@ class TelegramTest extends TestCase
 
     public function test_stop_unlinks_and_kicked_marks_the_link_blocked(): void
     {
-        $user = User::factory()->sales()->create();
-        $other = User::factory()->sales()->create();
+        $user = User::factory()->operator()->create();
+        $other = User::factory()->operator()->create();
         $this->webhook($this->message(40, 902, '/start '.$this->token($user)));
         $this->webhook($this->message(41, 903, '/start '.$this->token($other)));
 
@@ -172,7 +172,7 @@ class TelegramTest extends TestCase
 
     public function test_staff_cabinet_creates_a_deep_link_and_unlinks(): void
     {
-        $user = User::factory()->sales()->create();
+        $user = User::factory()->operator()->create();
         $this->actingAs($user)->get(route('cabinet'))->assertOk()->assertSee(__('telegram.cabinet.not_linked'));
 
         $component = Livewire::actingAs($user)->test(Cabinet::class)->call('createTelegramLink');
@@ -189,7 +189,7 @@ class TelegramTest extends TestCase
     public function test_admin_can_force_unlink_from_the_users_list(): void
     {
         $admin = User::factory()->admin()->create();
-        $user = User::factory()->sales()->create();
+        $user = User::factory()->operator()->create();
         $this->webhook($this->message(80, 907, '/start '.$this->token($user)));
 
         Livewire::actingAs($admin)->test(UsersIndex::class)->assertSee(__('users.telegram_linked'))->call('unlinkTelegram', $user->id);

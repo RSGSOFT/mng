@@ -33,7 +33,7 @@ class SignedScanUploadTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $order = Order::factory()->ownedBy($this->rep)->create();
         $this->agreement = Agreement::factory()->status(AgreementStatus::SentForSignature)->create(['customer_id' => $order->customer_id, 'order_id' => $order->id, 'kind' => 'order']);
     }
@@ -82,7 +82,7 @@ class SignedScanUploadTest extends TestCase
         $this->actingAs($this->rep)->get(route('attachments.download', $attachment))
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->actingAs(User::factory()->sales()->create())->get(route('attachments.download', $attachment))->assertForbidden();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('attachments.download', $attachment))->assertForbidden();
         $this->assertTrue($this->agreement->activities()->where('event', 'scan_downloaded')->exists());
     }
 }

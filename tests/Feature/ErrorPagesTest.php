@@ -54,7 +54,7 @@ class ErrorPagesTest extends TestCase
     {
         $missing = $this->get('/no-such-page-anywhere')->assertNotFound()->assertSee(__('errors.404.title'));
         $this->assertStringContainsString("script-src 'self' 'nonce-", (string) $missing->headers->get('Content-Security-Policy'), 'Unmatched routes get the CSP too (global middleware).');
-        $this->actingAs(User::factory()->sales()->create())->get(route('users.index'))->assertForbidden()->assertSee(__('errors.403.title'));
+        $this->actingAs(User::factory()->operator()->create())->get(route('users.index'))->assertForbidden()->assertSee(__('errors.403.title'));
     }
 
     public function test_every_locale_has_every_error_text(): void

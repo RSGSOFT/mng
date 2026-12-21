@@ -30,7 +30,7 @@ class CustomerSyncUiTest extends TestCase
 
     public function test_pending_customer_shows_since_when_and_a_stale_warning_until_1c_polls(): void
     {
-        $owner = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
         $customer = Customer::factory()->syncing()->ownedBy($owner)->create();
 
         $this->actingAs($owner)->get(route('customers.show', $customer))
@@ -47,16 +47,16 @@ class CustomerSyncUiTest extends TestCase
         $this->get(route('customers.show', $customer))->assertSee('data-poll-stale', false);
     }
 
-    public function test_resync_is_limited_to_own_customers_for_sales_and_needs_the_exchange_on(): void
+    public function test_resync_follows_the_role_and_needs_the_exchange_on(): void
     {
-        $owner = User::factory()->sales()->create();
-        $other = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
+        $other = User::factory()->accountant()->create();
         $customer = Customer::factory()->syncing()->ownedBy($owner)->create();
 
         $this->assertTrue($owner->can('resync', $customer));
         $this->assertFalse($other->can('resync', $customer));
         $this->assertTrue(User::factory()->manager()->create()->can('resync', $customer));
-        $this->assertFalse(User::factory()->finance()->create()->can('resync', $customer));
+        $this->assertFalse(User::factory()->financist()->create()->can('resync', $customer));
 
         Livewire::actingAs($other)->test(Show::class, ['customer' => $customer])->call('resync')->assertForbidden();
 
@@ -66,7 +66,7 @@ class CustomerSyncUiTest extends TestCase
 
     public function test_resync_of_a_customer_without_tax_id_explains_why(): void
     {
-        $owner = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
         $customer = Customer::factory()->syncing()->ownedBy($owner)->create(['tax_id' => null]);
 
         // Spec 02 rev. 4: no tax ID, no sync: Resync is not offered and the form refuses the switch.

@@ -90,7 +90,7 @@ class Lead extends Model
     }
 
     /**
-     * Leads the user may see (Spec 04 section 3): own, department or all.
+     * Leads the user may see (Spec 04 section 3): own or all.
      *
      * @param  Builder<Lead>  $query
      */
@@ -98,8 +98,6 @@ class Lead extends Model
     {
         match (PermissionMap::scopeFor($user, 'leads.view')) {
             DataScope::All => null,
-            // Unassigned leads (e.g. from Telegram) are visible to heads so they can assign them.
-            DataScope::Department => $query->where(fn (Builder $q) => $q->whereIn($q->qualifyColumn('owner_id'), [$user->id, ...PermissionMap::colleagueIds($user)])->orWhereNull($q->qualifyColumn('owner_id'))),
             DataScope::Linked, DataScope::Own => $query->where($query->qualifyColumn('owner_id'), $user->id),
             null => $query->whereRaw('1 = 0'),
         };

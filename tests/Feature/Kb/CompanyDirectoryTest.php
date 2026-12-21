@@ -23,7 +23,7 @@ class CompanyDirectoryTest extends TestCase
         $location = CompanyLocation::factory()->create();
         $contact = CompanyContact::factory()->create();
         $manager = User::factory()->manager()->create();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
 
         $this->actingAs($rep)->get(route('assistant.directory'))->assertForbidden();
         Livewire::test(CompanyDirectory::class)->assertForbidden();

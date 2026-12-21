@@ -175,7 +175,7 @@ class AssistantBotTest extends TestCase
     public function test_an_employee_is_never_answered_and_pauses_the_assistant_in_the_group(): void
     {
         $chat = $this->enableGroup();
-        TelegramContact::query()->create(['telegram_user_id' => 7100, 'first_name' => 'Manager', 'user_id' => User::factory()->sales()->create()->id]);
+        TelegramContact::query()->create(['telegram_user_id' => 7100, 'first_name' => 'Manager', 'user_id' => User::factory()->operator()->create()->id]);
 
         $this->group(7100, 'Здравствуйте, я ваш менеджер, чем помочь?');
         $this->group(7001, 'Какой у вас адрес?');
@@ -208,7 +208,7 @@ class AssistantBotTest extends TestCase
     public function test_a_handoff_tells_the_customer_notifies_the_owner_and_keeps_the_bot_quiet(): void
     {
         Notification::fake();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         $this->enableGroup();
         $this->claude->queue[] = $this->decision('handoff', '', ['handoff_reason' => 'Клиент просит цену на 5 касс.', 'unanswered_question' => 'Сколько стоит касса?']);
 

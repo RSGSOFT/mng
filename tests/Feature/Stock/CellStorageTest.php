@@ -44,7 +44,7 @@ class CellStorageTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->stock = User::factory()->stockManager()->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
         $this->main = Warehouse::factory()->create(['name' => 'Main']);
         $this->cell = WarehouseCell::factory()->create(['warehouse_id' => $this->main->id, 'code' => 'A-01-01']);
     }
@@ -103,7 +103,7 @@ class CellStorageTest extends TestCase
 
     public function test_a_sold_unit_leaves_its_cell(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $item = $this->serializedItem($this->main);
         $this->receiveSerials($this->stock, $this->main, $item, ['SOLD01', 'KEEP01']);
         $storage = app(CellStorage::class);
@@ -131,7 +131,7 @@ class CellStorageTest extends TestCase
 
     public function test_a_plain_delivery_line_is_picked_from_a_cell_and_a_short_cell_blocks_posting(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $plain = $this->plainItem('100');
         $storage = app(CellStorage::class);
         $storage->addQuantity($this->cell, $plain, '5', $this->stock);

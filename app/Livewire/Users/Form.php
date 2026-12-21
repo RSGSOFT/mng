@@ -3,6 +3,7 @@
 namespace App\Livewire\Users;
 
 use App\Actions\Departments\AssignDepartmentMember;
+use App\Actions\Users\AssignUserRoles;
 use App\Enums\DepartmentRole;
 use App\Enums\Locale;
 use App\Enums\UserRole;
@@ -31,7 +32,8 @@ class Form extends Component
 
     public string $email = '';
 
-    public string $role = 'sales';
+    /** @var list<string> Role values; empty = no rights yet. */
+    public array $roles = [];
 
     public string $phone = '';
 
@@ -58,7 +60,7 @@ class Form extends Component
             $this->type = $user->type->value;
             $this->name = $user->name;
             $this->email = $user->email;
-            $this->role = $user->role?->value ?? '';
+            $this->roles = array_column($user->roles(), 'value');
             $this->phone = (string) $user->phone;
             $this->position = (string) $user->position;
             $this->locale = ($user->locale ?? Locale::default())->value;
@@ -83,7 +85,7 @@ class Form extends Component
         return $this->type === UserType::Internal->value;
     }
 
-    public function canChangeRole(): bool
+    public function canChangeRoles(): bool
     {
         return ! $this->isEditing() || auth()->user()->can('changeRole', $this->editedUser());
     }
@@ -106,13 +108,13 @@ class Form extends Component
                 'required', 'string', 'lowercase', 'email', 'max:255',
                 Rule::unique(User::class, 'email')->ignore($this->userId),
             ],
-            'role' => $internal ? ['required', Rule::enum(UserRole::class)] : ['nullable'],
+            'roles' => ['array'],
+            'roles.*' => ['string', 'distinct', Rule::enum(UserRole::class)],
             'phone' => ['nullable', 'string', 'max:32'],
             'position' => ['nullable', 'string', 'max:120'],
             'locale' => ['required', Rule::enum(Locale::class)],
             'departmentId' => [
-                $internal && $this->role === UserRole::Staff->value ? 'required' : 'nullable',
-                'integer',
+                'nullable', 'integer',
                 Rule::exists(Department::class, 'id')->where('is_active', true)->whereNull('deleted_at'),
             ],
             'departmentRole' => ['required', Rule::enum(DepartmentRole::class)],
@@ -126,18 +128,11 @@ class Form extends Component
     /**
      * @return array<string, string>
      */
-    protected function messages(): array
-    {
-        return ['departmentId.required' => __('users.staff_needs_department')];
-    }
-
-    /**
-     * @return array<string, string>
-     */
     protected function validationAttributes(): array
     {
         return [
-            'role' => __('users.role'),
+            'roles' => __('users.roles_label'),
+            'roles.*' => __('users.roles_label'),
             'phone' => __('users.phone'),
             'position' => __('users.position'),
             'locale' => __('users.locale'),
@@ -159,11 +154,14 @@ class Form extends Component
 
         $validated = $this->validate();
 
-        if ($this->isEditing() && $this->isInternal() && $validated['role'] !== $user->role?->value) {
+        $roles = $this->isInternal() ? array_map(UserRole::from(...), array_values($validated['roles'])) : [];
+        $rolesChanged = ! $this->isEditing() || array_diff(array_column($user->roles(), 'value'), $validated['roles']) !== [] || array_diff($validated['roles'], array_column($user->roles(), 'value')) !== [];
+
+        if ($this->isEditing() && $this->isInternal() && $rolesChanged) {
             $this->authorize('changeRole', $user);
         }
 
-        $user = DB::transaction(function () use ($validated): User {
+        $user = DB::transaction(function () use ($validated, $roles): User {
             $attributes = [
                 'name' => $validated['name'],
                 'email' => $validated['email'],
@@ -171,10 +169,6 @@ class Form extends Component
                 'position' => filled($validated['position']) ? trim($validated['position']) : null,
                 'locale' => $validated['locale'],
             ];
-
-            if ($this->isInternal()) {
-                $attributes['role'] = $validated['role'];
-            }
 
             if ($this->isEditing()) {
                 $user = $this->editedUser()->fill($attributes);
@@ -191,6 +185,10 @@ class Form extends Component
                     'password' => $validated['password'],
                     'is_active' => true,
                 ]);
+            }
+
+            if ($this->isInternal()) {
+                app(AssignUserRoles::class)->handle($user, $roles);
             }
 
             if ($this->isInternal() && $validated['departmentId'] !== null) {
@@ -214,7 +212,7 @@ class Form extends Component
     public function render(): View
     {
         return view('livewire.users.form', [
-            'roles' => UserRole::options(),
+            'roleOptions' => UserRole::options(),
             'departments' => Department::query()->active()->orderBy('sort_order')->get(),
             'departmentRoles' => DepartmentRole::options(),
             'otherDepartments' => $this->isEditing()

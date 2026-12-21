@@ -159,7 +159,7 @@ class BotAlertsAndChatsTest extends TestCase
 
     public function test_only_admins_reach_the_telegram_settings(): void
     {
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         Livewire::test(TelegramSettings::class)->assertForbidden();
     }
 

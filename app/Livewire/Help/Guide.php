@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Help;
 
+use App\Enums\UserRole;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 use Livewire\Attributes\Layout;
@@ -39,13 +40,13 @@ class Guide extends Component
      */
     public const SECTIONS = [
         'general' => ['flow' => null, 'sign_in' => 'cabinet', 'search' => 'search', 'notifications' => 'notifications.preferences', 'price_tags' => 'labels.print', 'language' => null],
-        'sales' => ['leads' => 'leads.create', 'qualify' => 'leads.index', 'convert' => 'leads.index', 'offers' => 'offers.index', 'orders' => 'orders.index', 'power_of_attorney' => 'orders.index', 'follow' => 'receivables.index', 'customers' => 'customers.index', 'partners' => 'partners.index', 'requests' => 'requisitions.index', 'service' => 'service.tickets', 'create_from_card' => 'customers.index', 'assistant' => 'assistant.articles'],
+        'operator' => ['leads' => 'leads.create', 'qualify' => 'leads.index', 'convert' => 'leads.index', 'offers' => 'offers.index', 'orders' => 'orders.index', 'power_of_attorney' => 'orders.index', 'follow' => 'receivables.index', 'customers' => 'customers.index', 'partners' => 'partners.index', 'requests' => 'requisitions.index', 'service' => 'service.tickets', 'create_from_card' => 'customers.index', 'assistant' => 'assistant.articles'],
         'manager' => ['approvals' => 'approvals.index', 'assign' => 'leads.index', 'dashboard' => 'dashboard', 'reports' => 'reports.index', 'reference_lists' => 'settings.reference-lists', 'portal_catalog' => 'categories.index', ...self::SHOWROOM_AND_ASSISTANT],
         'accountant' => ['agreements' => 'agreements.index', 'invoices' => 'invoices.index', 'order_payments' => 'payments.for-orders', 'payments' => 'payments.index', 'receivables' => 'receivables.index', 'onec' => null],
-        'finance' => ['payments' => 'payments.index', 'voids' => 'payments.index', 'periods' => 'accounting.periods', 'credit' => 'customers.index', 'reports' => 'reports.index'],
-        'stock_manager' => ['receipts' => 'goods-receipts.index', 'receipt_serials' => 'goods-receipts.index', 'cells' => 'cells.index', 'cell_moves' => 'cells.move', 'stock_off' => 'stock-off.index', 'serials' => 'serials.index', 'packaging' => 'packaging.index', 'delivery' => 'delivery-notes.index', 'reconciliation' => 'stock.reconciliation'],
+        'financist' => ['payments' => 'payments.index', 'voids' => 'payments.index', 'periods' => 'accounting.periods', 'credit' => 'customers.index', 'reports' => 'reports.index'],
+        'warehouse_operator' => ['receipts' => 'goods-receipts.index', 'receipt_serials' => 'goods-receipts.index', 'cells' => 'cells.index', 'cell_moves' => 'cells.move', 'stock_off' => 'stock-off.index', 'serials' => 'serials.index', 'packaging' => 'packaging.index', 'delivery' => 'delivery-notes.index', 'reconciliation' => 'stock.reconciliation'],
         'service_engineer' => ['queue' => 'service.tickets', 'accept' => 'service.tickets', 'repair' => 'service.tickets', 'close' => 'service.tickets', 'equipment' => 'service.assets'],
-        'staff' => ['purchase' => 'tenders.purchase.index', 'transport' => 'tenders.transport.index', 'counterparties' => 'counterparties.index', 'purchase_orders' => 'purchase-orders.index'],
+        'procurement' => ['purchase' => 'tenders.purchase.index', 'transport' => 'tenders.transport.index', 'counterparties' => 'counterparties.index', 'purchase_orders' => 'purchase-orders.index'],
         'admin' => ['setup' => 'settings.setup', 'users' => 'users.index', 'import' => 'settings.import', 'integrations' => 'settings.integrations', 'telegram_groups' => 'settings.telegram', ...self::SHOWROOM_AND_ASSISTANT, 'operations' => null],
     ];
 
@@ -55,8 +56,7 @@ class Guide extends Component
     public function mount(): void
     {
         if (! array_key_exists($this->section, self::SECTIONS)) {
-            $role = (string) auth()->user()->role->value;
-            $this->section = array_key_exists($role, self::SECTIONS) ? $role : 'general';
+            $this->section = $this->ownSections()[0] ?? 'general';
         }
     }
 
@@ -79,8 +79,24 @@ class Guide extends Component
         return view('livewire.help.guide', [
             'current' => $section,
             'steps' => $steps,
-            'own' => (string) $user->role->value,
+            'own' => $this->ownSections(),
         ])->title(__('guide.title'));
+    }
+
+    /**
+     * The sections that describe the reader's own roles, in the order of the roles.
+     *
+     * @return list<string>
+     */
+    protected function ownSections(): array
+    {
+        $sections = array_map(fn (UserRole $role): string => match ($role) {
+            UserRole::ImportManager, UserRole::ExportManager => 'procurement',
+            UserRole::Director => 'manager',
+            default => $role->value,
+        }, auth()->user()->roles());
+
+        return array_values(array_unique(array_filter($sections, fn (string $section): bool => array_key_exists($section, self::SECTIONS))));
     }
 
     /**

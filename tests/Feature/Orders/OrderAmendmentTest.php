@@ -43,7 +43,7 @@ class OrderAmendmentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->manager = User::factory()->manager()->create();
     }
 
@@ -132,8 +132,9 @@ class OrderAmendmentTest extends TestCase
         $this->assertSame($grossBefore, $order->fresh()->gross_minor);
 
         $this->expectError('own_amendment', fn () => $moves->approve($pending->fresh(), $this->rep));
-        $otherRep = User::factory()->sales()->create();
+        $otherRep = User::factory()->operator()->create();
         $this->expectError('forbidden', fn () => $moves->approve($pending->fresh(), $otherRep));
+        $this->expectError('forbidden', fn () => $moves->reject($pending->fresh(), $otherRep, 'No'));
         $moves->approve($pending->fresh(), $this->manager, 'Agreed with the customer');
 
         $order->refresh();
@@ -227,7 +228,7 @@ class OrderAmendmentTest extends TestCase
     {
         $order = $this->simpleOrder($this->rep, '10', '100');
         $line = $order->lines()->sole();
-        $this->actingAs(User::factory()->sales()->create())->get(route('orders.amendments', $order))->assertForbidden();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('orders.amendments', $order))->assertForbidden();
 
         Livewire::actingAs($this->rep)->test(Amendments::class, ['order' => $order])
             ->set('reason', '')->call('start')
@@ -243,7 +244,7 @@ class OrderAmendmentTest extends TestCase
         $this->actingAs($this->rep)->get(route('orders.show', $order))->assertOk()->assertSeeHtml('data-action="amend"');
 
         Livewire::actingAs($this->manager)->test(Amendments::class, ['order' => $order])->assertSee('#1');
-        Livewire::actingAs(User::factory()->finance()->create())->test(Amendments::class, ['order' => $order])->assertSee(__('order_amendments.cannot_amend'));
+        Livewire::actingAs(User::factory()->financist()->create())->test(Amendments::class, ['order' => $order])->assertSee(__('order_amendments.cannot_amend'));
     }
 
     public function test_a_binding_agreement_gets_an_addendum_draft_and_the_order_waits_for_it(): void

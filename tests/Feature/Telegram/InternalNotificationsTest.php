@@ -159,14 +159,14 @@ class InternalNotificationsTest extends TestCase
         $refusals = $this->textsTo(-1005);
         $this->assertStringContainsString(e(__('telegram.internal.commands.refused', [], 'uz')), end($refusals));
 
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         TelegramLink::query()->create(['user_id' => $sales->id, 'chat_id' => 903, 'telegram_user_id' => 903, 'linked_at' => now(), 'verified_at' => now()]);
         Lead::factory()->create(['status' => LeadStatus::New]);
         $this->webhook([...$base, 'message_id' => 3, 'from' => ['id' => 903, 'first_name' => 'Rep'], 'text' => '/status@crm_test_bot']);
         $answer = collect($this->textsTo(-1005))->last();
         $this->assertStringContainsString(__('telegram.internal.commands.status_title', [], $sales->locale?->value ?? 'uz'), $answer);
 
-        $staff = User::factory()->create(['role' => 'staff']);
+        $staff = User::factory()->withoutRoles()->create();
         TelegramLink::query()->create(['user_id' => $staff->id, 'chat_id' => 904, 'telegram_user_id' => 904, 'linked_at' => now(), 'verified_at' => now()]);
         $this->webhook([...$base, 'message_id' => 4, 'from' => ['id' => 904, 'first_name' => 'Clerk'], 'text' => '/orders today']);
         $this->assertStringContainsString(e(__('telegram.internal.commands.refused', [], 'uz')), collect($this->textsTo(-1005))->last());
@@ -221,7 +221,7 @@ class InternalNotificationsTest extends TestCase
 
     public function test_settings_are_admin_only_and_marking_a_chat_internal_needs_confirmation_for_its_lead(): void
     {
-        Livewire::actingAs(User::factory()->sales()->create())->test(TelegramNotifications::class)->assertForbidden();
+        Livewire::actingAs(User::factory()->operator()->create())->test(TelegramNotifications::class)->assertForbidden();
         $group = TelegramChat::query()->create(['chat_id' => -1009, 'type' => TelegramChatType::Supergroup, 'title' => 'Staff room', 'bot_status' => TelegramBotStatus::Admin, 'first_seen_at' => now()]);
         $lead = Lead::factory()->create(['telegram_chat_id' => -1009]);
         $group->forceFill(['lead_id' => $lead->id])->save();

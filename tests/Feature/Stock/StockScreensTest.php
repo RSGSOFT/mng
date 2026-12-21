@@ -23,7 +23,7 @@ class StockScreensTest extends TestCase
 
     public function test_stock_manager_screens_render_and_create_a_receipt(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $item = $this->serializedItem($warehouse);
         $this->receiveSerials($stock, $warehouse, $item, ['SCR0001']);
@@ -48,7 +48,7 @@ class StockScreensTest extends TestCase
 
     public function test_a_partly_confirmed_receipt_stays_open_and_shows_its_progress(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $item = $this->serializedItem($warehouse);
         $receipt = $this->receiptFromOneC($warehouse, [[$item, '300']]);
@@ -69,18 +69,19 @@ class StockScreensTest extends TestCase
             ->assertSee(route('goods-receipts.index', ['open' => 1]), false);
     }
 
-    public function test_sales_see_only_serials_sold_on_their_orders(): void
+    public function test_operators_see_serials_but_not_goods_receipts(): void
     {
-        $rep = User::factory()->sales()->create();
-        $stock = User::factory()->stockManager()->create();
+        $rep = User::factory()->operator()->create();
+        $stock = User::factory()->warehouseOperator()->create();
         $warehouse = Warehouse::factory()->create();
         $item = $this->serializedItem($warehouse);
         $this->receiveSerials($stock, $warehouse, $item, ['VIS0001']);
         $serial = ItemSerial::query()->sole();
 
-        $this->actingAs($rep)->get(route('serials.show', $serial))->assertForbidden();
+        $this->actingAs($rep)->get(route('serials.show', $serial))->assertOk();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('serials.show', $serial))->assertForbidden();
         $this->actingAs($rep)->get(route('goods-receipts.index'))->assertForbidden();
-        // Admins open the Catalogue serial list (Spec 03 section 26: all rights).
+        // Admins open the Catalogue serial list (they may see everything).
         $this->actingAs(User::factory()->admin()->create())->get(route('serials.index'))->assertOk();
     }
 }

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Customers;
 
-use App\Enums\DepartmentRole;
+use App\Enums\UserRole;
 use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -10,8 +10,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Spec 01 section 3 permission matrix for customers, extended with department grants (Spec 03 4.9).
- * The customer is owned by a sales rep who is a member of the sales department.
+ * Who may do what with a customer. Rights come from roles only: operators and managers work on every
+ * customer, whoever the responsible person is; the administrator only looks.
  */
 class CustomerPolicyTest extends TestCase
 {
@@ -27,14 +27,14 @@ class CustomerPolicyTest extends TestCase
     public static function matrix(): array
     {
         return [
-            'admin' => ['admin', [true, true, true, true, true, true, true]],
+            'admin' => ['admin', [true, false, false, false, false, false, false]],
+            'director' => ['director', [true, false, false, true, true, true, false]],
             'manager' => ['manager', [true, true, true, true, true, true, true]],
-            'sales owner' => ['owner', [true, true, true, false, false, false, true]],
-            'other sales rep' => ['other_sales', [true, true, false, false, false, false, false]],
+            'responsible operator' => ['owner', [true, true, true, false, false, false, true]],
+            'another operator' => ['other_operator', [true, true, true, false, false, false, true]],
             'finance' => ['finance', [true, false, false, false, true, false, false]],
-            'sales department head (staff)' => ['sales_head', [true, true, true, true, false, true, true]],
-            'support viewer (staff, other department)' => ['support_viewer', [false, false, false, false, false, false, false]],
-            'staff without department' => ['staff', [false, false, false, false, false, false, false]],
+            'cashier' => ['cashier', [false, false, false, false, false, false, false]],
+            'no roles yet' => ['no_roles', [false, false, false, false, false, false, false]],
         ];
     }
 
@@ -42,13 +42,13 @@ class CustomerPolicyTest extends TestCase
     {
         return match ($key) {
             'admin' => User::factory()->admin()->create(),
+            'director' => User::factory()->director()->create(),
             'manager' => User::factory()->manager()->create(),
             'owner' => $owner,
-            'other_sales' => User::factory()->sales()->create(),
-            'finance' => User::factory()->finance()->create(),
-            'sales_head' => User::factory()->staff()->inDepartment('sales', DepartmentRole::Head)->create(),
-            'support_viewer' => User::factory()->staff()->inDepartment('support', DepartmentRole::Viewer)->create(),
-            'staff' => User::factory()->staff()->create(),
+            'other_operator' => User::factory()->operator()->create(),
+            'finance' => User::factory()->financist()->create(),
+            'cashier' => User::factory()->cashier()->create(),
+            'no_roles' => User::factory()->withoutRoles()->create(),
         };
     }
 
@@ -58,7 +58,7 @@ class CustomerPolicyTest extends TestCase
     #[DataProvider('matrix')]
     public function test_customer_permission_matrix(string $actorKey, array $expected): void
     {
-        $owner = User::factory()->sales()->inDepartment('sales')->create();
+        $owner = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($owner)->create();
         $actor = $this->actor($actorKey, $owner);
 
@@ -69,19 +69,20 @@ class CustomerPolicyTest extends TestCase
         }
     }
 
-    public function test_only_admin_restores_archived_customers(): void
+    public function test_who_restores_archived_customers(): void
     {
         $customer = Customer::factory()->archived()->create();
 
         $this->assertTrue(User::factory()->admin()->create()->can('restore', $customer));
-        $this->assertFalse(User::factory()->manager()->create()->can('restore', $customer));
+        $this->assertTrue(User::factory()->manager()->create()->can('restore', $customer));
+        $this->assertFalse(User::factory()->operator()->create()->can('restore', $customer));
         $this->assertFalse(User::factory()->admin()->create()->can('restore', Customer::factory()->create()), 'Nothing to restore on an active customer.');
     }
 
     public function test_archived_customers_are_read_only_for_everyone(): void
     {
         $customer = Customer::factory()->archived()->create();
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->roles(UserRole::Admin, UserRole::Manager)->create();
 
         $this->assertTrue($admin->can('view', $customer));
         $this->assertFalse($admin->can('update', $customer));

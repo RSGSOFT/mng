@@ -44,7 +44,7 @@ class IntegrationSettingsTest extends TestCase
 
     public static function nonAdminRoles(): array
     {
-        return ['manager' => [UserRole::Manager], 'sales' => [UserRole::Sales], 'finance' => [UserRole::Finance]];
+        return ['manager' => [UserRole::Manager], 'sales' => [UserRole::Operator], 'finance' => [UserRole::Financist]];
     }
 
     public function test_created_token_is_shown_once_and_only_its_hash_is_stored(): void

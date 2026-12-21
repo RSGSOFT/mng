@@ -21,7 +21,7 @@ class OfferShowTabsTest extends TestCase
 
     public function test_offer_detail_has_header_items_and_other_tabs(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $offer->update(['payment_terms_text' => 'Pay in 10 days', 'internal_notes' => 'Secret note']);
         $this->addLine($offer, $this->pricedItem('100.00', ['name' => 'Router RX']));
@@ -49,7 +49,7 @@ class OfferShowTabsTest extends TestCase
 
     public function test_old_tab_links_open_the_matching_new_tab(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
 
         foreach (['offer' => 'items', 'timeline' => 'other', 'versions' => 'other', 'approvals' => 'other', 'bogus' => 'items'] as $old => $new) {
@@ -59,8 +59,8 @@ class OfferShowTabsTest extends TestCase
 
     public function test_other_tab_history_requires_view_access(): void
     {
-        $owner = User::factory()->sales()->create();
-        $stranger = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
+        $stranger = User::factory()->cashier()->create();
         $offer = $this->draftOffer($owner);
 
         Livewire::actingAs($stranger)->test(History::class, ['offerId' => $offer->id])->assertForbidden();

@@ -81,7 +81,7 @@ class AssistantAdminPagesTest extends TestCase
         $manager = User::factory()->manager()->create();
 
         $this->actingAs($manager)->get(route('assistant.settings'))->assertForbidden();
-        $this->actingAs(User::factory()->sales()->create())->get(route('assistant.settings'))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('assistant.settings'))->assertForbidden();
         Livewire::actingAs($manager)->test(Settings::class)->assertForbidden();
         $this->assertSame(0, Setting::query()->where('key', 'like', 'assistant.%')->count());
     }
@@ -129,7 +129,7 @@ class AssistantAdminPagesTest extends TestCase
             ->assertDontSee('secret_customer_name');
 
         $this->actingAs($manager)->get(route('assistant.usage'))->assertOk();
-        $this->actingAs(User::factory()->sales()->create())->get(route('assistant.usage'))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('assistant.usage'))->assertForbidden();
     }
 
     public function test_the_purge_removes_old_staff_conversations_and_keeps_recent_and_customer_ones_and_the_runs(): void

@@ -21,7 +21,7 @@ class Dashboard extends Component
     {
         $user = auth()->user();
 
-        if (! in_array($user?->role, [UserRole::Admin, UserRole::Manager, UserRole::Finance, UserRole::Accountant], true)) {
+        if (! $user?->hasRole(UserRole::Admin, UserRole::Director, UserRole::Manager, UserRole::Financist, UserRole::Accountant)) {
             return [];
         }
 

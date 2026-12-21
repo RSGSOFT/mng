@@ -54,7 +54,6 @@ return [
     'scopes' => [
         'own' => 'Own records',
         'linked' => 'Linked records',
-        'department' => 'Department records',
         'all' => 'All records',
     ],
 

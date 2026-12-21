@@ -3,7 +3,6 @@
 namespace App\Services\Dashboard;
 
 use App\Authorization\PermissionMap;
-use App\Enums\DataScope;
 use App\Enums\GoodsReceiptStatus;
 use App\Enums\LeadStatus;
 use App\Enums\OfferStatus;
@@ -58,12 +57,12 @@ class DashboardMetrics
             $sections[] = ['key' => 'accounting', 'tiles' => $this->accounting($user)];
         }
 
-        if ($user->can('viewPackaging', Order::class)) {
+        if (PermissionMap::allows($user, 'orders.pack')) {
             $sections[] = ['key' => 'warehouse', 'tiles' => $this->warehouse()];
         }
 
-        // Service workload tiles are for the service team and managers (sales read their customers' tickets in the list).
-        if ($user->can('viewAny', ServiceTicket::class) && PermissionMap::scopeFor($user, 'service.view') === DataScope::All) {
+        // Service workload tiles are for the service team and managers (operators read tickets in the list).
+        if (PermissionMap::allows($user, 'service.manage')) {
             $sections[] = ['key' => 'service', 'tiles' => $this->service($user)];
         }
 

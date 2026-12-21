@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Security;
 
+use App\Enums\UserRole;
 use App\Livewire\Users\Form as UserForm;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -132,11 +133,11 @@ class HttpHardeningTest extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(UserForm::class, ['user' => $admin])
-            ->set('role', 'sales')
+            ->set('roles', ['admin', 'director'])
             ->call('save')
             ->assertForbidden();
 
-        $this->assertTrue($admin->fresh()->isAdmin());
+        $this->assertSame([UserRole::Admin], $admin->fresh()->roles());
     }
 
     public function test_non_admin_cannot_create_an_admin_through_the_component(): void

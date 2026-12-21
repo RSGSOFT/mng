@@ -4,6 +4,7 @@ namespace Tests\Feature\Telegram;
 
 use App\Enums\TelegramChatPurpose;
 use App\Enums\TelegramChatType;
+use App\Enums\UserRole;
 use App\Livewire\Telegram\ChatsIndex;
 use App\Models\TelegramChat;
 use App\Models\User;
@@ -68,12 +69,12 @@ class ChatAssistantToggleTest extends TestCase
         $this->assertFalse($chat->refresh()->assistant_enabled);
     }
 
-    /** Spec 03 section 26: the admin has all rights. */
-    public function test_an_admin_switches_the_assistant_like_a_manager(): void
+    /** With both roles a person has the rights of both. */
+    public function test_an_admin_who_is_also_a_manager_switches_the_assistant_like_a_manager(): void
     {
         $chat = $this->chat();
 
-        Livewire::actingAs(User::factory()->admin()->create())->test(ChatsIndex::class)
+        Livewire::actingAs(User::factory()->roles(UserRole::Admin, UserRole::Manager)->create())->test(ChatsIndex::class)
             ->assertSee('Acme group')
             ->assertSee('data-assistant="off"', false)
             ->assertSee('data-action="toggle-assistant"', false)
@@ -87,7 +88,7 @@ class ChatAssistantToggleTest extends TestCase
     {
         $chat = $this->chat();
 
-        Livewire::actingAs(User::factory()->finance()->create())->test(ChatsIndex::class)
+        Livewire::actingAs(User::factory()->financist()->create())->test(ChatsIndex::class)
             ->assertForbidden();
 
         $this->assertFalse($chat->refresh()->assistant_enabled);

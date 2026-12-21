@@ -24,7 +24,7 @@ class LeadPolicy
     public function view(User $user, Lead $lead): bool
     {
         if ($lead->owner_id === null) {
-            return in_array(PermissionMap::scopeFor($user, 'leads.view'), [DataScope::All, DataScope::Department], true);
+            return PermissionMap::scopeFor($user, 'leads.view') === DataScope::All;
         }
 
         return PermissionMap::allowsFor($user, 'leads.view', $lead->owner_id);
@@ -109,7 +109,7 @@ class LeadPolicy
     private function manages(User $user, Lead $lead): bool
     {
         if ($lead->owner_id === null) {
-            return $this->view($user, $lead) && in_array(PermissionMap::scopeFor($user, 'leads.update'), [DataScope::All, DataScope::Department], true);
+            return $this->view($user, $lead) && PermissionMap::scopeFor($user, 'leads.update') === DataScope::All;
         }
 
         return $this->view($user, $lead) && PermissionMap::allowsFor($user, 'leads.update', $lead->owner_id);

@@ -370,7 +370,7 @@ class TelegramChats
         $lead = $chat->lead;
 
         return $lead !== null
-            ? User::query()->where('is_active', true)->get()->filter(fn (User $user): bool => $user->can('assign', $lead))->values()
+            ? User::query()->with('roleAssignments')->where('is_active', true)->get()->filter(fn (User $user): bool => $user->can('assign', $lead))->values()
             : collect();
     }
 

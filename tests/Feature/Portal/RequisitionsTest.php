@@ -57,7 +57,7 @@ class RequisitionsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->customer = Customer::factory()->ownedBy($this->rep)->create(['currency' => 'UZS', 'portal_enabled' => true, 'name' => 'Client A']);
         $this->printers = Category::factory()->create(['name' => 'Printers']);
         $this->scales = Category::factory()->create(['name' => 'Scales']);
@@ -188,7 +188,7 @@ class RequisitionsTest extends TestCase
 
     }
 
-    public function test_our_side_sees_only_sent_requests_within_owner_scope(): void
+    public function test_our_side_sees_only_sent_requests(): void
     {
         $requester = $this->portalUser(['requester'], 'req@client.uz');
         $manager = $this->portalUser(['purchase_manager'], 'pm@client.uz');
@@ -203,8 +203,8 @@ class RequisitionsTest extends TestCase
         $this->actingAs($this->rep)->get(route('requisitions.index'))->assertOk()->assertSee($sent->number)->assertDontSee($draft->number);
         $this->actingAs($this->rep)->get(route('requisitions.show', $sent))->assertOk()->assertSee('Sent one');
         $this->actingAs($this->rep)->get(route('requisitions.show', $draft))->assertForbidden();
-        $this->actingAs(User::factory()->sales()->create())->get(route('requisitions.show', $sent))->assertForbidden();
-        $this->assertTrue(User::factory()->admin()->create()->can('manage', $sent->fresh()), 'Admin has all rights (Spec 03 section 26).');
+        $this->actingAs(User::factory()->cashier()->create())->get(route('requisitions.show', $sent))->assertForbidden();
+        $this->assertFalse(User::factory()->admin()->create()->can('manage', $sent->fresh()));
     }
 
     /** AC-6 */

@@ -186,7 +186,7 @@ class ManageRequisition
         $requisition->customer?->logActivity('requisition_received', ['number' => $requisition->number]);
 
         $fresh = $requisition->fresh();
-        $recipients = $fresh->owner !== null ? collect([$fresh->owner]) : User::query()->internal()->active()->get()->filter(fn (User $user): bool => PermissionMap::scopeFor($user, 'requisitions.manage') === DataScope::All);
+        $recipients = $fresh->owner !== null ? collect([$fresh->owner]) : User::query()->with('roleAssignments')->internal()->active()->get()->filter(fn (User $user): bool => PermissionMap::scopeFor($user, 'requisitions.manage') === DataScope::All);
 
         foreach ($recipients as $recipient) {
             $recipient->notify(new RequisitionUpdated($fresh, 'requisition_received', false));

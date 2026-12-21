@@ -35,7 +35,7 @@ class CustomerPortalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
     }
 
     /**

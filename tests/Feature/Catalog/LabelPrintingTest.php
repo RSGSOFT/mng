@@ -154,7 +154,7 @@ class LabelPrintingTest extends TestCase
         $this->assertNotEmpty($template->elements);
         $this->get(route('settings.label-templates.edit', $template))->assertOk()->assertSee('data-ref="stage"', false);
 
-        $this->actingAs(User::factory()->role(UserRole::Sales)->create());
+        $this->actingAs(User::factory()->role(UserRole::Operator)->create());
         $this->get(route('settings.label-templates'))->assertForbidden();
         $this->get(route('settings.label-templates.edit', $template))->assertForbidden();
     }

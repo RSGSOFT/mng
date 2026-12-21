@@ -56,8 +56,8 @@ return [
         'cancelled' => 'Cancel act',
     ],
     'approval_level' => [
-        'head' => 'Approval: warehouse head',
-        'high' => 'Approval: CEO or finance (above the value limit)',
+        'head' => 'Approval: manager',
+        'high' => 'Approval: Director or finance (above the value limit)',
     ],
     'claim_status' => [
         'none' => 'No claim',

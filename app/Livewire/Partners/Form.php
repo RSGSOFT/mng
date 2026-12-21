@@ -237,7 +237,7 @@ class Form extends Component
         $supplier = array_intersect(['supplier', 'carrier'], $this->roles) !== [];
         $term = mb_strtolower(trim($this->ownerSearch));
 
-        return User::query()->internal()->active()->orderBy('name')->get()
+        return User::query()->with('roleAssignments')->internal()->active()->orderBy('name')->get()
             ->filter(fn (User $user): bool => $user->id === auth()->id()
                 || ($customer && (PermissionMap::allows($user, 'customers.create') || PermissionMap::allows($user, 'leads.create')))
                 || ($supplier && PermissionMap::allows($user, 'counterparties.manage'))

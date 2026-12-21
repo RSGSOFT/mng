@@ -4,6 +4,7 @@ namespace Tests\Feature\Stock;
 
 use App\Actions\Stock\RegisterSerials;
 use App\Enums\ReceiptSource;
+use App\Enums\UserRole;
 use App\Livewire\Catalog\Items\Show as ItemShow;
 use App\Livewire\Stock\SerialRegistration;
 use App\Models\ActivityLog;
@@ -38,7 +39,7 @@ class SerialRegistrationTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->stock = User::factory()->stockManager()->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
         $this->warehouse = Warehouse::factory()->create(['name' => 'Main']);
     }
 
@@ -156,7 +157,7 @@ GOOD01
     {
         $item = $this->serializedItem($this->warehouse);
         $plain = Item::factory()->create(['is_serialized' => false]);
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         Livewire::actingAs($sales)->test(SerialRegistration::class)
             ->assertDontSee(__('stock.register.button'))
@@ -167,8 +168,8 @@ GOOD01
         $this->actingAs($accountant)->get(route('serials.index'))->assertOk()->assertDontSee(__('stock.register.button'));
         $this->assertFalse($accountant->can('register', ItemSerial::class));
 
-        // Spec 03 section 26: the admin has all rights, serial registration included.
-        $admin = User::factory()->admin()->create();
+        $this->assertFalse(User::factory()->admin()->create()->can('register', ItemSerial::class));
+        $admin = User::factory()->roles(UserRole::Admin, UserRole::WarehouseOperator)->create();
         Livewire::actingAs($admin)->test(SerialRegistration::class)
             ->assertSee(__('stock.register.button'))
             ->call('openDialog')->assertOk();

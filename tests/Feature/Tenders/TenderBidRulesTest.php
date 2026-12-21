@@ -8,7 +8,6 @@ use App\Actions\Tenders\SubmitBid;
 use App\Enums\BidStatus;
 use App\Enums\DepartmentRole;
 use App\Models\ActivityLog;
-use App\Models\Department;
 use App\Models\TenderBid;
 use App\Models\TenderBidLine;
 use App\Models\TenderBidLot;
@@ -102,9 +101,7 @@ class TenderBidRulesTest extends TestCase
         $head = $this->logistics(DepartmentRole::Head);
         $manager = User::factory()->manager()->create();
         $admin = User::factory()->admin()->create();
-        $admin->departments()->attach(Department::query()->where('code', 'logistics')->value('id'), ['role' => 'head', 'is_primary' => false]);
-        $admin->unsetRelation('departments');
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         $tender = $this->publish($this->transportTender($owner), $owner, $head);
         $bid = $this->transportBid($tender, $tender->invitations()->first(), $colleague, '31415926');
@@ -112,7 +109,7 @@ class TenderBidRulesTest extends TestCase
         $this->assertTrue($colleague->can('viewContent', $bid), 'The enterer sees the bid they typed.');
 
         foreach ([$owner, $head, $manager, $admin, $sales] as $user) {
-            $this->assertFalse($user->can('viewContent', $bid->fresh()), $user->role?->value.' must not see sealed content.');
+            $this->assertFalse($user->can('viewContent', $bid->fresh()), $user->rolesLabel().' must not see sealed content.');
             $this->assertFalse($user->can('viewBids', $tender->fresh()));
         }
 
@@ -125,7 +122,7 @@ class TenderBidRulesTest extends TestCase
             $this->assertTrue($user->can('viewContent', $bid->fresh()));
         }
 
-        $this->assertTrue($admin->can('viewContent', $bid->fresh()), 'After opening the admin reads all bids (Spec 03 section 26).');
+        $this->assertTrue($admin->can('viewContent', $bid->fresh()), 'After opening the admin reads all bids.');
         $this->assertFalse($sales->can('viewContent', $bid->fresh()));
     }
 

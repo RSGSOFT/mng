@@ -19,10 +19,10 @@ class UpdateCustomerTest extends TestCase
     use RefreshDatabase;
 
     /** AC-1.6 */
-    public function test_sales_rep_cannot_edit_someone_elses_customer(): void
+    public function test_a_role_without_the_right_cannot_edit_a_customer(): void
     {
         $customer = Customer::factory()->create(['city' => 'Tashkent']);
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->warehouseOperator()->create());
 
         $this->get(route('customers.edit', $customer))->assertForbidden();
         Livewire::test(Form::class, ['customer' => $customer])->assertForbidden();
@@ -33,8 +33,8 @@ class UpdateCustomerTest extends TestCase
     /** AC-1.7 */
     public function test_sales_rep_cannot_change_owner_or_commercial_terms_of_own_customer(): void
     {
-        $rep = User::factory()->sales()->create();
-        $other = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
+        $other = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create();
         $this->actingAs($rep);
 
@@ -49,7 +49,7 @@ class UpdateCustomerTest extends TestCase
     /** AC-1.8 */
     public function test_finance_sets_payment_terms_only(): void
     {
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         $customer = Customer::factory()->create(['currency' => 'UZS', 'city' => 'Tashkent']);
         $this->actingAs($finance);
 
@@ -66,7 +66,7 @@ class UpdateCustomerTest extends TestCase
     /** AC-1.12 */
     public function test_activity_records_only_the_changed_field(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create(['city' => 'Tashkent']);
         $this->actingAs($rep);
 
@@ -81,8 +81,8 @@ class UpdateCustomerTest extends TestCase
     public function test_manager_changes_owner_and_it_is_logged(): void
     {
         $manager = User::factory()->manager()->create();
-        $from = User::factory()->sales()->create();
-        $to = User::factory()->sales()->create();
+        $from = User::factory()->operator()->create();
+        $to = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($from)->create();
         $this->actingAs($manager);
 
@@ -96,7 +96,7 @@ class UpdateCustomerTest extends TestCase
     public function test_tax_id_is_locked_once_linked_to_1c(): void
     {
         $customer = Customer::factory()->fromOneC()->create(['tax_id' => '301234567']);
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->manager()->create());
 
         Livewire::test(Form::class, ['customer' => $customer])->set('tax_id', '309999999')->call('save')->assertHasErrors(['tax_id']);
 
@@ -104,7 +104,7 @@ class UpdateCustomerTest extends TestCase
     }
 
     /** AC-1.11 */
-    public function test_manager_archives_and_only_admin_restores(): void
+    public function test_manager_archives_and_restores_but_an_operator_does_not(): void
     {
         $customer = Customer::factory()->create(['name' => 'Archive Me']);
         $this->actingAs(User::factory()->manager()->create());
@@ -114,10 +114,11 @@ class UpdateCustomerTest extends TestCase
         $this->assertSoftDeleted($customer);
         $this->assertSame('archived', $customer->activities()->first()->event);
         Livewire::test(Index::class)->assertDontSee('Archive Me')->set('archived', true)->assertSee('Archive Me');
+        $this->actingAs(User::factory()->operator()->create());
         Livewire::test(Show::class, ['customer' => $customer->fresh()])->call('restore')->assertForbidden();
         $this->get(route('customers.edit', $customer))->assertNotFound();
 
-        $this->actingAs(User::factory()->admin()->create());
+        $this->actingAs(User::factory()->manager()->create());
         $this->get(route('customers.show', $customer))->assertOk()->assertSee(__('customers.archived_banner'));
         Livewire::test(Show::class, ['customer' => Customer::withTrashed()->find($customer->id)])->call('restore');
 
@@ -126,7 +127,7 @@ class UpdateCustomerTest extends TestCase
 
     public function test_sales_rep_cannot_archive(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create();
         $this->actingAs($rep);
 

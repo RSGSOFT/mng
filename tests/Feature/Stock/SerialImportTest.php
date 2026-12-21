@@ -38,7 +38,7 @@ class SerialImportTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        $this->stock = User::factory()->stockManager()->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
         $this->warehouse = Warehouse::factory()->create();
     }
 

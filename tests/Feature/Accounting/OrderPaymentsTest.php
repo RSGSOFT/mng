@@ -54,7 +54,7 @@ class OrderPaymentsTest extends TestCase
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-10-18 10:00', 'Asia/Tashkent'));
         $this->accountant = User::factory()->accountant()->create();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->customer = Customer::factory()->create(['owner_id' => $this->rep->id]);
         CompanyBankAccount::query()->create(['bank_name' => 'Kapitalbank', 'mfo' => '01158', 'account_number' => '20208000900123456001', 'currency' => 'UZS', 'is_default' => true, 'is_active' => true]);
     }
@@ -112,7 +112,7 @@ class OrderPaymentsTest extends TestCase
         $this->assertSame(PaymentStatus::PendingApproval, $payment->status);
         $this->assertSame(OrderPaymentStatus::Unpaid, $order->fresh()->payment_status, 'Pending payments never count.');
 
-        app(DecidePayment::class)->approve($payment, User::factory()->finance()->create());
+        app(DecidePayment::class)->approve($payment, User::factory()->financist()->create());
         $this->assertSame(560_000, (int) $order->fresh()->paid_minor);
     }
 
@@ -139,7 +139,7 @@ class OrderPaymentsTest extends TestCase
             ->assertSet('amounts.'.$order->id, '3200.00');
 
         [$second] = $record->handle(['customer_id' => $this->customer->id, 'paid_on' => '2026-10-18', 'method' => 'cash', 'orders' => [$order->id => 320_000]], $this->accountant, null, true);
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         app(DecidePayment::class)->approve($first, $finance);
         app(DecidePayment::class)->approve($second, $finance);
 
@@ -165,7 +165,7 @@ class OrderPaymentsTest extends TestCase
 
         $this->assertSame(OrderStatus::Confirmed, $order->fresh()->status);
 
-        app(DecidePayment::class)->reject($payment, User::factory()->finance()->create(), 'Wrong amount');
+        app(DecidePayment::class)->reject($payment, User::factory()->financist()->create(), 'Wrong amount');
         app(CancelOrder::class)->handle($order->fresh(), $manager, 'Customer withdrew');
         $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
     }
@@ -183,7 +183,7 @@ class OrderPaymentsTest extends TestCase
         [$first] = app(RecordOrderPayments::class)->handle(['customer_id' => $this->customer->id, 'paid_on' => '2026-10-18', 'method' => 'cash', 'orders' => [$order->id => 1_120_000]], $this->accountant);
         $second = app(RecordPayment::class)->handle(['customer_id' => $this->customer->id, 'amount_minor' => 1_120_000, 'currency' => 'UZS', 'paid_on' => '2026-10-18', 'method' => 'cash', 'payer_name' => 'Buyer'], $this->accountant, null, true);
         $second->forceFill(['planned_order_id' => $order->id])->save();
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
 
         app(DecidePayment::class)->approve($first, $finance);
         $approved = app(DecidePayment::class)->approve($second, $finance);

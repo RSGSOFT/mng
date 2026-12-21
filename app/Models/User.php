@@ -18,13 +18,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use InvalidArgumentException;
 
 /**
  * @property UserType $type
- * @property UserRole|null $role
+ * @property Collection<int, UserRoleAssignment> $roleAssignments
  */
-#[Fillable(['name', 'email', 'password', 'role', 'is_active', 'type', 'phone', 'position', 'locale'])]
+#[Fillable(['name', 'email', 'password', 'is_active', 'type', 'phone', 'position', 'locale'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
@@ -54,27 +53,8 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'type' => 'internal',
-        'role' => 'sales',
         'is_active' => true,
     ];
-
-    /**
-     * Spec 03 DEC-9: portal users never carry a global role; internal users always do.
-     */
-    protected static function booted(): void
-    {
-        static::saving(function (User $user): void {
-            if ($user->type === UserType::Portal) {
-                $user->role = null;
-
-                return;
-            }
-
-            if ($user->role === null) {
-                throw new InvalidArgumentException('Internal users must have a role.');
-            }
-        });
-    }
 
     /**
      * Get the attributes that should be cast.
@@ -87,7 +67,6 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'type' => UserType::class,
-            'role' => UserRole::class,
             'is_active' => 'boolean',
             'locale' => Locale::class,
             'notification_preferences' => 'array',
@@ -163,11 +142,55 @@ class User extends Authenticatable
     }
 
     /**
-     * Global role check. Always false for portal users, even if a role was set directly in the DB.
+     * The roles held by the user, written only by App\Actions\Users\AssignUserRoles.
+     *
+     * @return HasMany<UserRoleAssignment, $this>
      */
-    public function hasRole(UserRole $role): bool
+    public function roleAssignments(): HasMany
     {
-        return $this->isInternal() && $this->role === $role;
+        return $this->hasMany(UserRoleAssignment::class);
+    }
+
+    /**
+     * The user's roles in the order of the enum. Always empty for portal users, even if a row was
+     * written directly in the DB.
+     *
+     * @return list<UserRole>
+     */
+    public function roles(): array
+    {
+        if (! $this->isInternal()) {
+            return [];
+        }
+
+        $held = $this->roleAssignments->pluck('role')->all();
+
+        return array_values(array_filter(UserRole::cases(), fn (UserRole $role): bool => in_array($role, $held, true)));
+    }
+
+    /**
+     * Whether the user holds the role, or any of the roles when several are given.
+     */
+    public function hasRole(UserRole ...$roles): bool
+    {
+        return array_intersect(array_column($roles, 'value'), array_column($this->roles(), 'value')) !== [];
+    }
+
+    /** Role names for display, e.g. "Manager, Accountant"; empty when the user has none. */
+    public function rolesLabel(): string
+    {
+        return implode(', ', array_map(fn (UserRole $role): string => $role->label(), $this->roles()));
+    }
+
+    /**
+     * Internal users who hold any of the roles.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeWithRole(Builder $query, UserRole ...$roles): void
+    {
+        $query->where($query->qualifyColumn('type'), UserType::Internal)
+            ->whereHas('roleAssignments', fn (Builder $held) => $held->whereIn('role', $roles));
     }
 
     public function isAdmin(): bool
@@ -211,10 +234,6 @@ class User extends Authenticatable
      */
     protected function activityEventForUpdate(array $changedKeys): string
     {
-        if (in_array('role', $changedKeys, true)) {
-            return 'role_changed';
-        }
-
         $activationKeys = ['is_active', 'deactivated_at', 'deactivated_by'];
 
         if (in_array('is_active', $changedKeys, true) && array_diff($changedKeys, $activationKeys) === []) {

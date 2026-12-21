@@ -38,7 +38,7 @@ class WarehouseSettingsTest extends TestCase
 
     public function test_warehouse_staff_cannot_change_it(): void
     {
-        $stockManager = User::factory()->stockManager()->create();
+        $stockManager = User::factory()->warehouseOperator()->create();
 
         $this->actingAs($stockManager)->get(route('settings.warehouse'))->assertForbidden();
         Livewire::actingAs($stockManager)->test(Warehouse::class)->assertForbidden();

@@ -89,7 +89,7 @@ class DepartmentManagementTest extends TestCase
     public function test_admin_adds_a_member_and_the_change_is_logged(): void
     {
         $logistics = $this->department('logistics');
-        $user = User::factory()->staff()->create(['name' => 'Lola']);
+        $user = User::factory()->withoutRoles()->create(['name' => 'Lola']);
 
         Livewire::test(Form::class, ['department' => $logistics])
             ->set('memberUserId', $user->id)
@@ -110,8 +110,8 @@ class DepartmentManagementTest extends TestCase
     public function test_a_department_has_exactly_one_head(): void
     {
         $logistics = $this->department('logistics');
-        User::factory()->staff()->inDepartment('logistics', DepartmentRole::Head)->create(['name' => 'First Head']);
-        $second = User::factory()->staff()->create();
+        User::factory()->withoutRoles()->inDepartment('logistics', DepartmentRole::Head)->create(['name' => 'First Head']);
+        $second = User::factory()->withoutRoles()->create();
 
         Livewire::test(Form::class, ['department' => $logistics])
             ->set('memberUserId', $second->id)
@@ -126,7 +126,7 @@ class DepartmentManagementTest extends TestCase
     /** BR-O.1 */
     public function test_a_user_has_one_primary_department(): void
     {
-        $user = User::factory()->staff()->inDepartment('logistics')->create();
+        $user = User::factory()->withoutRoles()->inDepartment('logistics')->create();
         $purchase = $this->department('purchase');
 
         Livewire::test(Form::class, ['department' => $purchase])
@@ -156,7 +156,7 @@ class DepartmentManagementTest extends TestCase
 
     public function test_changing_role_and_removing_a_member(): void
     {
-        $user = User::factory()->staff()->inDepartment('logistics')->inDepartment('purchase', primary: false)->create();
+        $user = User::factory()->withoutRoles()->inDepartment('logistics')->inDepartment('purchase', primary: false)->create();
         $logistics = $this->department('logistics');
 
         Livewire::test(Form::class, ['department' => $logistics])

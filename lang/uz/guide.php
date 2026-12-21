@@ -103,8 +103,8 @@ return [
                 ],
             ],
         ],
-        'sales' => [
-            'title' => 'Savdo',
+        'operator' => [
+            'title' => 'Operator',
             'intro' => 'Birinchi murojaatdan to‘langan va yetkazilgan buyurtmagacha.',
             'steps' => [
                 'power_of_attorney' => [
@@ -162,7 +162,7 @@ return [
             ],
         ],
         'manager' => [
-            'title' => 'Savdo rahbari',
+            'title' => 'Menejer va direktor',
             'intro' => 'Tasdiqlar, jamoa voronkasi va natijalar.',
             'steps' => [
                 ...$showroomAndAssistant,
@@ -222,7 +222,7 @@ return [
                 ],
             ],
         ],
-        'finance' => [
+        'financist' => [
             'title' => 'Moliyachi',
             'intro' => 'Nazorat va tasdiqlash (tekshiruvchi).',
             'steps' => [
@@ -248,13 +248,13 @@ return [
                 ],
             ],
         ],
-        'stock_manager' => [
+        'warehouse_operator' => [
             'title' => 'Omborchi',
             'intro' => 'Kirimlar, kataklar, seriya raqamlari, qadoqlash va yetkazish.',
             'steps' => [
                 'receipts' => [
                     'title' => '1C dan kelgan kirimlarni qabul qilish',
-                    'text' => 'Ombor > Kirimlar. Yetkazib beruvchilardan kirimlar 1C dan kutilgan miqdor bilan keladi. «Qabul qilishni boshlash» ni bosing va haqiqatda kelgan miqdorni kiriting. Seriya hisobidagi tovarlar uchun raqamlarni skanerlang: qabul qilingan miqdor ulardan hisoblanadi; har bir shikastlangan birlikda «Shikastlangan» belgisini qo‘ying va shikastni yozing. Boshqa tovarlar uchun qabul qilingan va shikastlangan miqdorni kiriting (shikastni izohda yozing). «Tekshirilgan deb belgilash», so‘ng «O‘tkazish» ni bosing; karantinga faqat shikastlangan raqamlar tushadi, natija esa 1C olishi uchun mavjud bo‘ladi. Biror narsani aniqlash kerak bo‘lsa, kirimni to‘xtatib turing; uni ombor mudiri davom ettiradi. O‘zingiz faqat mijoz qaytarishlari va boshlang‘ich qoldiqlarni yaratasiz.',
+                    'text' => 'Ombor > Kirimlar. Yetkazib beruvchilardan kirimlar 1C dan kutilgan miqdor bilan keladi. «Qabul qilishni boshlash» ni bosing va haqiqatda kelgan miqdorni kiriting. Seriya hisobidagi tovarlar uchun raqamlarni skanerlang: qabul qilingan miqdor ulardan hisoblanadi; har bir shikastlangan birlikda «Shikastlangan» belgisini qo‘ying va shikastni yozing. Boshqa tovarlar uchun qabul qilingan va shikastlangan miqdorni kiriting (shikastni izohda yozing). «Tekshirilgan deb belgilash», so‘ng «O‘tkazish» ni bosing; karantinga faqat shikastlangan raqamlar tushadi, natija esa 1C olishi uchun mavjud bo‘ladi. Biror narsani aniqlash kerak bo‘lsa, kirimni to‘xtatib turing; uni menejer davom ettiradi. O‘zingiz faqat mijoz qaytarishlari va boshlang‘ich qoldiqlarni yaratasiz.',
                 ],
                 'receipt_serials' => [
                     'title' => 'Seriya raqamlarini qismlab kiritish',
@@ -270,7 +270,7 @@ return [
                 ],
                 'stock_off' => [
                     'title' => 'Shikastlangan yoki yo‘qolgan tovarni hisobdan chiqarish',
-                    'text' => 'Kirimda aniqlangan shikast hisobdan chiqarish dalolatnomasi qoralamasini ochadi; boshqa holatlar uchun (saqlash yoki tashishda shikast, yo‘qotish, o‘g‘irlik, muddat o‘tishi, brak, ichki foydalanish, namunalar, rad etilgan qaytarishlar) Ombor > Hisobdan chiqarish bo‘limida dalolatnoma yarating. Seriya raqamlarini tanlang, rasm qo‘shing, yuboring; ombor mudiri tasdiqlaydi (chegaradan yuqori bo‘lsa — direktor yoki moliya), so‘ng uni o‘tkazasiz. Kirimdagi shikast bo‘yicha yetkazib beruvchiga da’voni kuzatish mumkin.',
+                    'text' => 'Kirimda aniqlangan shikast hisobdan chiqarish dalolatnomasi qoralamasini ochadi; boshqa holatlar uchun (saqlash yoki tashishda shikast, yo‘qotish, o‘g‘irlik, muddat o‘tishi, brak, ichki foydalanish, namunalar, rad etilgan qaytarishlar) Ombor > Hisobdan chiqarish bo‘limida dalolatnoma yarating. Seriya raqamlarini tanlang, rasm qo‘shing, yuboring; menejer tasdiqlaydi (chegaradan yuqori bo‘lsa — direktor yoki moliya), so‘ng uni o‘tkazasiz. Kirimdagi shikast bo‘yicha yetkazib beruvchiga da’voni kuzatish mumkin.',
                 ],
                 'serials' => [
                     'title' => 'Seriya raqamlarini ro‘yxatga olish',
@@ -290,7 +290,7 @@ return [
                 ],
             ],
         ],
-        'staff' => [
+        'procurement' => [
             'title' => 'Xaridlar va logistika',
             'intro' => 'Tenderlar, yetkazib beruvchilar, tashuvchilar va xarid buyurtmalari.',
             'steps' => [
@@ -314,7 +314,7 @@ return [
         ],
         'admin' => [
             'title' => 'Administrator',
-            'intro' => 'Tizim sozlamalari va boshqa rollarning barcha biznes huquqlari (bu ish boshqa varaqlarda ko‘rsatilgan). Hamma kabi administrator o‘zi kiritgan yozuvni tasdiqlamaydi, bekor qilmaydi va qaytarmaydi (ijrochi ≠ tekshiruvchi), muhrlangan tender taklifini esa ochilishidan oldin faqat uni o‘zi kiritgan bo‘lsa ko‘radi.',
+            'intro' => 'Tizim sozlamalari: foydalanuvchilar, 1C, qurilmalar va parametrlar. Administrator hamma narsani ochadi va ko‘radi, lekin ish hujjatlarini faqat ish roli ham bo‘lsa (masalan, direktor) tasdiqlaydi yoki o‘zgartiradi.',
             'steps' => [
                 'setup' => [
                     'title' => 'Ishga tushirish ro‘yxati',
@@ -322,7 +322,7 @@ return [
                 ],
                 'users' => [
                     'title' => 'Foydalanuvchilar va rollar',
-                    'text' => 'Foydalanuvchilarni to‘g‘ri rol, bo‘lim va asosiy til bilan yarating. Ketganlarni o‘chiring. Telefon yo‘qolsa ikki bosqichli tekshiruvni tiklang. «Foydalanuvchilar > tahrirlash > Telegram» da bot ko‘rgan Telegram foydalanuvchisini bog‘lash mumkin; bog‘lash bot kodi bilan tasdiqlanguncha (yoki sabab bilan «Shaxsan tekshirildi») kutiladi.',
+                    'text' => 'Foydalanuvchilarni to‘g‘ri rollar, bo‘lim va asosiy til bilan yarating. Ketganlarni o‘chiring. Telefon yo‘qolsa ikki bosqichli tekshiruvni tiklang. «Foydalanuvchilar > tahrirlash > Telegram» da bot ko‘rgan Telegram foydalanuvchisini bog‘lash mumkin; bog‘lash bot kodi bilan tasdiqlanguncha (yoki sabab bilan «Shaxsan tekshirildi») kutiladi.',
                 ],
                 'import' => [
                     'title' => 'Dastlabki import',

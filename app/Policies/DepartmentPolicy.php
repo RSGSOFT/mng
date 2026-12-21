@@ -3,13 +3,12 @@
 namespace App\Policies;
 
 use App\Authorization\PermissionMap;
-use App\Enums\DataScope;
 use App\Models\Department;
 use App\Models\User;
 
 /**
- * Spec 03 section 4.10: admin manages departments and memberships; managers view all;
- * department heads and specialists view their own departments.
+ * Spec 03 section 4.10: admin manages departments and memberships; managers and the
+ * director view them. Being in a department gives no rights.
  */
 class DepartmentPolicy
 {
@@ -20,11 +19,7 @@ class DepartmentPolicy
 
     public function view(User $user, Department $department): bool
     {
-        return match (PermissionMap::scopeFor($user, 'departments.view')) {
-            DataScope::All => true,
-            DataScope::Department => $user->activeDepartments()->contains('id', $department->id),
-            default => false,
-        };
+        return PermissionMap::allows($user, 'departments.view');
     }
 
     public function create(User $user): bool

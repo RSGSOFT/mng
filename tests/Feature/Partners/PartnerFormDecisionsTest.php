@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Partners;
 
-use App\Enums\DepartmentRole;
 use App\Enums\LegalType;
 use App\Livewire\Partners\Form;
 use App\Livewire\Settings\ReferenceLists;
@@ -94,9 +93,9 @@ class PartnerFormDecisionsTest extends TestCase
 
     public function test_owner_list_follows_the_roles_and_changing_it_needs_the_assign_right(): void
     {
-        $sales = User::factory()->sales()->create(['name' => 'Sales Person']);
-        $stock = User::factory()->stockManager()->create(['name' => 'Stock Person']);
-        $purchaser = User::factory()->staff()->inDepartment('purchase', DepartmentRole::Head)->create(['name' => 'Purchase Person']);
+        $sales = User::factory()->operator()->create(['name' => 'Sales Person']);
+        $stock = User::factory()->warehouseOperator()->create(['name' => 'Stock Person']);
+        $purchaser = User::factory()->importManager()->create(['name' => 'Purchase Person']);
 
         $form = $this->form();
         $owners = $form->instance()->owners->pluck('name')->all();
@@ -134,7 +133,7 @@ class PartnerFormDecisionsTest extends TestCase
 
     public function test_reference_lists_page_manages_entries_and_never_deletes_used_ones(): void
     {
-        Livewire::actingAs(User::factory()->sales()->create())->test(ReferenceLists::class)->assertForbidden();
+        Livewire::actingAs(User::factory()->operator()->create())->test(ReferenceLists::class)->assertForbidden();
 
         $page = Livewire::actingAs($this->manager)->test(ReferenceLists::class)->assertSee(__('reference.lists.industry'))
             ->set('new.en', 'Mining')->set('new.ru', 'Добыча')->set('new.uz', 'Kon sanoati')->call('add')->assertHasNoErrors();

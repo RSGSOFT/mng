@@ -34,7 +34,6 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'role' => UserRole::Sales,
             'is_active' => true,
         ];
     }
@@ -49,11 +48,40 @@ class UserFactory extends Factory
         ]);
     }
 
+    /** An employee without a role would see nothing, so the default is an operator. */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            if ($user->isInternal()) {
+                $this->setRoles($user, [UserRole::Operator]);
+            }
+        });
+    }
+
+    /** Exactly these roles (the last call wins); no arguments: a new employee without any role. */
+    public function roles(UserRole ...$roles): static
+    {
+        return $this->afterCreating(fn (User $user) => $this->setRoles($user, $roles));
+    }
+
     public function role(UserRole $role): static
     {
-        return $this->state(fn (array $attributes) => [
-            'role' => $role,
-        ]);
+        return $this->roles($role);
+    }
+
+    public function withoutRoles(): static
+    {
+        return $this->roles();
+    }
+
+    /**
+     * @param  array<int, UserRole>  $roles
+     */
+    private function setRoles(User $user, array $roles): void
+    {
+        $user->roleAssignments()->delete();
+        $user->roleAssignments()->createMany(array_map(fn (UserRole $role): array => ['role' => $role], $roles));
+        $user->unsetRelation('roleAssignments');
     }
 
     public function admin(): static
@@ -66,14 +94,25 @@ class UserFactory extends Factory
         return $this->role(UserRole::Manager);
     }
 
-    public function sales(): static
+    public function director(): static
     {
-        return $this->role(UserRole::Sales);
+        return $this->role(UserRole::Director);
     }
 
-    public function finance(): static
+    /** Only the till: the usual "no rights in the back office" person in tests. */
+    public function cashier(): static
     {
-        return $this->role(UserRole::Finance);
+        return $this->role(UserRole::Cashier);
+    }
+
+    public function operator(): static
+    {
+        return $this->role(UserRole::Operator);
+    }
+
+    public function financist(): static
+    {
+        return $this->role(UserRole::Financist);
     }
 
     public function accountant(): static
@@ -81,14 +120,24 @@ class UserFactory extends Factory
         return $this->role(UserRole::Accountant);
     }
 
-    public function stockManager(): static
+    public function warehouseOperator(): static
     {
-        return $this->role(UserRole::StockManager);
+        return $this->role(UserRole::WarehouseOperator);
     }
 
-    public function staff(): static
+    public function importManager(): static
     {
-        return $this->role(UserRole::Staff);
+        return $this->role(UserRole::ImportManager);
+    }
+
+    public function exportManager(): static
+    {
+        return $this->role(UserRole::ExportManager);
+    }
+
+    public function serviceEngineer(): static
+    {
+        return $this->role(UserRole::ServiceEngineer);
     }
 
     public function inactive(): static
@@ -105,7 +154,6 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'type' => UserType::Portal,
-            'role' => null,
             'password' => null,
         ]);
     }

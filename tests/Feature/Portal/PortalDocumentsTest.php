@@ -38,7 +38,7 @@ class PortalDocumentsTest extends TestCase
         Storage::fake('local');
         $this->setUpCompany();
         $this->seedAgreementTemplates();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->order = $this->simpleOrder($this->rep, '2', '10', $this->agreementReadyCustomer($this->rep));
         app(ConfirmOrder::class)->handle($this->order, $this->rep);
         $this->order->refresh();
@@ -60,7 +60,7 @@ class PortalDocumentsTest extends TestCase
         $this->assertSame(['finance'], $membership->roles);
         $this->assertNull($membership->user->password);
 
-        $stranger = User::factory()->sales()->create();
+        $stranger = User::factory()->cashier()->create();
         Livewire::actingAs($stranger)->test(PortalAccess::class, ['customerId' => $customer->id])->assertForbidden();
     }
 

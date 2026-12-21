@@ -3,18 +3,16 @@
 namespace App\Authorization;
 
 use App\Enums\DataScope;
-use App\Models\Department;
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 /**
- * Reads config/permissions.php: which data scope a user has for an ability, combining the
- * global role with department memberships (widest grant wins, Spec 03 BR-O.2).
- * Policies combine the scope with record facts (owner); list queries use applyScope().
- * An active internal admin has every ability defined in the map with scope `all` (Spec 03
- * section 26, user decision 2026-11-17, replaces DEC-10); rules that protect the data for every
- * user (sealed bids, maker != checker, own account) stay in the policies and actions.
+ * Reads config/permissions.php: which data scope a user has for an ability. A user may hold several
+ * roles; the widest grant of any of them wins. Roles are the only source of rights, for the admin too.
+ * Policies combine the scope with record facts (owner); list queries use applyScope(). Rules that
+ * protect the data for every user (sealed bids, maker != checker, own account) stay in the policies
+ * and actions.
  */
 final class PermissionMap
 {
@@ -34,14 +32,10 @@ final class PermissionMap
             return null;
         }
 
-        if ($user->isAdmin()) {
-            return DataScope::All;
-        }
-
         $scope = null;
 
-        foreach ($grants as $grant => $value) {
-            if (self::matches($user, (string) $grant)) {
+        foreach ($grants as $role => $value) {
+            if ($user->hasRole(UserRole::from((string) $role))) {
                 $scope = DataScope::widest($scope, DataScope::from($value));
             }
         }
@@ -61,7 +55,6 @@ final class PermissionMap
     {
         return match (self::scopeFor($user, $ability)) {
             DataScope::All => true,
-            DataScope::Department => $ownerId !== null && ($ownerId === $user->id || in_array($ownerId, self::colleagueIds($user), true)),
             DataScope::Own, DataScope::Linked => $ownerId !== null && $ownerId === $user->id,
             null => false,
         };
@@ -81,60 +74,8 @@ final class PermissionMap
 
         return match (self::scopeFor($user, $ability)) {
             DataScope::All => $query,
-            DataScope::Department => $query->whereIn($column, [$user->id, ...self::colleagueIds($user)]),
             DataScope::Own, DataScope::Linked => $query->where($column, $user->id),
             null => $query->whereRaw('1 = 0'),
         };
-    }
-
-    /**
-     * Ids of users sharing at least one active department with the user (excluding the user).
-     *
-     * @return list<int>
-     */
-    public static function colleagueIds(User $user): array
-    {
-        $departmentIds = $user->activeDepartments()->pluck('id')->all();
-
-        if ($departmentIds === []) {
-            return [];
-        }
-
-        return DB::table('department_user')
-            ->whereIn('department_id', $departmentIds)
-            ->where('user_id', '!=', $user->id)
-            ->distinct()
-            ->pluck('user_id')
-            ->map(fn (mixed $id): int => (int) $id)
-            ->all();
-    }
-
-    /**
-     * Whether a grant key (role:x or dept:code:role) applies to the user. Used by other
-     * grant-keyed config such as offer discount limits.
-     */
-    public static function matchesGrant(User $user, string $grant): bool
-    {
-        return $user->isInternal() && $user->is_active && self::matches($user, $grant);
-    }
-
-    private static function matches(User $user, string $grant): bool
-    {
-        $parts = explode(':', $grant);
-
-        if ($parts[0] === 'role') {
-            return $user->role !== null && $user->role->value === ($parts[1] ?? null);
-        }
-
-        if ($parts[0] !== 'dept' || count($parts) !== 3) {
-            return false;
-        }
-
-        [, $code, $role] = $parts;
-
-        return $user->activeDepartments()->contains(
-            fn (Department $department): bool => ($code === '*' || $department->code === $code)
-                && ($role === '*' || $department->membership->role->value === $role),
-        );
     }
 }

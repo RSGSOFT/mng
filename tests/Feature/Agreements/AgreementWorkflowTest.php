@@ -48,7 +48,7 @@ class AgreementWorkflowTest extends TestCase
         Storage::fake('local');
         $this->setUpCompany();
         $this->seedAgreementTemplates();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->accountant = User::factory()->accountant()->create();
         $this->order = $this->simpleOrder($this->rep, '3', '10', $this->agreementReadyCustomer($this->rep));
         app(ConfirmOrder::class)->handle($this->order, $this->rep);
@@ -125,7 +125,7 @@ class AgreementWorkflowTest extends TestCase
         $this->assertSame(AgreementStatus::InReview, $agreement->fresh()->status);
         $this->assertFalse($this->accountant->can('approve', $agreement->fresh()));
 
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         $this->expectsSelfApprovalToFail($agreement, $this->accountant);
 
         app(ReviewAgreement::class)->approve($agreement, $finance, 'Penalty waived for this customer');

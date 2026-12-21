@@ -294,17 +294,12 @@ class Tender extends Model
                         return;
                     }
 
-                    $q->where(function (Builder $w) use ($scope, $user): void {
+                    $q->where(function (Builder $w) use ($user): void {
                         $w->where('owner_id', $user->id)->orWhere('requested_by', $user->id)
                             // Linked: tenders sourced from the user's customer orders or purchase orders (Spec 03 US-8, Spec 08 4).
                             ->orWhereHas('sources', fn (Builder $s) => $s->where(fn (Builder $o) => $o
                                 ->where(fn (Builder $x) => $x->where('source_type', 'order')->whereIn('source_id', Order::query()->select('id')->where('owner_id', $user->id)))
                                 ->orWhere(fn (Builder $x) => $x->where('source_type', 'purchase_order')->whereIn('source_id', PurchaseOrder::query()->select('id')->where('owner_id', $user->id)))));
-
-                        if ($scope === DataScope::Department) {
-                            $w->orWhereIn('owner_id', PermissionMap::colleagueIds($user))
-                                ->orWhereIn('department_id', $user->activeDepartments()->pluck('id')->all());
-                        }
                     });
                 });
             }

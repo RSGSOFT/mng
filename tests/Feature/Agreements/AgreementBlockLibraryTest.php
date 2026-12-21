@@ -35,7 +35,7 @@ class AgreementBlockLibraryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->finance = User::factory()->finance()->create();
+        $this->finance = User::factory()->financist()->create();
     }
 
     public function test_finance_creates_a_block_and_its_variants_on_the_settings_screens(): void
@@ -83,7 +83,7 @@ class AgreementBlockLibraryTest extends TestCase
     {
         $block = AgreementBlock::factory()->create();
 
-        foreach ([User::factory()->accountant()->create(), User::factory()->sales()->create()] as $user) {
+        foreach ([User::factory()->accountant()->create(), User::factory()->operator()->create()] as $user) {
             $this->actingAs($user)->get(route('settings.agreement-blocks'))->assertForbidden();
             $this->actingAs($user)->get(route('settings.agreement-blocks.edit', $block))->assertForbidden();
             Livewire::actingAs($user)->test(AgreementBlocks::class)->assertForbidden();

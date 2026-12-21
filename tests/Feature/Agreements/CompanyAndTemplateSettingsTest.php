@@ -27,7 +27,7 @@ class CompanyAndTemplateSettingsTest extends TestCase
 
     public function test_finance_manages_the_company_profile_and_sales_cannot(): void
     {
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
 
         Livewire::actingAs($finance)->test(Company::class)
             ->set('profile.legal_name.ru', 'ООО «Тест»')
@@ -55,13 +55,13 @@ class CompanyAndTemplateSettingsTest extends TestCase
         $this->assertSame('ООО «Тест»', CompanyProfile::get('legal_name', Locale::En), 'Falls back to another language when empty.');
         $this->assertTrue(CompanyBankAccount::defaultFor('UZS')?->is_default);
 
-        $this->actingAs(User::factory()->sales()->create())->get(route('settings.company'))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('settings.company'))->assertForbidden();
         $this->actingAs($finance)->get(route('dashboard'))->assertSee(__('nav.settings_company'))->assertSee(__('nav.settings_agreement_templates'))->assertDontSee(__('nav.settings_appearance'));
     }
 
     public function test_templates_are_published_only_when_the_lint_passes_and_stay_immutable(): void
     {
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
 
         Livewire::actingAs($finance)->test(AgreementTemplates::class)
             ->set('creating', true)
@@ -94,7 +94,7 @@ class CompanyAndTemplateSettingsTest extends TestCase
 
     public function test_customer_finance_tab_credit_is_finance_only(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create();
 
         Livewire::actingAs($rep)->test(Finance::class, ['customerId' => $customer->id])
@@ -106,7 +106,7 @@ class CompanyAndTemplateSettingsTest extends TestCase
 
         $this->assertSame('47190', $customer->fresh()->oked);
 
-        Livewire::actingAs(User::factory()->finance()->create())->test(Finance::class, ['customerId' => $customer->id])
+        Livewire::actingAs(User::factory()->financist()->create())->test(Finance::class, ['customerId' => $customer->id])
             ->set('credit.credit_limit', '10000000.00')
             ->set('credit.credit_limit_currency', 'UZS')
             ->call('saveCredit')

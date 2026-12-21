@@ -76,7 +76,7 @@ class RunDunning
             });
 
         if ($newlyOverdue > 0) {
-            $accountants = User::query()->where('is_active', true)->where('role', UserRole::Accountant->value)->get();
+            $accountants = User::query()->where('is_active', true)->withRole(UserRole::Accountant)->get();
 
             if ($accountants->isNotEmpty()) {
                 Notification::send($accountants, new PaymentOverdueDigest($newlyOverdue));

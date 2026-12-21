@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Enums\UserRole;
 use App\Livewire\Auth\Login;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,7 +16,7 @@ class DevLoginBypassTest extends TestCase
     {
         $this->app['env'] = 'local';
         config(['app.debug' => true]);
-        $admin = User::factory()->create(['role' => UserRole::Admin, 'is_active' => true]);
+        $admin = User::factory()->admin()->create();
 
         Livewire::test(Login::class)
             ->set('email', 'whatever')
@@ -31,7 +30,7 @@ class DevLoginBypassTest extends TestCase
     public function test_bad_credentials_are_rejected_outside_local_environment(): void
     {
         config(['app.debug' => true]);
-        User::factory()->create(['role' => UserRole::Admin, 'is_active' => true]);
+        User::factory()->admin()->create();
 
         Livewire::test(Login::class)
             ->set('email', 'nobody@example.com')

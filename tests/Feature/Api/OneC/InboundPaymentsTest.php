@@ -44,7 +44,7 @@ class InboundPaymentsTest extends TestCase
         $this->enableInbound();
         $this->issueToken([IntegrationAbility::PaymentsWrite->value]);
         $this->accountant = User::factory()->accountant()->create();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $this->customer = Customer::factory()->ownedBy($rep)->create(['external_id' => $this->guid('customer')]);
         $this->order = $this->simpleOrder($rep, '10', '100', $this->customer);
         app(ConfirmOrder::class)->handle($this->order, $rep);

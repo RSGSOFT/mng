@@ -46,7 +46,7 @@ class InvoiceTest extends TestCase
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-10-18 10:00', 'Asia/Tashkent'));
         $this->accountant = User::factory()->accountant()->create();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
         CompanyBankAccount::query()->create(['bank_name' => 'Kapitalbank', 'mfo' => '01158', 'account_number' => '20208000900123456001', 'currency' => 'UZS', 'is_default' => true, 'is_active' => true]);
     }
 
@@ -85,7 +85,7 @@ class InvoiceTest extends TestCase
         }
 
         $this->actingAs($this->rep)->get(route('invoices.show', $proforma))->assertOk();
-        $this->actingAs(User::factory()->sales()->create())->get(route('invoices.show', $proforma))->assertForbidden();
+        $this->actingAs(User::factory()->cashier()->create())->get(route('invoices.show', $proforma))->assertForbidden();
     }
 
     /** AC-20 */
@@ -186,7 +186,7 @@ class InvoiceTest extends TestCase
         app(VoidInvoice::class)->request($act, $this->accountant, 'Wrong quantity');
         $this->assertFalse($this->accountant->can('approveVoid', $act->fresh()));
 
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
         app(VoidInvoice::class)->approve($act, $finance);
 
         $this->assertSame(InvoiceStatus::Voided, $act->fresh()->status);
@@ -205,6 +205,7 @@ class InvoiceTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertSame(1, $order->invoices()->count());
-        Livewire::actingAs($this->rep)->test(Payments::class, ['orderId' => $order->id])->assertDontSee('data-action="proforma"', false);
+        Livewire::actingAs($this->rep)->test(Payments::class, ['orderId' => $order->id])->assertSee('data-action="proforma"', false);
+        Livewire::actingAs(User::factory()->director()->create())->test(Payments::class, ['orderId' => $order->id])->assertDontSee('data-action="proforma"', false);
     }
 }

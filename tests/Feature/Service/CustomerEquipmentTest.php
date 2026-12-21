@@ -71,8 +71,8 @@ class CustomerEquipmentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->stock = User::factory()->stockManager()->create();
-        $this->rep = User::factory()->sales()->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->main = Warehouse::factory()->create(['name' => 'Main']);
     }
 
@@ -369,26 +369,25 @@ class CustomerEquipmentTest extends TestCase
         $this->assertSame(AssetStatus::OutOfService, $asset->fresh()->status);
     }
 
-    public function test_permissions_service_team_and_admin_work_sales_sees_own(): void
+    public function test_permissions_service_team_works_operators_look(): void
     {
         $customer = $this->sell(['PM-1']);
         $asset = CustomerAsset::query()->where('partner_id', $customer->id)->sole();
         $ticket = app(ManageServiceTicket::class)->open($asset, ['problem' => 'Noise when printing'], $this->rep, 'staff');
         $admin = User::factory()->admin()->create();
         $engineer = User::factory()->role(UserRole::ServiceEngineer)->create();
-        $otherRep = User::factory()->sales()->create();
+        $cashier = User::factory()->cashier()->create();
 
         $this->assertTrue($engineer->can('manage', $ticket));
         $this->assertTrue($admin->can('view', $ticket));
-        $this->assertTrue($admin->can('manage', $ticket), 'Admin has all rights (Spec 03 section 26).');
+        $this->assertFalse($admin->can('manage', $ticket), 'An administrator only looks.');
         $this->assertTrue($this->rep->can('view', $ticket));
         $this->assertFalse($this->rep->can('manage', $ticket));
-        $this->assertFalse($otherRep->can('view', $ticket));
+        $this->assertFalse($cashier->can('view', $ticket));
 
         $this->actingAs($engineer)->get(route('service.tickets'))->assertOk()->assertSee($ticket->number);
-        // Spec 09 §7 (2026-10-20): sales open the list but see only their own customers' tickets.
-        $this->actingAs($otherRep)->get(route('service.tickets'))->assertOk()->assertDontSee($ticket->number);
-        Livewire::actingAs($otherRep)->test(TicketShow::class, ['ticket' => $ticket])->assertForbidden();
+        $this->actingAs($cashier)->get(route('service.tickets'))->assertForbidden();
+        Livewire::actingAs($cashier)->test(TicketShow::class, ['ticket' => $ticket])->assertForbidden();
         $this->actingAs($engineer)->get(route('service.tickets.print', $ticket))->assertOk()->assertSee(__('documents.service_receipt.title'));
         $this->actingAs($this->rep)->get(route('customers.show', ['customer' => $customer, 'tab' => 'equipment']))->assertOk()->assertSee('PM-1');
     }
@@ -488,7 +487,7 @@ class CustomerEquipmentTest extends TestCase
     public function test_service_engineers_open_customer_cards_but_cannot_edit_them(): void
     {
         $customer = $this->sell(['SE-1']);
-        $engineers = [User::factory()->role(UserRole::ServiceEngineer)->create(), User::factory()->staff()->inDepartment('service')->create()];
+        $engineers = [User::factory()->role(UserRole::ServiceEngineer)->create(), User::factory()->serviceEngineer()->create()];
 
         foreach ($engineers as $index => $engineer) {
             $this->assertTrue($engineer->can('view', $customer));

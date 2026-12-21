@@ -29,12 +29,11 @@ class DepartmentAccessTest extends TestCase
         return [
             'admin' => [fn () => User::factory()->admin()->create(), true],
             'manager' => [fn () => User::factory()->manager()->create(), true],
-            'logistics head' => [fn () => User::factory()->staff()->inDepartment('logistics', DepartmentRole::Head)->create(), true],
-            'purchase specialist' => [fn () => User::factory()->staff()->inDepartment('purchase')->create(), true],
-            'sales without department' => [fn () => User::factory()->sales()->create(), false],
-            'finance without department' => [fn () => User::factory()->finance()->create(), false],
-            'department viewer' => [fn () => User::factory()->staff()->inDepartment('support', DepartmentRole::Viewer)->create(), false],
-            'staff without department' => [fn () => User::factory()->staff()->create(), false],
+            'head of a department without a role' => [fn () => User::factory()->withoutRoles()->inDepartment('logistics', DepartmentRole::Head)->create(), false],
+            'sales without department' => [fn () => User::factory()->operator()->create(), false],
+            'finance without department' => [fn () => User::factory()->financist()->create(), false],
+            'department viewer' => [fn () => User::factory()->withoutRoles()->inDepartment('support', DepartmentRole::Viewer)->create(), false],
+            'staff without department' => [fn () => User::factory()->withoutRoles()->create(), false],
         ];
     }
 
@@ -49,26 +48,11 @@ class DepartmentAccessTest extends TestCase
         $allowed ? $response->assertOk() : $response->assertForbidden();
     }
 
-    public function test_specialist_sees_only_own_departments(): void
-    {
-        $specialist = User::factory()->staff()->inDepartment('logistics')->create();
-        $logistics = Department::query()->where('code', 'logistics')->firstOrFail();
-        $finance = Department::query()->where('code', 'finance')->firstOrFail();
-
-        $this->actingAs($specialist);
-
-        $this->get(route('departments.show', $logistics))->assertOk()->assertDontSee(__('departments.add_member'));
-        $this->get(route('departments.show', $finance))->assertForbidden();
-        $this->get(route('departments.index'))
-            ->assertSee(__('departments.names.logistics'))
-            ->assertDontSee(__('departments.names.finance'));
-    }
-
     public function test_manager_views_all_departments_read_only(): void
     {
         $manager = User::factory()->manager()->create();
         $sales = Department::query()->where('code', 'sales')->firstOrFail();
-        $member = User::factory()->sales()->create();
+        $member = User::factory()->operator()->create();
 
         $this->actingAs($manager);
 
@@ -95,7 +79,7 @@ class DepartmentAccessTest extends TestCase
             ->get(route('dashboard'))
             ->assertSee(route('departments.index'), false);
 
-        $this->actingAs(User::factory()->role(UserRole::Sales)->create())
+        $this->actingAs(User::factory()->role(UserRole::Operator)->create())
             ->get(route('dashboard'))
             ->assertDontSee(route('departments.index'), false);
     }

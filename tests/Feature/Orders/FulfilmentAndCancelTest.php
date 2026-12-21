@@ -10,7 +10,6 @@ use App\Actions\Orders\UpdateOrderDetails;
 use App\Actions\Orders\WaiveAgreement;
 use App\Enums\AgreementKind;
 use App\Enums\AgreementStatus;
-use App\Enums\DepartmentRole;
 use App\Enums\HoldReason;
 use App\Enums\OrderStatus;
 use App\Enums\ReservationStatus;
@@ -33,7 +32,7 @@ class FulfilmentAndCancelTest extends TestCase
     /** AC-6 */
     public function test_fulfilment_waits_for_the_agreement_unless_waived(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         app(ConfirmOrder::class)->handle($order, $rep);
 
@@ -59,13 +58,13 @@ class FulfilmentAndCancelTest extends TestCase
     public function test_fulfilment_starts_without_hold_when_the_setting_is_off(): void
     {
         config(['orders.block_fulfilment_without_agreement' => false]);
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         app(ConfirmOrder::class)->handle($order, $rep);
 
         // Spec 06 section 25: packaging is warehouse work; sales cannot start it.
         Livewire::actingAs($rep)->test(Show::class, ['order' => $order])->call('startPackaging')->assertForbidden();
-        Livewire::actingAs(User::factory()->stockManager()->create())->test(Show::class, ['order' => $order])->call('startPackaging');
+        Livewire::actingAs(User::factory()->warehouseOperator()->create())->test(Show::class, ['order' => $order])->call('startPackaging');
 
         $this->assertSame(OrderStatus::Packing, $order->fresh()->status);
     }
@@ -75,14 +74,14 @@ class FulfilmentAndCancelTest extends TestCase
     {
         $this->setUpCompany();
         $this->seedAgreementTemplates();
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep, '5', '50', $this->agreementReadyCustomer($rep));
         app(ConfirmOrder::class)->handle($order, $rep);
         $accountant = User::factory()->accountant()->create();
         $agreement = app(GenerateAgreement::class)->handle(AgreementKind::Order, $order->customer, $order->fresh(), $accountant);
 
         $this->assertTrue($rep->can('cancel', $order->fresh()) === false, 'A sales owner may cancel only new orders.');
-        $head = User::factory()->staff()->inDepartment('sales', DepartmentRole::Head)->create();
+        $head = User::factory()->manager()->create();
         $order->forceFill(['owner_id' => $head->id])->save();
         $this->assertTrue($head->can('cancel', $order->fresh()));
 
@@ -103,7 +102,7 @@ class FulfilmentAndCancelTest extends TestCase
 
     public function test_cancelling_is_refused_while_payments_are_allocated(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
         $order->forceFill(['paid_minor' => 1000])->save();
 
@@ -113,7 +112,7 @@ class FulfilmentAndCancelTest extends TestCase
 
     public function test_delivery_details_can_change_only_while_new(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $order = $this->simpleOrder($rep);
 
         app(UpdateOrderDetails::class)->handle($order, ['delivery_address' => 'Chilonzor 5', 'promised_delivery_on' => '2026-11-20']);

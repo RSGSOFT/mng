@@ -61,12 +61,12 @@ class Index extends Component
         $search = trim($this->search);
 
         return User::query()
-            ->with(['departments', 'telegramLink'])
+            ->with(['roleAssignments', 'departments', 'telegramLink'])
             ->when($search !== '', function ($query) use ($search): void {
                 $term = '%'.$search.'%';
                 $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('email', 'like', $term));
             })
-            ->when($role !== null, fn ($query) => $query->where('role', $role))
+            ->when($role !== null, fn ($query) => $query->withRole($role))
             ->when($type !== null, fn ($query) => $query->where('type', $type))
             ->when($departmentId !== null, fn ($query) => $query->whereHas('departments', fn ($q) => $q->whereKey($departmentId)))
             ->when($status !== null, fn ($query) => $query->where('is_active', $status === 'active'))

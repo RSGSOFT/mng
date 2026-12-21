@@ -93,7 +93,7 @@ class ItemAccountingCodesTest extends TestCase
     {
         $item = Item::factory()->create();
 
-        Livewire::actingAs(User::factory()->finance()->create())->test(Show::class, ['item' => $item])
+        Livewire::actingAs(User::factory()->financist()->create())->test(Show::class, ['item' => $item])
             ->set('tab', 'codes')
             ->set('accountant_code', ' 41.01-77 ')
             ->set('class_code', '0870')
@@ -111,7 +111,7 @@ class ItemAccountingCodesTest extends TestCase
             ->call('saveAccountingFields')
             ->assertHasErrors('class_code');
 
-        foreach ([User::factory()->sales()->create(), User::factory()->manager()->create()] as $user) {
+        foreach ([User::factory()->operator()->create(), User::factory()->manager()->create()] as $user) {
             $this->assertFalse($user->can('updateAccountingCodes', $item));
             $this->assertFalse($user->can('updateSerialTracking', $item));
 
@@ -128,7 +128,7 @@ class ItemAccountingCodesTest extends TestCase
 
     public function test_items_list_searches_codes_and_filters_serialized(): void
     {
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         $serial = Item::factory()->create(['name' => 'Router', 'accountant_code' => 'ACC-ROUTER', 'class_code' => '08471300001000000', 'is_serialized' => true]);
         $plain = Item::factory()->create(['name' => 'Cable', 'package_code' => '7777']);
 

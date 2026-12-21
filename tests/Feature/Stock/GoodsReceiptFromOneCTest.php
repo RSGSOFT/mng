@@ -7,7 +7,6 @@ use App\Actions\Stock\ManageGoodsReceipt;
 use App\Actions\Stock\ManageSerials;
 use App\Actions\Stock\PostGoodsReceipt;
 use App\Actions\Stock\TransitionGoodsReceipt;
-use App\Enums\DepartmentRole;
 use App\Enums\GoodsReceiptStatus;
 use App\Enums\IntegrationAbility;
 use App\Enums\SerialStatus;
@@ -58,8 +57,8 @@ class GoodsReceiptFromOneCTest extends TestCase
         $this->enableInbound();
         $this->issueToken([IntegrationAbility::WarehouseWrite->value]);
         User::factory()->manager()->create();
-        $this->stock = User::factory()->stockManager()->create();
-        $this->head = User::factory()->staff()->inDepartment('warehouse', DepartmentRole::Head)->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
+        $this->head = User::factory()->manager()->create();
         $this->warehouse = Warehouse::factory()->create(['name' => 'Main']);
         $this->unit = Unit::factory()->create();
     }

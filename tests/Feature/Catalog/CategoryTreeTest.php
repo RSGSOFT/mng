@@ -52,7 +52,7 @@ class CategoryTreeTest extends TestCase
         $this->assertSame(6, $parent->depth());
         $this->assertCount(6, Category::withDescendantIds(Category::query()->roots()->value('id')));
 
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
         Livewire::test(Categories::class)
             ->assertSeeInOrder(['Level 1', 'Level 6'])
             ->assertSee('aria-level="6"', false);
@@ -92,7 +92,7 @@ class CategoryTreeTest extends TestCase
         $root = Category::factory()->create(['name' => 'Networking']);
         Category::factory()->childOf($root)->create(['name' => 'Routers']);
 
-        $this->actingAs(User::factory()->sales()->create());
+        $this->actingAs(User::factory()->operator()->create());
 
         Livewire::test(Categories::class)
             ->assertSeeInOrder(['Networking', 'Routers'])

@@ -14,8 +14,10 @@ use App\Models\Partner;
 use App\Models\PortalMembership;
 use App\Models\User;
 use App\Services\Tenders\Exceptions\TenderActionException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -52,6 +54,9 @@ class OrganizationRolesTest extends TestCase
         // Replay the merge on the schema it was written for (before the Partner rename, section 24).
         $partners = require database_path('migrations_archive_pre_squash/2026_10_19_101142_rename_customers_to_partners.php');
         $migration = require database_path('migrations_archive_pre_squash/2026_10_19_063226_merge_counterparties_into_organizations.php');
+        // The archived migration still reads the single role column of that time.
+        Schema::table('users', fn (Blueprint $table) => $table->string('role', 20)->nullable());
+        DB::table('users')->where('id', $owner->id)->update(['role' => 'manager']);
         $partners->down();
         $migration->down();
         $merged = $this->legacyCounterparty(['name' => 'Alfa Trade LLC', 'tax_id' => '301 111 111', 'city' => 'Samarkand', 'is_carrier' => true]);
@@ -91,7 +96,7 @@ class OrganizationRolesTest extends TestCase
 
     public function test_supplier_only_organizations_stay_out_of_customer_screens_and_1c(): void
     {
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         $supplier = Counterparty::factory()->create(['name' => 'Delta Supply', 'tax_id' => '303333333']);
         $organization = $supplier->organization;
 
@@ -105,7 +110,7 @@ class OrganizationRolesTest extends TestCase
 
     public function test_customer_gets_supplier_role_instead_of_a_duplicate_and_badges_show(): void
     {
-        $purchaser = User::factory()->create(['role' => 'staff']);
+        $purchaser = User::factory()->withoutRoles()->create();
         $manager = User::factory()->manager()->create();
         $customer = Customer::factory()->create(['name' => 'Epsilon', 'tax_id' => '304444444']);
 

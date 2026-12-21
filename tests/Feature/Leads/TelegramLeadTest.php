@@ -67,7 +67,7 @@ class TelegramLeadTest extends TestCase
     public function test_unknown_sender_creates_one_lead_and_follow_ups_append(): void
     {
         Notification::fake();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         $this->send(5001, 'Здравствуйте, нужны 10 ноутбуков для офиса');
         $lead = Lead::query()->sole();
@@ -93,8 +93,8 @@ class TelegramLeadTest extends TestCase
 
     public function test_round_robin_alternates_and_can_be_switched_off(): void
     {
-        $first = User::factory()->sales()->create();
-        $second = User::factory()->sales()->create();
+        $first = User::factory()->operator()->create();
+        $second = User::factory()->operator()->create();
 
         $this->send(6001, 'one');
         $this->send(6002, 'two');
@@ -108,13 +108,14 @@ class TelegramLeadTest extends TestCase
         $manager = User::factory()->manager()->create();
         $this->assertTrue($manager->can('view', $unassigned));
         $this->assertTrue($manager->can('assign', $unassigned));
-        $this->assertFalse($first->can('view', $unassigned), 'Sales see only their own leads.');
+        $this->assertTrue($first->can('view', $unassigned), 'Operators see every lead.');
+        $this->assertFalse($first->can('assign', $unassigned), 'Handing out work is for the manager.');
     }
 
     public function test_portal_user_message_becomes_a_portal_request_on_their_customer(): void
     {
         Notification::fake();
-        $owner = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($owner)->create();
         $access = app(ManagePortalAccess::class);
         $access->configure($customer, true, null);
@@ -132,13 +133,13 @@ class TelegramLeadTest extends TestCase
 
     public function test_staff_messages_and_commands_never_create_leads(): void
     {
-        $staff = User::factory()->sales()->create();
+        $staff = User::factory()->operator()->create();
         TelegramLink::query()->create(['user_id' => $staff->id, 'chat_id' => 8001, 'telegram_user_id' => 8001, 'linked_at' => now(), 'verified_at' => now()]);
 
         $this->send(8001, 'hello from staff');
         $this->send(9001, '/help');
         $this->send(9001, '/start');
-        $token = app(TelegramLinks::class)->createToken(User::factory()->sales()->create())['token'];
+        $token = app(TelegramLinks::class)->createToken(User::factory()->operator()->create())['token'];
         $this->send(9002, '/start '.$token);
 
         $this->assertSame(0, Lead::query()->count());

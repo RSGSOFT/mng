@@ -18,23 +18,23 @@ class GuideTest extends TestCase
 
     public function test_guide_opens_on_the_users_role_and_is_in_the_sidebar(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
 
         $this->actingAs($stock)->get(route('dashboard'))->assertSee(route('guide'), false);
 
         Livewire::actingAs($stock)->test(Guide::class)
-            ->assertSet('section', 'stock_manager')
-            ->assertSee(__('guide.sections.stock_manager.steps.packaging.title'))
+            ->assertSet('section', 'warehouse_operator')
+            ->assertSee(__('guide.sections.warehouse_operator.steps.packaging.title'))
             ->assertSee(route('packaging.index'), false)
             ->set('section', 'admin')
             ->assertSee(__('guide.sections.admin.steps.setup.title'))
             ->assertDontSee(route('settings.setup'), false);
     }
 
-    public function test_unknown_role_falls_back_to_general_and_every_section_is_translated(): void
+    public function test_a_person_without_roles_starts_on_general_and_every_section_is_translated(): void
     {
-        $staff = User::factory()->staff()->create();
-        Livewire::actingAs($staff)->test(Guide::class, ['section' => 'nope'])->assertSet('section', 'staff');
+        $staff = User::factory()->withoutRoles()->create();
+        Livewire::actingAs($staff)->test(Guide::class, ['section' => 'nope'])->assertSet('section', 'general');
 
         foreach (['uz', 'ru', 'en'] as $locale) {
             foreach (Guide::SECTIONS as $section => $steps) {
@@ -50,11 +50,11 @@ class GuideTest extends TestCase
 
     public function test_cells_price_tags_price_checkers_and_assistant_steps_follow_the_role(): void
     {
-        $stock = User::factory()->stockManager()->create();
+        $stock = User::factory()->warehouseOperator()->create();
 
         Livewire::actingAs($stock)->test(Guide::class)
-            ->assertSee(__('guide.sections.stock_manager.steps.receipt_serials.title'))
-            ->assertSee(__('guide.sections.stock_manager.steps.cells.title'))
+            ->assertSee(__('guide.sections.warehouse_operator.steps.receipt_serials.title'))
+            ->assertSee(__('guide.sections.warehouse_operator.steps.cells.title'))
             ->assertSee(route('cells.index'), false)
             ->assertSee(route('cells.move'), false)
             ->set('section', 'general')
@@ -79,8 +79,8 @@ class GuideTest extends TestCase
                 ->assertSee(route('assistant.directory'), false);
         }
 
-        Livewire::actingAs(User::factory()->sales()->create())->test(Guide::class)
-            ->assertSee(__('guide.sections.sales.steps.assistant.title'))
+        Livewire::actingAs(User::factory()->operator()->create())->test(Guide::class)
+            ->assertSee(__('guide.sections.operator.steps.assistant.title'))
             ->assertDontSee(route('assistant.articles'), false);
     }
 
@@ -97,7 +97,7 @@ class GuideTest extends TestCase
                 __('guide.sections.manager.steps.label_templates.text', [], $locale),
             );
             $this->assertStringStartsWith(__('kb.nav.section', [], $locale).' > '.__('kb.nav.gaps', [], $locale), __('guide.sections.admin.steps.kb_gaps.text', [], $locale));
-            $this->assertStringStartsWith(__('nav.warehouse_section', [], $locale).' > '.__('nav.cell_moves', [], $locale), __('guide.sections.stock_manager.steps.cell_moves.text', [], $locale));
+            $this->assertStringStartsWith(__('nav.warehouse_section', [], $locale).' > '.__('nav.cell_moves', [], $locale), __('guide.sections.warehouse_operator.steps.cell_moves.text', [], $locale));
             $this->assertStringContainsString(
                 __('nav.administration', [], $locale).' > '.__('nav.settings', [], $locale).' > '.__('nav.reference_lists', [], $locale),
                 __('guide.sections.manager.steps.reference_lists.text', [], $locale),

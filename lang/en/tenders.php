@@ -27,7 +27,7 @@ return [
     'bid_channel' => ['employee' => 'Entered by employee', 'link' => 'Bid link', 'portal' => 'Supplier portal'],
     'award_status' => ['proposed' => 'Proposed', 'approved' => 'Approved', 'rejected' => 'Rejected', 'accepted' => 'Accepted by winner', 'declined' => 'Declined by winner'],
     'invitation_status' => ['invited' => 'Invited', 'link_sent' => 'Link sent', 'opened' => 'Opened', 'draft' => 'Draft bid', 'submitted' => 'Bid submitted', 'withdrawn' => 'Withdrawn', 'declined' => 'Declined', 'no_response' => 'No response'],
-    'levels' => ['head' => 'Department head', 'ceo' => 'CEO', 'finance' => 'Finance'],
+    'levels' => ['head' => 'Manager', 'ceo' => 'Director', 'finance' => 'Finance'],
     'criterion_method' => ['auto_lowest_cost' => 'Lowest landed cost (auto)', 'auto_fastest' => 'Fastest (auto)', 'auto_payment' => 'Payment terms (auto)', 'rating' => 'Counterparty rating', 'manual' => 'Manual (evaluators)'],
     'criteria' => ['cost' => 'Total landed cost', 'transit' => 'Transit time', 'lead_time' => 'Lead time', 'reliability' => 'Reliability', 'compliance' => 'Equipment/route compliance and tracking', 'payment' => 'Payment terms'],
     'charges' => [

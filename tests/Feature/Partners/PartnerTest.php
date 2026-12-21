@@ -5,7 +5,6 @@ namespace Tests\Feature\Partners;
 use App\Actions\Offers\CreateOffer;
 use App\Actions\Partners\ChangePartnerRoles;
 use App\Enums\CounterpartyStatus;
-use App\Enums\DepartmentRole;
 use App\Livewire\Partners\Form;
 use App\Livewire\Partners\Index;
 use App\Livewire\Partners\Roles;
@@ -35,7 +34,7 @@ class PartnerTest extends TestCase
 
     private function purchaser(): User
     {
-        return User::factory()->staff()->inDepartment('purchase', DepartmentRole::Specialist)->create();
+        return User::factory()->importManager()->create();
     }
 
     public function test_schema_is_renamed_and_old_links_keep_working(): void
@@ -82,7 +81,7 @@ class PartnerTest extends TestCase
     public function test_role_choices_follow_permissions_and_suppliers_stay_out_of_1c(): void
     {
         Setting::putMany([OneCSettings::CUSTOMERS_ENABLED_KEY => '1']);
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
         Livewire::actingAs($sales)->test(Form::class)
             ->assertSet('roles', ['customer'])
             ->assertDontSee('data-role-option="supplier"', false);
@@ -102,7 +101,7 @@ class PartnerTest extends TestCase
         $this->assertNull(Customer::query()->find($partner->id));
         $this->assertSame(0, CustomerOutboxEntry::query()->where('customer_id', $partner->id)->count());
         $this->actingAs($purchaser)->get(route('partners.create', ['role' => 'carrier']))->assertOk();
-        $this->actingAs(User::factory()->create(['role' => 'staff']))->get(route('partners.create'))->assertForbidden();
+        $this->actingAs(User::factory()->withoutRoles()->create())->get(route('partners.create'))->assertForbidden();
     }
 
     public function test_existing_tax_id_is_refused_and_the_role_can_be_added_instead(): void
@@ -153,7 +152,7 @@ class PartnerTest extends TestCase
             $this->assertSame('role_required', $exception->key);
         }
 
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         try {
             $change->handle($partner, ['customer', 'supplier'], $sales);
@@ -169,7 +168,7 @@ class PartnerTest extends TestCase
 
     public function test_partners_list_shows_each_user_the_roles_they_may_see(): void
     {
-        $owner = User::factory()->sales()->create();
+        $owner = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($owner)->create(['name' => 'Customer Co']);
         Counterparty::factory()->create(['name' => 'Supplier Only Co', 'tax_id' => '303333333']);
 

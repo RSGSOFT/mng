@@ -352,7 +352,7 @@ class TelegramLeadIntake
     {
         $recipients = $lead->owner_id !== null
             ? User::query()->whereKey($lead->owner_id)->get()
-            : User::query()->where('is_active', true)->get()->filter(fn (User $user): bool => $user->can('assign', $lead))->values();
+            : User::query()->with('roleAssignments')->where('is_active', true)->get()->filter(fn (User $user): bool => $user->can('assign', $lead))->values();
 
         // In-app, e-mail and Telegram per the recipient's notification preferences (roadmap step 4).
         foreach ($recipients as $recipient) {

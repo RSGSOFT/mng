@@ -4,7 +4,6 @@ namespace Tests\Feature\Offers;
 
 use App\Actions\Offers\SubmitOfferForApproval;
 use App\Actions\Offers\UpdateOfferLine;
-use App\Enums\DepartmentRole;
 use App\Enums\OfferStatus;
 use App\Enums\OptionGroupKind;
 use App\Enums\StockBand;
@@ -36,7 +35,7 @@ class OfferBuilderTest extends TestCase
 
     public function test_create_screen_starts_a_numbered_draft_for_the_customer(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $customer = Customer::factory()->ownedBy($rep)->create(['currency' => 'UZS']);
 
         Livewire::actingAs($rep)->test(Create::class)
@@ -61,7 +60,7 @@ class OfferBuilderTest extends TestCase
 
     public function test_line_snapshots_the_item_sale_price_cost_basis_and_item_fields(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $item = $this->pricedItem('200.00', ['accountant_code' => 'ACC-77', 'class_code' => '08517620001000000', 'package_code' => '1503778', 'name' => 'Router', 'purchase_price_minor' => 15000, 'purchase_currency' => 'UZS']);
         $offer = $this->draftOffer($rep);
 
@@ -82,7 +81,7 @@ class OfferBuilderTest extends TestCase
 
     public function test_gross_item_prices_are_converted_once_to_the_offer_basis(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $item = $this->pricedItem('112.00', ['prices_include_vat' => true]);
         $offer = $this->draftOffer($rep);
 
@@ -102,8 +101,8 @@ class OfferBuilderTest extends TestCase
     /** Rev. 4: the cost basis drives margin and the below-cost approval rule. */
     public function test_a_price_below_cost_requires_manager_approval(): void
     {
-        $rep = User::factory()->sales()->create();
-        $head = User::factory()->sales()->inDepartment('sales', DepartmentRole::Head)->create();
+        $rep = User::factory()->operator()->create();
+        $otherOperator = User::factory()->operator()->create();
         $manager = User::factory()->manager()->create();
         $item = $this->pricedItem('100.00');
         ItemStock::query()->where('item_id', $item->id)->update(['cost_minor' => 900000, 'cost_currency' => 'UZS']); // 100 pcs at 90.00
@@ -129,13 +128,13 @@ class OfferBuilderTest extends TestCase
         app(SubmitOfferForApproval::class)->handle($offer, $rep);
         $offer->refresh();
         $this->assertTrue($offer->approvals()->first()->reasons[0]['below_cost']);
-        $this->assertFalse($head->can('approve', $offer), 'Within the head\'s discount limit, but below cost needs a manager.');
+        $this->assertFalse($otherOperator->can('approve', $offer), 'Below cost needs a manager.');
         $this->assertTrue($manager->can('approve', $offer));
     }
 
     public function test_items_without_price_or_not_sellable_cannot_be_added(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $unpriced = Item::factory()->create();
 
@@ -153,7 +152,7 @@ class OfferBuilderTest extends TestCase
 
     public function test_serialized_items_need_whole_quantities_and_show_the_delivery_note(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $kg = Unit::factory()->create(['precision' => 3]);
         $serial = $this->pricedItem('100.00', ['is_serialized' => true, 'unit_id' => $kg->id]);
@@ -178,7 +177,7 @@ class OfferBuilderTest extends TestCase
 
     public function test_builder_adds_fixed_items_groups_and_options_with_live_totals(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $router = $this->pricedItem('1000.00', ['name' => 'Router RX', 'accountant_code' => 'ACC-RX', 'class_code' => '08517620001000000']);
         $a = $this->pricedItem('500.00', ['name' => 'Switch A']);
@@ -233,7 +232,7 @@ class OfferBuilderTest extends TestCase
     /** Bug fix and layout 2026-10-20: the search lives in its own component, two columns. */
     public function test_search_is_isolated_from_the_builder(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $this->pricedItem('1000.00', ['name' => 'Router RX']);
 
@@ -253,7 +252,7 @@ class OfferBuilderTest extends TestCase
     /** Standard document tabs (2026-10-20): Header | Items | Customer preview | Other. */
     public function test_builder_tabs_keep_unsaved_header_edits_and_mark_them(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
 
         $builder = Livewire::actingAs($rep)->test(Builder::class, ['offer' => $offer])
@@ -288,7 +287,7 @@ class OfferBuilderTest extends TestCase
 
     public function test_adding_an_item_keeps_unsaved_edits_of_other_lines(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $line = $this->addLine($offer, $this->pricedItem('100.00'));
 
@@ -304,7 +303,7 @@ class OfferBuilderTest extends TestCase
     /** AC-9 */
     public function test_totals_cannot_be_tampered_from_the_client(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $this->addLine($offer, $this->pricedItem('1000.00'));
 
@@ -317,7 +316,7 @@ class OfferBuilderTest extends TestCase
     /** AC-5 */
     public function test_offer_alternatives_converts_a_fixed_line_and_ungroup_restores_it(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $line = $this->addLine($offer, $this->pricedItem('300.00'));
         $stableKey = $line->stable_key;
@@ -337,7 +336,7 @@ class OfferBuilderTest extends TestCase
     /** V4 / V7 / max options */
     public function test_group_rules_duplicate_items_and_max_six_options(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $group = $this->addGroup($offer, OptionGroupKind::Alternative);
         $items = collect(range(1, 7))->map(fn (int $i) => $this->pricedItem($i.'00.00'));
@@ -362,7 +361,7 @@ class OfferBuilderTest extends TestCase
 
     public function test_linked_analogues_are_suggested_first_inside_an_alternative_group(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = $this->draftOffer($rep);
         $original = $this->pricedItem('100.00', ['name' => 'Original pump']);
         $analogue = $this->pricedItem('90.00', ['name' => 'Analogue pump']);
@@ -378,7 +377,7 @@ class OfferBuilderTest extends TestCase
 
     public function test_sent_offers_cannot_be_edited_in_the_builder(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $offer = Offer::factory()->ownedBy($rep)->status(OfferStatus::Sent)->create();
 
         $this->actingAs($rep)->get(route('offers.edit', $offer))->assertForbidden();

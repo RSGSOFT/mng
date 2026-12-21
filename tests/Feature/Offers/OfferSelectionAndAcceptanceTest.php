@@ -35,7 +35,7 @@ class OfferSelectionAndAcceptanceTest extends TestCase
      */
     private function sentFixture(): array
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $fixture = $this->fixtureOffer($rep);
         app(SendOffer::class)->handle($fixture['offer'], $rep, SelectionChannel::Email);
         $fixture['offer']->refresh();

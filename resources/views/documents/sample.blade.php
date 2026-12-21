@@ -95,7 +95,7 @@
         <div>
             <p class="text-xs font-semibold tracking-wide text-muted uppercase">{{ __('documents.prepared_by') }}</p>
             <p class="mt-1 font-semibold">{{ $offer['prepared_by']->name }}</p>
-            <p class="text-muted">{{ __('documents.position') }}: {{ $offer['prepared_by']->role->label() }}</p>
+            <p class="text-muted">{{ __('documents.position') }}: {{ $offer['prepared_by']->rolesLabel() }}</p>
         </div>
         <div class="space-y-6">
             <div class="flex items-end gap-3">

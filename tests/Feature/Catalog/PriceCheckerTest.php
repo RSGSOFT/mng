@@ -210,7 +210,7 @@ class PriceCheckerTest extends TestCase
 
     public function test_only_administrators_manage_devices_and_see_the_activation_qr_code(): void
     {
-        $this->actingAs(User::factory()->sales()->create())->get(route('settings.price-checkers'))->assertForbidden();
+        $this->actingAs(User::factory()->operator()->create())->get(route('settings.price-checkers'))->assertForbidden();
         $this->get(route('settings.price-checker-design'))->assertForbidden();
 
         $this->actingAs(User::factory()->admin()->create());

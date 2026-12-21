@@ -103,8 +103,8 @@ return [
                 ],
             ],
         ],
-        'sales' => [
-            'title' => 'Sales',
+        'operator' => [
+            'title' => 'Operator',
             'intro' => 'From the first request to the paid and delivered order.',
             'steps' => [
                 'power_of_attorney' => [
@@ -162,7 +162,7 @@ return [
             ],
         ],
         'manager' => [
-            'title' => 'Sales manager',
+            'title' => 'Manager and director',
             'intro' => 'Approvals, team pipeline and results.',
             'steps' => [
                 ...$showroomAndAssistant,
@@ -222,7 +222,7 @@ return [
                 ],
             ],
         ],
-        'finance' => [
+        'financist' => [
             'title' => 'Finance',
             'intro' => 'Control and approval (checker role).',
             'steps' => [
@@ -248,13 +248,13 @@ return [
                 ],
             ],
         ],
-        'stock_manager' => [
+        'warehouse_operator' => [
             'title' => 'Stock manager',
             'intro' => 'Goods receipts, cells, serial numbers, packaging and delivery.',
             'steps' => [
                 'receipts' => [
                     'title' => 'Complete goods receipts from 1C',
-                    'text' => 'Warehouse > Goods receipts. Supplier receipts arrive from 1C with the expected quantities. Press "Start receiving" and enter what really arrived. For serial-tracked items scan the serial numbers: the received quantity is counted from them; tick "Damaged" on each damaged unit and describe the damage. For other items type the received and damaged quantities (describe damage in the note). Press "Mark checked", then "Post"; only damaged serials go to quarantine and the result becomes available for 1C to pull. Put a receipt on hold when something must be clarified; the warehouse head releases it. You create only customer returns and opening balances yourself.',
+                    'text' => 'Warehouse > Goods receipts. Supplier receipts arrive from 1C with the expected quantities. Press "Start receiving" and enter what really arrived. For serial-tracked items scan the serial numbers: the received quantity is counted from them; tick "Damaged" on each damaged unit and describe the damage. For other items type the received and damaged quantities (describe damage in the note). Press "Mark checked", then "Post"; only damaged serials go to quarantine and the result becomes available for 1C to pull. Put a receipt on hold when something must be clarified; the manager releases it. You create only customer returns and opening balances yourself.',
                 ],
                 'receipt_serials' => [
                     'title' => 'Enter serial numbers in parts',
@@ -270,7 +270,7 @@ return [
                 ],
                 'stock_off' => [
                     'title' => 'Write off damaged or lost stock',
-                    'text' => 'Damage found at a goods receipt opens a draft stock-off act; for anything else (damage in storage or transit, loss, theft, expiry, quality rejection, internal use, samples, rejected returns) create one under Warehouse > Stock-off acts. Pick the serial numbers, add photos, submit; the warehouse head approves (the CEO or finance above the value limit), then you post it. A supplier claim can be tracked on receipt damage.',
+                    'text' => 'Damage found at a goods receipt opens a draft stock-off act; for anything else (damage in storage or transit, loss, theft, expiry, quality rejection, internal use, samples, rejected returns) create one under Warehouse > Stock-off acts. Pick the serial numbers, add photos, submit; the manager approves (the director or finance above the value limit), then you post it. A supplier claim can be tracked on receipt damage.',
                 ],
                 'serials' => [
                     'title' => 'Register serial numbers',
@@ -290,7 +290,7 @@ return [
                 ],
             ],
         ],
-        'staff' => [
+        'procurement' => [
             'title' => 'Procurement and logistics',
             'intro' => 'Tenders, suppliers, carriers and purchase orders.',
             'steps' => [
@@ -314,7 +314,7 @@ return [
         ],
         'admin' => [
             'title' => 'Administrator',
-            'intro' => 'System setup, and every business right of the other roles (the other tabs show that work). Like everyone, an administrator never approves, voids or refunds what they recorded themselves (maker ≠ checker) and reads a sealed tender bid before opening only if they entered it.',
+            'intro' => 'System setup: users, 1C, devices and settings. An administrator opens and sees everything, but approves or changes business records only when they also hold a business role, such as director.',
             'steps' => [
                 'setup' => [
                     'title' => 'Go-live checklist',
@@ -322,7 +322,7 @@ return [
                 ],
                 'users' => [
                     'title' => 'Users and roles',
-                    'text' => 'Create users with the right role, department and default language. Deactivate leavers. Reset two-step verification when a phone is lost. In Users > edit > Telegram you can link a Telegram user the bot has seen; the link stays pending until the person confirms it with the bot code (or you record "Verified in person" with a reason).',
+                    'text' => 'Create users with the right roles, department and default language. Deactivate leavers. Reset two-step verification when a phone is lost. In Users > edit > Telegram you can link a Telegram user the bot has seen; the link stays pending until the person confirms it with the bot code (or you record "Verified in person" with a reason).',
                 ],
                 'import' => [
                     'title' => 'Initial data import',

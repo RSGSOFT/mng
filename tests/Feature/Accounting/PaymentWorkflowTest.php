@@ -18,6 +18,7 @@ use App\Enums\HoldReason;
 use App\Enums\OrderPaymentStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
 use App\Livewire\Payments\Create;
 use App\Livewire\Payments\Show;
 use App\Models\AccountingEntry;
@@ -62,8 +63,8 @@ class PaymentWorkflowTest extends TestCase
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-10-18 10:00', 'Asia/Tashkent'));
         $this->accountant = User::factory()->accountant()->create();
-        $this->finance = User::factory()->finance()->create();
-        $this->rep = User::factory()->sales()->create();
+        $this->finance = User::factory()->financist()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->bank = CompanyBankAccount::query()->create(['bank_name' => 'Kapitalbank', 'mfo' => '01158', 'account_number' => '20208000900123456001', 'currency' => 'UZS', 'is_default' => true, 'is_active' => true]);
     }
 
@@ -100,13 +101,13 @@ class PaymentWorkflowTest extends TestCase
         Livewire::actingAs($this->rep)->test(Create::class)->assertForbidden();
         $this->assertSame(0, Payment::query()->count());
         $this->assertFalse($this->rep->can('create', Payment::class));
-        $this->assertTrue(User::factory()->admin()->create()->can('create', Payment::class), 'Admin has all rights (Spec 03 section 26).');
+        $this->assertFalse(User::factory()->admin()->create()->can('create', Payment::class), 'An administrator is not an accountant.');
     }
 
-    /** Spec 03 section 26: the admin has all rights, but maker != checker still applies to them. */
+    /** An administrator with a finance role works on payments, but maker != checker still applies. */
     public function test_an_admin_never_approves_a_void_or_refund_of_a_payment_they_recorded(): void
     {
-        $admin = User::factory()->admin()->create();
+        $admin = User::factory()->roles(UserRole::Admin, UserRole::Financist)->create();
         $order = $this->confirmedOrder();
         $payment = $this->record($order->customer, 1_500_000, [], $admin);
         $this->assertSame($admin->id, $payment->recorded_by);

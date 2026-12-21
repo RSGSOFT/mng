@@ -115,7 +115,7 @@ class PartnerWizardTest extends TestCase
 
     public function test_create_company_from_a_lead_prefills_the_wizard_and_links_the_lead(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         $lead = app(SaveLead::class)->handle($rep, [
             'source' => 'phone', 'company_name' => 'Buxoro Textile', 'tax_id' => '305123456', 'contact_name' => 'Dilnoza Rahimova',
             'contact_email' => 'dilnoza@buxoro.uz', 'currency' => 'UZS',

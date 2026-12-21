@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Stock adjustments',
-    'intro' => 'Found serials, a wrong serial on a posted delivery note, and quantity corrections. Stock stays in 1C; the warehouse head or a manager approves, and approving posts the adjustment.',
+    'intro' => 'Found serials, a wrong serial on a posted delivery note, and quantity corrections. Stock stays in 1C; the manager approves, and approving posts the adjustment.',
     'new' => 'New adjustment',
     'create' => 'Create adjustment',
     'back' => 'Back to stock adjustments',

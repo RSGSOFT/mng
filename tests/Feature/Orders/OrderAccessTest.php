@@ -3,7 +3,6 @@
 namespace Tests\Feature\Orders;
 
 use App\Enums\AgreementStatus;
-use App\Enums\DepartmentRole;
 use App\Enums\UserRole;
 use App\Livewire\Agreements\Index as AgreementIndex;
 use App\Livewire\Orders\Index as OrderIndex;
@@ -32,12 +31,13 @@ class OrderAccessTest extends TestCase
     {
         // role => [sees others' orders, may confirm others', may prepare agreements, may approve agreements, may confirm signatures]
         return [
-            'sales' => ['sales', false, false, false, false],
+            'operator' => ['operator', true, true, false, false],
             'manager' => ['manager', true, true, true, true],
             'accountant' => ['accountant', true, false, false, true],
-            'finance' => ['finance', true, false, true, true],
-            // Spec 03 section 26: the admin has all rights.
-            'admin' => ['admin', true, true, true, true],
+            'financist' => ['financist', true, false, true, true],
+            'director' => ['director', true, false, false, false],
+            'admin' => ['admin', true, false, false, false],
+            'cashier' => ['cashier', false, false, false, false],
         ];
     }
 
@@ -51,54 +51,55 @@ class OrderAccessTest extends TestCase
         $this->assertSame($seesOthers, $user->can('view', $order));
         $this->assertSame($confirmsOthers, $user->can('confirm', $order));
         $this->assertSame($seesOthers, $user->can('view', $agreement));
-        $this->assertSame($prepares || $role === 'accountant' || $role === 'finance', $user->can('create', Agreement::class));
+        $this->assertSame($prepares || $role === 'accountant' || $role === 'financist', $user->can('create', Agreement::class));
         $this->assertSame($confirmsSigned, $user->can('confirmSigned', $agreement));
-        // Spec 06 section 31: sales, managers and the admin may enter manual orders; nobody else.
-        $this->assertSame(in_array($role, ['sales', 'manager', 'admin'], true), $user->can('create', Order::class));
+        // Operators and managers may enter manual orders; nobody else.
+        $this->assertSame(in_array($role, ['operator', 'manager'], true), $user->can('create', Order::class));
         $this->assertFalse($user->can('delete', $order));
     }
 
-    public function test_sales_see_only_their_own_orders_and_get_403_on_others(): void
+    public function test_operators_see_every_order_and_people_without_the_right_get_403(): void
     {
-        $rep = User::factory()->sales()->create();
-        $mine = Order::factory()->ownedBy($rep)->create();
+        $operator = User::factory()->operator()->create();
+        $mine = Order::factory()->ownedBy($operator)->create();
         $other = Order::factory()->create();
 
-        Livewire::actingAs($rep)->test(OrderIndex::class)->assertSee($mine->number)->assertDontSee($other->number);
-        $this->actingAs($rep)->get(route('orders.show', $mine))->assertOk();
-        $this->actingAs($rep)->get(route('orders.show', $other))->assertForbidden();
-        $this->actingAs($rep)->get(route('orders.print', $other))->assertForbidden();
+        Livewire::actingAs($operator)->test(OrderIndex::class)->assertSee($mine->number)->assertSee($other->number);
+        $this->actingAs($operator)->get(route('orders.show', $other))->assertOk();
+
+        $cashier = User::factory()->cashier()->create();
+        $this->actingAs($cashier)->get(route('orders.show', $other))->assertForbidden();
+        $this->actingAs($cashier)->get(route('orders.print', $other))->assertForbidden();
+
+        $logistics = User::factory()->exportManager()->create();
+        $this->assertTrue($logistics->can('view', $other));
+        $this->assertFalse($logistics->can('confirm', $other));
     }
 
-    public function test_sales_head_sees_the_department_and_logistics_sees_all(): void
+    /** The manager decides, the operator does the routine work. */
+    public function test_only_deciding_roles_cancel_an_order(): void
     {
-        $head = User::factory()->staff()->inDepartment('sales', DepartmentRole::Head)->create();
-        $colleague = User::factory()->staff()->inDepartment('sales')->create();
-        $theirs = Order::factory()->ownedBy($colleague)->create();
-        $outside = Order::factory()->create();
-        $logistics = User::factory()->staff()->inDepartment('logistics')->create();
+        $order = Order::factory()->create();
 
-        $this->assertTrue($head->can('view', $theirs));
-        $this->assertFalse($head->can('view', $outside));
-        $this->assertTrue($logistics->can('view', $outside));
-        $this->assertFalse($logistics->can('confirm', $outside));
+        $this->assertTrue(User::factory()->manager()->create()->can('cancel', $order));
+        $this->assertTrue(User::factory()->director()->create()->can('cancel', $order));
+        $this->assertFalse(User::factory()->operator()->create()->can('cancel', $order));
+        $this->assertFalse(User::factory()->admin()->create()->can('cancel', $order));
     }
 
-    public function test_agreement_list_is_scoped_like_the_policy(): void
+    public function test_agreements_need_the_right(): void
     {
-        $rep = User::factory()->sales()->create();
-        $mine = Order::factory()->ownedBy($rep)->create();
-        $own = Agreement::factory()->create(['customer_id' => $mine->customer_id, 'order_id' => $mine->id, 'kind' => 'order']);
-        $foreign = Agreement::factory()->create();
+        $agreement = Agreement::factory()->create();
 
-        Livewire::actingAs($rep)->test(AgreementIndex::class)->assertSee($own->number)->assertDontSee($foreign->number);
-        $this->actingAs($rep)->get(route('agreements.show', $foreign))->assertForbidden();
-        $this->actingAs($rep)->get(route('agreements.print', $foreign))->assertForbidden();
+        Livewire::actingAs(User::factory()->operator()->create())->test(AgreementIndex::class)->assertSee($agreement->number);
+        $cashier = User::factory()->cashier()->create();
+        $this->actingAs($cashier)->get(route('agreements.show', $agreement))->assertForbidden();
+        $this->actingAs($cashier)->get(route('agreements.print', $agreement))->assertForbidden();
     }
 
     public function test_order_prints_in_every_language(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         ['order' => $order] = $this->acceptedFixtureOrder($rep);
 
         foreach (['uz' => 'Buyurtma tasdig‘i', 'ru' => 'Подтверждение заказа', 'en' => 'Order confirmation'] as $lang => $title) {
@@ -113,7 +114,7 @@ class OrderAccessTest extends TestCase
 
     public function test_order_screen_renders_for_an_accountant_with_codes(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         ['order' => $order] = $this->acceptedFixtureOrder($rep);
         $accountant = User::factory()->accountant()->create();
 
@@ -131,7 +132,7 @@ class OrderAccessTest extends TestCase
     /** Standard document tabs (2026-10-20): summary above, Header | Items | Other. */
     public function test_order_detail_has_header_items_and_other_tabs(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         ['order' => $order] = $this->acceptedFixtureOrder($rep);
 
         Livewire::actingAs($rep)->test(OrderShow::class, ['order' => $order])

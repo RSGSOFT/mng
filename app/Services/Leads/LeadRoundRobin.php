@@ -2,7 +2,7 @@
 
 namespace App\Services\Leads;
 
-use App\Authorization\PermissionMap;
+use App\Enums\UserRole;
 use App\Models\Lead;
 use App\Models\Setting;
 use App\Models\User;
@@ -11,8 +11,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Owner for leads that arrive without a person (Spec 04 section 15.2): when `leads.round_robin` is
- * on, the next active sales user (global role sales or a sales department member who may create
- * leads) after the last one picked, by user id; otherwise unassigned (null) for a head to assign.
+ * on, the next active operator who may create leads after the last one picked, by user id; otherwise unassigned (null) for a manager to assign.
  */
 class LeadRoundRobin
 {
@@ -25,10 +24,10 @@ class LeadRoundRobin
         }
 
         return Cache::lock('leads-round-robin', 5)->block(5, function (): ?User {
-            $candidates = User::query()->where('is_active', true)->orderBy('id')->get()
+            $candidates = User::query()->with('roleAssignments')->where('is_active', true)->orderBy('id')->get()
                 ->filter(fn (User $user): bool => $user->isInternal()
                     && $user->can('create', Lead::class)
-                    && (PermissionMap::matchesGrant($user, 'role:sales') || PermissionMap::matchesGrant($user, 'dept:sales:specialist')))
+                    && $user->hasRole(UserRole::Operator))
                 ->values();
 
             if ($candidates->isEmpty()) {

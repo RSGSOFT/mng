@@ -27,7 +27,7 @@ class OfferRevisionTest extends TestCase
 
     public function test_revision_carries_over_selections_by_stable_key(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         ['offer' => $v1, 'alternative' => $alt, 'optional' => $opt, 'lines' => $lines] = $this->fixtureOffer($rep);
         app(SendOffer::class)->handle($v1, $rep, SelectionChannel::Email);
         app(RecordCustomerSelection::class)->handle($v1->fresh(), $rep, [$alt->id => [$lines['B']->id], $opt->id => [$lines['X']->id]], SelectionChannel::Phone, 'Call');
@@ -61,7 +61,7 @@ class OfferRevisionTest extends TestCase
 
     public function test_group_removed_in_the_new_version_drops_the_choice(): void
     {
-        $rep = User::factory()->sales()->create();
+        $rep = User::factory()->operator()->create();
         ['offer' => $v1, 'alternative' => $alt, 'lines' => $lines] = $this->fixtureOffer($rep);
         app(SendOffer::class)->handle($v1, $rep, SelectionChannel::Email);
         app(RecordCustomerSelection::class)->handle($v1->fresh(), $rep, [$alt->id => [$lines['A']->id]], SelectionChannel::Phone, 'Call');

@@ -11,9 +11,8 @@ use App\Models\User;
 use App\Services\Orders\OrderAmendmentRules;
 
 /**
- * Spec 06 4.2/4.3 via config/permissions.php (`orders.*`): sales their own orders, sales heads
- * their department, managers, logistics, accountants and finance all (read). Orders are never
- * created by hand (only from an accepted offer) and never deleted.
+ * Spec 06 4.2/4.3 via config/permissions.php (`orders.*`): managers and operators work on every order;
+ * cancelling and overriding are decisions of the manager or the director. Orders are never deleted.
  */
 class OrderPolicy
 {
@@ -52,7 +51,7 @@ class OrderPolicy
     /** Packaging queue screen (warehouse). */
     public function viewPackaging(User $user): bool
     {
-        return PermissionMap::allows($user, 'orders.pack');
+        return PermissionMap::allows($user, 'packaging.view');
     }
 
     /** Override the sale type while the order is new (section 25, DEC-25.2). */
@@ -62,23 +61,11 @@ class OrderPolicy
     }
 
     /**
-     * Owner (sales) only while `new`; sales head up to confirmed; manager while nothing delivered.
+     * A decision (manager or director), while nothing has been delivered.
      */
     public function cancel(User $user, Order $order): bool
     {
-        if (! $order->status->canTransitionTo(OrderStatus::Cancelled) || ! $this->allows($user, $order, 'orders.cancel')) {
-            return false;
-        }
-
-        if ($user->isAdmin() || PermissionMap::matchesGrant($user, 'role:manager')) {
-            return true;
-        }
-
-        if (PermissionMap::matchesGrant($user, 'dept:sales:head')) {
-            return in_array($order->status, [OrderStatus::New, OrderStatus::Confirmed], true);
-        }
-
-        return $order->status === OrderStatus::New;
+        return $order->status->canTransitionTo(OrderStatus::Cancelled) && $this->allows($user, $order, 'orders.cancel');
     }
 
     /**

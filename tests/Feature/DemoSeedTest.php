@@ -44,7 +44,7 @@ class DemoSeedTest extends TestCase
         $this->actingAs($admin);
 
         foreach ([
-            route('customers.index'), route('customers.show', $customer), route('customers.edit', $customer), route('customers.create'),
+            route('customers.index'), route('customers.show', $customer),
             route('items.index'), route('items.show', $item), route('categories.index'),
             route('departments.index'), route('users.index'),
             route('offers.index'),
@@ -65,6 +65,8 @@ class DemoSeedTest extends TestCase
 
         // The manager creates and edits offers.
         $this->actingAs(User::query()->where('email', 'manager@crm.test')->firstOrFail());
+        $this->get(route('customers.create'))->assertOk();
+        $this->get(route('customers.edit', $customer))->assertOk();
         $this->get(route('offers.create'))->assertOk();
         $this->get(route('offers.edit', Offer::query()->where('status', 'draft')->firstOrFail()))->assertOk();
 

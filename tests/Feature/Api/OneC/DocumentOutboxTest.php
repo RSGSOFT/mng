@@ -35,7 +35,7 @@ class DocumentOutboxTest extends TestCase
     {
         parent::setUp();
         $this->enableInbound();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
     }
 
     private function linkedCustomer(): Customer

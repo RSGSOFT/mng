@@ -114,7 +114,7 @@ class Notifier
      */
     protected function staff(): Collection
     {
-        return User::query()->where('is_active', true)->get()->filter(fn (User $user): bool => $user->isInternal());
+        return User::query()->with('roleAssignments')->where('is_active', true)->get()->filter(fn (User $user): bool => $user->isInternal());
     }
 
     /**

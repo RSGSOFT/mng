@@ -51,8 +51,8 @@ class DeliveryNoteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->stock = User::factory()->stockManager()->create();
-        $this->rep = User::factory()->sales()->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
+        $this->rep = User::factory()->operator()->create();
         $this->main = Warehouse::factory()->create(['name' => 'Main']);
     }
 

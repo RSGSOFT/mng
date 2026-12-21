@@ -104,7 +104,7 @@ class TwoFactorTest extends TestCase
     public function test_enforcement_for_required_roles(): void
     {
         $accountant = User::factory()->accountant()->create();
-        $sales = User::factory()->sales()->create();
+        $sales = User::factory()->operator()->create();
 
         $this->actingAs($accountant)->get(route('dashboard'))->assertOk(); // Off by default.
 
@@ -124,7 +124,7 @@ class TwoFactorTest extends TestCase
     {
         [$user] = $this->enrolled();
         $admin = User::factory()->admin()->create();
-        $finance = User::factory()->finance()->create();
+        $finance = User::factory()->financist()->create();
 
         $this->assertFalse($finance->can('resetTwoFactor', $user));
         $this->assertTrue(app(TwoFactor::class)->enabled($user->fresh()));

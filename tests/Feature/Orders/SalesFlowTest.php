@@ -69,8 +69,8 @@ class SalesFlowTest extends TestCase
         parent::setUp();
         Storage::fake('local');
         $this->setUpCompany();
-        $this->rep = User::factory()->sales()->create();
-        $this->stock = User::factory()->stockManager()->create();
+        $this->rep = User::factory()->operator()->create();
+        $this->stock = User::factory()->warehouseOperator()->create();
         $this->accountant = User::factory()->accountant()->create();
         $this->main = Warehouse::factory()->create(['name' => 'Main']);
     }
@@ -174,7 +174,8 @@ class SalesFlowTest extends TestCase
         $this->assertFalse($this->accountant->can('issueReceipt', $order->fresh()), 'Only once fully paid.');
         $this->assertFalse($this->accountant->can('issueProforma', $order->fresh()), 'Retail has no proforma.');
         $this->payInFull($order);
-        $this->assertFalse($this->rep->can('issueReceipt', $order->fresh()), 'The accountant issues payment documents.');
+        $this->assertTrue($this->rep->can('issueReceipt', $order->fresh()), 'The operator sends invoices and receipts.');
+        $this->assertFalse($this->stock->can('issueReceipt', $order->fresh()));
 
         Livewire::actingAs($this->accountant)->test(Payments::class, ['orderId' => $order->id])->call('issueReceipt');
         $receipt = $order->invoices()->where('type', InvoiceType::SalesReceipt)->sole();

@@ -5,7 +5,6 @@ namespace Tests\Feature\Leads;
 use App\Actions\Leads\ConvertLeadToCustomer;
 use App\Actions\Leads\LeadWorkflow;
 use App\Actions\Leads\SaveLead;
-use App\Enums\DepartmentRole;
 use App\Enums\LeadCloseReason;
 use App\Enums\LeadStatus;
 use App\Enums\OfferStatus;
@@ -39,7 +38,7 @@ class LeadWorkflowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->rep = User::factory()->sales()->create();
+        $this->rep = User::factory()->operator()->create();
     }
 
     private function qualifiedLead(?User $owner = null): Lead
@@ -221,33 +220,28 @@ class LeadWorkflowTest extends TestCase
     }
 
     /** AC-6 */
-    public function test_visibility_follows_ownership_and_department(): void
+    public function test_visibility_follows_the_role(): void
     {
-        $colleague = User::factory()->sales()->create();
+        $colleague = User::factory()->operator()->create();
         $lead = Lead::factory()->ownedBy($colleague)->create();
 
-        $this->actingAs($this->rep)->get(route('leads.show', $lead))->assertForbidden();
-        $this->actingAs($this->rep)->get(route('leads.index'))->assertOk()->assertDontSee($lead->number);
-        $this->actingAs(User::factory()->finance()->create())->get(route('leads.index'))->assertForbidden();
+        $this->actingAs($this->rep)->get(route('leads.show', $lead))->assertOk();
+        $this->actingAs($this->rep)->get(route('leads.index'))->assertOk()->assertSee($lead->number);
+        $this->actingAs(User::factory()->cashier()->create())->get(route('leads.show', $lead))->assertForbidden();
+        $this->actingAs(User::factory()->financist()->create())->get(route('leads.index'))->assertForbidden();
         $this->actingAs(User::factory()->manager()->create())->get(route('leads.show', $lead))->assertOk()->assertSee($lead->number);
-
-        $head = User::factory()->staff()->inDepartment('sales', DepartmentRole::Head)->create();
-        $member = User::factory()->staff()->inDepartment('sales')->create();
-        $deptLead = Lead::factory()->ownedBy($member)->create();
-        $this->actingAs($head)->get(route('leads.show', $deptLead))->assertOk();
-        $this->actingAs($head)->get(route('leads.show', $lead))->assertForbidden();
 
         $admin = User::factory()->admin()->create();
         $this->actingAs($admin)->get(route('leads.show', $lead))->assertOk();
-        $this->assertTrue($admin->can('update', $lead), 'Admin has all rights (Spec 03 section 26).');
-        $this->actingAs($admin)->get(route('leads.edit', $lead))->assertOk();
+        $this->assertFalse($admin->can('update', $lead), 'An administrator looks, but does not work on leads.');
+        $this->actingAs($admin)->get(route('leads.edit', $lead))->assertForbidden();
     }
 
-    public function test_head_reassigns_within_the_department(): void
+    public function test_manager_reassigns_a_lead(): void
     {
-        $head = User::factory()->staff()->inDepartment('sales', DepartmentRole::Head)->create();
-        $member = User::factory()->staff()->inDepartment('sales')->create();
-        $other = User::factory()->staff()->inDepartment('sales')->create();
+        $head = User::factory()->manager()->create();
+        $member = User::factory()->operator()->create();
+        $other = User::factory()->operator()->create();
         $lead = Lead::factory()->ownedBy($member)->create();
 
         Livewire::actingAs($head)->test(Show::class, ['lead' => $lead])->call('openPanel', 'assign')->set('newOwnerId', $other->id)->call('assign')->assertHasNoErrors();
