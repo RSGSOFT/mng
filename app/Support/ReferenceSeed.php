@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Initial reference data (Spec 03 section 24.7): industries, currencies, contact positions,
  * supplier categories and the regions/cities of Uzbekistan with names in uz, ru and en.
- * Installed once by migration `2026_10_19_114835`; afterwards the lists are edited in
+ * Installed once by the `create_geo_places_table` migration; afterwards the lists are edited in
  * Settings > Reference lists. `install()` is idempotent (existing codes are kept).
  */
 final class ReferenceSeed

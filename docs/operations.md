@@ -207,9 +207,9 @@ A systemd timer is an alternative to cron. Create `crm-scheduler.service` with `
 - Check first with `php artisan leads:anonymise --dry-run`. The change is not reversible; restore from a backup if a period was set too short.
 - The activity log is otherwise append-only; this job scrubs the personal fields of those leads in it on purpose.
 
-## 7. Database schema: fresh install and migrations (squashed 2026-10-20)
+## 7. Database schema: fresh install and migrations (one file per table, 2026-12-21)
 
-The schema is created by 10 squashed migrations in `database/migrations` (`2026_10_20_000100` ... `2026_10_20_001000`), grouped by domain. The 107 earlier migrations are kept for reference in `database/migrations_archive_pre_squash/` and are never run.
+Every table has its own migration in `database/migrations`, named after the table (`..._create_orders_table`). The files run in the order in which tables depend on each other. While the app is in development there are no `add_...` files: a change goes into the create file of its table, followed by `migrate:fresh`. The earlier migrations are only in the git history; a database created with them must be recreated with `migrate:fresh`, which deletes its data.
 
 ### Fresh install (MySQL 8.0.16+ or SQLite)
 
@@ -235,15 +235,15 @@ Add a job that starts `mysql:8.0` (utf8mb4_unicode_ci, strict mode) and runs:
 
 ```
 DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_DATABASE=crm_test DB_USERNAME=root DB_PASSWORD=secret vendor/bin/phpunit
-php artisan migrate:fresh --force && php artisan migrate:rollback --force --step=10 && php artisan migrate --force
+php artisan migrate:fresh --force && php artisan migrate:reset --force && php artisan migrate --force
 ```
 
 `phpunit.xml` does not force `DB_CONNECTION`, so environment variables override the SQLite default.
 
 ### Rules for new migrations (from the first production deploy on)
 
-- Baseline = the 10 squashed files. Never edit them after the first production deploy; before that, only with a re-run of the SQLite + MySQL equivalence check.
-- One new migration per change, dated after `2026_10_20_001000`. Never edit a migration that has run on any shared database.
+- Baseline = the create-table files of 2026-12-21. Never edit them after the first production deploy; before that, only with a re-run of the SQLite + MySQL equivalence check.
+- One new migration per change, dated after the last create-table file. Never edit a migration that has run on any shared database.
 - Name files `YYYY_MM_DD_HHMMSS_<verb>_<what>.php` and indexes `<table>_<cols>_<index|unique>` (explicit short name if longer than 64).
 - Follow docs/db-review-2026-10.md section 4.0: ASCII codes, restrict FKs on financial/audit data, CHECKs via `SchemaChecks`, generated-column uniques instead of partial uniques, no data backfills hidden in schema migrations without chunking.
 

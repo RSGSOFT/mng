@@ -208,6 +208,7 @@ The one deliberate difference is the 1C integration. In the CRM, 1C calls the CR
 ## Conventions
 
 - 1C references: `uuid` columns named `*_ref`.
+- Migrations (owner, 2026-12-21): one file per table, named `create_<table>_table`. While the app is in development there are no `add_...` migrations: edit the create file of the table, then the database is recreated with `migrate:fresh`.
 - Money follows the CRM: integer minor units in `*_minor` columns plus a `char(3)` currency, handled through a `Money` class, never floats (this replaces the brief's `decimal(15,2)`). Quantities are `decimal(15,3)` handled as strings.
 - Layering follows the CRM: an Action (`app/Actions/<Domain>/<VerbNoun>`, one `handle()`, the acting `User` passed in, writes inside `DB::transaction`, throws a domain exception with a translated key) is called by a class-based Livewire component, which authorizes, validates, calls the action and flashes the result. Reusable logic lives in Services. Status changes go through one `Transition<Thing>` action with an append-only status history.
 - Authorization follows the CRM's pattern (`config/permissions.php` read by a `PermissionMap`, one policy per model, route `->can()`, a permission-filtered `config/navigation.php` menu), adapted for several roles per user: the CRM has one role per user, this project needs a role pivot.

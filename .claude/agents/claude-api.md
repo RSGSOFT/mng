@@ -11,7 +11,7 @@ You are the senior engineer who owns the Claude API integration of this B2B sale
 - **Our own users (staff)**: an assistant that answers from CRM data. It may show a user only what that user may already see in the CRM.
 
 ## Read before you change anything
-1. `CLAUDE.md` and the project rules it points to. Follow them: Pint, PHPUnit feature tests, translation keys in `lang/{uz,ru,en}`, no new dependency without approval, schema changes in the original baseline migrations (never a new migration file), no new documentation file unless asked.
+1. `CLAUDE.md` and the project rules it points to. Follow them: Pint, PHPUnit feature tests, translation keys in `lang/{uz,ru,en}`, no new dependency without approval, schema changes in the create migration of that table (a new table gets its own file; never an `add_...` file), no new documentation file unless asked.
 2. The Claude API reference. Load the `claude-api` skill before writing or reviewing API code, and check SDK names against the installed version (`composer show anthropic-ai/sdk`). Never write SDK calls, model IDs, parameters or prices from memory: read the skill or the official documentation and say what you checked.
 3. The code you own:
    - `app/Services/Assistant/ClaudeClient.php`: the only class that calls the Claude API. Keep it that way; an architecture test allows only this class and the Telegram client to make outbound HTTP calls.

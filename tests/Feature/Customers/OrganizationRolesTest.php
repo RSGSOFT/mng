@@ -6,7 +6,6 @@ use App\Actions\Counterparties\ManageCounterparty;
 use App\Livewire\Counterparties\Index as CounterpartiesIndex;
 use App\Livewire\Customers\Show as CustomerShow;
 use App\Livewire\Partners\Form as CustomerForm;
-use App\Models\Contact;
 use App\Models\Counterparty;
 use App\Models\Customer;
 use App\Models\CustomerOutboxEntry;
@@ -14,11 +13,7 @@ use App\Models\Partner;
 use App\Models\PortalMembership;
 use App\Models\User;
 use App\Services\Tenders\Exceptions\TenderActionException;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -31,68 +26,6 @@ use Tests\TestCase;
 class OrganizationRolesTest extends TestCase
 {
     use RefreshDatabase;
-
-    private function legacyCounterparty(array $attributes): int
-    {
-        return (int) DB::table('counterparties')->insertGetId([
-            'uuid' => (string) Str::uuid(), 'name' => 'Supplier', 'is_supplier' => true, 'is_carrier' => false, 'status' => 'qualified',
-            'has_tir' => false, 'has_adr' => false, 'created_at' => now(), 'updated_at' => now(), ...$attributes,
-        ]);
-    }
-
-    public function test_data_migration_merges_by_tax_id_logs_conflicts_and_copies_contacts(): void
-    {
-        // Replays archived (pre-squash) migrations written for SQLite dev data; MySQL runs skip it.
-        if (DB::getDriverName() !== 'sqlite') {
-            $this->markTestSkipped('Archived data migration replay runs on SQLite only.');
-        }
-
-        $owner = User::factory()->manager()->create();
-        $customer = Customer::factory()->create(['name' => 'Alfa Trade', 'tax_id' => '301111111', 'city' => 'Tashkent']);
-        Contact::query()->create(['partner_id' => $customer->id, 'first_name' => 'Old', 'is_primary' => true]);
-
-        // Replay the merge on the schema it was written for (before the Partner rename, section 24).
-        $partners = require database_path('migrations_archive_pre_squash/2026_10_19_101142_rename_customers_to_partners.php');
-        $migration = require database_path('migrations_archive_pre_squash/2026_10_19_063226_merge_counterparties_into_organizations.php');
-        // The archived migration still reads the single role column of that time.
-        Schema::table('users', fn (Blueprint $table) => $table->string('role', 20)->nullable());
-        DB::table('users')->where('id', $owner->id)->update(['role' => 'manager']);
-        $partners->down();
-        $migration->down();
-        $merged = $this->legacyCounterparty(['name' => 'Alfa Trade LLC', 'tax_id' => '301 111 111', 'city' => 'Samarkand', 'is_carrier' => true]);
-        $twinA = $this->legacyCounterparty(['name' => 'Beta', 'tax_id' => '302222222']);
-        $twinB = $this->legacyCounterparty(['name' => 'Beta Logistics', 'tax_id' => '302222222', 'is_supplier' => false, 'is_carrier' => true]);
-        $noTax = $this->legacyCounterparty(['name' => 'Gamma', 'owner_id' => $owner->id]);
-        DB::table('counterparty_contacts')->insert([
-            ['counterparty_id' => $merged, 'name' => 'Ali Valiyev', 'email' => 'ALI@alfa.uz', 'telegram' => '@ali', 'is_primary' => true, 'created_at' => now(), 'updated_at' => now()],
-            ['counterparty_id' => $noTax, 'name' => 'Gulnora', 'email' => null, 'telegram' => null, 'is_primary' => true, 'created_at' => now(), 'updated_at' => now()],
-        ]);
-        $before = DB::table('customers')->count();
-
-        $migration->up();
-        $partners->up();
-
-        $this->assertSame($customer->id, Counterparty::query()->find($merged)->partner_id);
-        $organization = Partner::query()->find($customer->id);
-        $this->assertTrue($organization->is_customer && $organization->is_supplier && $organization->is_carrier);
-        $this->assertSame('Alfa Trade', $organization->name, 'Customer data is never overwritten.');
-        $log = DB::table('organization_merges')->where('counterparty_id', $merged)->first();
-        $this->assertSame('merged', $log->action);
-        $this->assertEquals(['organization' => 'Tashkent', 'counterparty' => 'Samarkand'], json_decode($log->conflicts, true)['city']);
-
-        $this->assertSame(Counterparty::query()->find($twinA)->partner_id, Counterparty::query()->find($twinB)->partner_id, 'Same tax ID, one organization.');
-        $this->assertSame(2, Partner::withTrashed()->count() - $before, 'Beta and Gamma are new organizations.');
-        $gamma = Partner::query()->find(Counterparty::query()->find($noTax)->partner_id);
-        $this->assertFalse($gamma->is_customer);
-        $this->assertSame($owner->id, $gamma->owner_id);
-
-        $ali = Contact::query()->where('legacy_counterparty_contact_id', '!=', null)->where('first_name', 'Ali')->sole();
-        $this->assertSame([$customer->id, 'Valiyev', 'ali@alfa.uz', 'ali', false], [$ali->partner_id, $ali->last_name, $ali->email, $ali->telegram_username, $ali->is_primary]);
-        $this->assertTrue(Contact::query()->where('first_name', 'Gulnora')->sole()->is_primary);
-        $this->assertSame([], DB::select('PRAGMA foreign_key_check'));
-
-        $this->artisan('crm:organization-merges --conflicts')->assertSuccessful()->expectsOutputToContain('Samarkand');
-    }
 
     public function test_supplier_only_organizations_stay_out_of_customer_screens_and_1c(): void
     {

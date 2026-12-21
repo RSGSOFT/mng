@@ -13,8 +13,6 @@ use App\Models\ReferenceItem;
 use App\Models\User;
 use App\Support\Countries;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -153,34 +151,5 @@ class PartnerFormDecisionsTest extends TestCase
 
         $page->set('list', 'currency')->set('new.code', 'kzt')->set('new.en', 'Tenge')->set('new.ru', 'Тенге')->set('new.uz', 'Tenge')->call('add')->assertHasNoErrors();
         $this->assertContains('KZT', Livewire::actingAs($this->manager)->test(Form::class)->instance()->currencies);
-    }
-
-    public function test_free_text_industries_and_cities_migrate_without_losing_anything(): void
-    {
-        // Replays archived (pre-squash) migrations written for SQLite dev data; MySQL runs skip it.
-        if (DB::getDriverName() !== 'sqlite') {
-            $this->markTestSkipped('Archived data migration replay runs on SQLite only.');
-        }
-
-        $migration = require database_path('migrations_archive_pre_squash/2026_10_19_114835_create_reference_lists_and_geo_places.php');
-        $migration->down();
-        $base = ['legal_type' => 'legal_entity', 'currency' => 'UZS', 'owner_id' => $this->manager->id, 'origin' => 'crm', 'uuid' => '', 'name_normalized' => 'x', 'created_at' => now(), 'updated_at' => now()];
-        DB::table('partners')->insert([
-            [...$base, 'uuid' => (string) Str::uuid(), 'name' => 'A', 'country' => 'UZ', 'industry' => 'wholesale', 'city' => 'Samarkand'],
-            [...$base, 'uuid' => (string) Str::uuid(), 'name' => 'B', 'country' => 'UZ', 'industry' => 'Fish farming', 'city' => 'Nowhere'],
-            [...$base, 'uuid' => (string) Str::uuid(), 'name' => 'C', 'country' => 'TR', 'industry' => null, 'city' => 'Istanbul'],
-        ]);
-        $migration->up();
-
-        $a = Partner::query()->where('name', 'A')->sole();
-        $b = Partner::query()->where('name', 'B')->sole();
-        $c = Partner::query()->where('name', 'C')->sole();
-        $this->assertSame('wholesale', $a->industryItem?->code);
-        $this->assertSame('samarkand.samarkand', $a->cityPlace?->code);
-        $legacy = $b->industryItem;
-        $this->assertSame(['legacy', false, 'Fish farming'], [$legacy?->source, $legacy?->is_active, $legacy?->names['en']]);
-        $this->assertSame(['Nowhere', null], [$b->city, $b->city_id], 'Unmatched cities stay as text.');
-        $this->assertNull($c->city_id);
-        $this->assertSame([], DB::select('PRAGMA foreign_key_check'));
     }
 }
