@@ -62,7 +62,7 @@ class CatalogAccessTest extends TestCase
 
         foreach ($pages as $url) {
             $response = $this->get($url);
-            $expected['view'] ? $response->assertOk() : $response->assertForbidden();
+            $expected['view'] ? $response->assertOk() : $response->assertRedirect(route('guide'));
         }
     }
 

@@ -80,6 +80,7 @@ class Guide extends Component
             'current' => $section,
             'steps' => $steps,
             'own' => $this->ownSections(),
+            'awaitsRole' => auth()->user()->awaitsRole(),
         ])->title(__('guide.title'));
     }
 
@@ -106,6 +107,11 @@ class Guide extends Component
     protected function mayOpen(string $name): bool
     {
         $user = auth()->user();
+
+        if ($user->awaitsRole()) {
+            return false;
+        }
+
         $navigation = $this->navigationRules((array) config('navigation.sections'));
 
         if (array_key_exists($name, $navigation)) {

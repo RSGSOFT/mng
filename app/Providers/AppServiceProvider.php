@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Authorization\PermissionMap;
 use App\Enums\InternalEvent;
 use App\Enums\Locale;
+use App\Http\Middleware\EnsureHasRole;
 use App\Http\Middleware\EnsureInternalUser;
 use App\Http\Middleware\EnsurePortalUser;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -138,7 +139,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Customer::class, CustomerPolicy::class);
 
         // Re-apply realm and activity checks on every /livewire/update request (Spec 03 section 4.1).
-        Livewire::addPersistentMiddleware([EnsureUserIsActive::class, EnsureInternalUser::class, EnsurePortalUser::class]);
+        Livewire::addPersistentMiddleware([EnsureUserIsActive::class, EnsureInternalUser::class, EnsureHasRole::class, EnsurePortalUser::class]);
     }
 
     /**

@@ -2,17 +2,20 @@
     /**
      * Sidebar built from config/navigation.php. Items the user may not see (Policy `can`)
      * are dropped; a group without visible children is dropped; an empty section is dropped.
+     * An employee without a role yet sees the whole menu, but only the instructions page opens.
      */
     $user = auth()->user();
-    $allowed = fn (array $entry): bool => ! isset($entry['can']) || (bool) $user?->can(...$entry['can']);
+    $awaitsRole = (bool) $user?->awaitsRole();
+    $allowed = fn (array $entry): bool => $awaitsRole || ! isset($entry['can']) || (bool) $user?->can(...$entry['can']);
 
-    $resolve = function (array $entry) use (&$resolve, $allowed): ?array {
+    $resolve = function (array $entry) use (&$resolve, $allowed, $awaitsRole): ?array {
         if (! $allowed($entry)) {
             return null;
         }
 
         $entry['soon'] = ($entry['soon'] ?? false) || (! isset($entry['route']) && ! isset($entry['children']));
-        $entry['href'] = ! $entry['soon'] && isset($entry['route']) ? route($entry['route']) : null;
+        $entry['locked'] = $awaitsRole && ! isset($entry['children']) && ($entry['route'] ?? null) !== 'guide';
+        $entry['href'] = ! $entry['soon'] && ! $entry['locked'] && isset($entry['route']) ? route($entry['route']) : null;
         $entry['active'] = $entry['href'] !== null && request()->routeIs(...(array) ($entry['active'] ?? $entry['route']));
 
         if (isset($entry['children'])) {
@@ -79,6 +82,7 @@
                                                 :icon="$child['icon'] ?? null"
                                                 :active="$child['active']"
                                                 :disabled="$child['soon']"
+                                                :locked="$child['locked']"
                                                 :new-window="$child['new_window'] ?? false"
                                             >{{ __($child['label']) }}</x-nav-link>
                                         </li>
@@ -91,6 +95,7 @@
                                 :icon="$entry['icon'] ?? null"
                                 :active="$entry['active']"
                                 :disabled="$entry['soon']"
+                                :locked="$entry['locked']"
                                 :new-window="$entry['new_window'] ?? false"
                             >{{ __($entry['label']) }}</x-nav-link>
                         @endisset

@@ -1,6 +1,17 @@
-@props(['href' => null, 'icon' => null, 'active' => false, 'disabled' => false, 'newWindow' => false])
+@props(['href' => null, 'icon' => null, 'active' => false, 'disabled' => false, 'locked' => false, 'newWindow' => false])
 
-@if ($disabled)
+@if ($locked)
+    {{-- Shown but closed: the person has no role yet. --}}
+    <span
+        {{ $attributes->merge(['class' => 'flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-muted']) }}
+        aria-disabled="true"
+        title="{{ __('users.needs_role') }}"
+    >
+        @if ($icon) <x-icon :name="$icon" /> @endif
+        <span class="flex-1">{{ $slot }}</span>
+        <x-icon name="lock" class="size-3.5" />
+    </span>
+@elseif ($disabled)
     <span
         {{ $attributes->merge(['class' => 'flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-muted']) }}
         aria-disabled="true"

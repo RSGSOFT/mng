@@ -1,4 +1,11 @@
 <div class="space-y-6">
+    @if ($awaitsRole)
+        <div role="status" class="flex items-start gap-3 rounded-md border border-line bg-surface px-4 py-3 text-sm text-ink" data-awaits-role>
+            <x-icon name="lock" class="mt-0.5 size-5 shrink-0 text-muted" />
+            <p>{{ __('users.awaits_role') }}</p>
+        </div>
+    @endif
+
     <p class="text-sm text-muted">{{ __('guide.intro') }}</p>
 
     <div x-data="tabList" @keydown="onKey" role="tablist" aria-label="{{ __('guide.sections_label') }}" class="flex gap-1 overflow-x-auto border-b border-line">

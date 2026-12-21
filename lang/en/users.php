@@ -13,6 +13,8 @@ return [
     'roles_label' => 'Roles',
     'roles_hint' => 'One person may hold several roles and then has the rights of all of them. Without a role the person can do nothing yet.',
     'no_roles' => 'No role yet',
+    'awaits_role' => 'The administrator has not given you a role yet. Until then only these instructions are open; the menu shows what the program can do.',
+    'needs_role' => 'Opens when the administrator gives you a role',
     'all_roles' => 'All roles',
     'you' => 'you',
     'empty' => 'No users match your filters.',

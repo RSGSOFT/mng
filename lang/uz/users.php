@@ -13,6 +13,8 @@ return [
     'roles_label' => 'Rollar',
     'roles_hint' => 'Bir kishida bir nechta rol bo‘lishi mumkin, u holda barchasining huquqlari beriladi. Rolsiz xodim hali hech narsa qila olmaydi.',
     'no_roles' => 'Rol berilmagan',
+    'awaits_role' => 'Administrator sizga hali rol bermagan. Hozircha faqat shu qo‘llanma ochiq; menyuda dastur imkoniyatlari ko‘rinadi.',
+    'needs_role' => 'Administrator rol berganda ochiladi',
     'all_roles' => 'Barcha rollar',
     'you' => 'siz',
     'empty' => 'Filtrlarga mos foydalanuvchi topilmadi.',

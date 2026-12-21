@@ -43,8 +43,8 @@ class CustomerVisibilityTest extends TestCase
 
         $this->actingAs($staff);
 
-        $this->get(route('customers.index'))->assertForbidden();
-        $this->get(route('customers.show', $customer))->assertForbidden();
+        $this->get(route('customers.index'))->assertRedirect(route('guide'));
+        $this->get(route('customers.show', $customer))->assertRedirect(route('guide'));
         $this->assertSame(0, Customer::query()->visibleTo($staff)->count());
     }
 

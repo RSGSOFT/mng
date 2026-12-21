@@ -31,7 +31,6 @@ class DepartmentAccessTest extends TestCase
             'operator in a department' => [fn () => User::factory()->operator()->inDepartment('logistics')->create(), false],
             'sales without department' => [fn () => User::factory()->operator()->create(), false],
             'finance without department' => [fn () => User::factory()->financist()->create(), false],
-            'staff without department' => [fn () => User::factory()->withoutRoles()->create(), false],
         ];
     }
 

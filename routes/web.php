@@ -25,6 +25,7 @@ use App\Http\Controllers\ServiceDocumentsController;
 use App\Http\Controllers\StockPrintController;
 use App\Http\Controllers\TenderPrintController;
 use App\Http\Middleware\BidLinkHeaders;
+use App\Http\Middleware\EnsureHasRole;
 use App\Http\Middleware\EnsureInternalUser;
 use App\Http\Middleware\EnsurePortalUser;
 use App\Http\Middleware\EnsureTwoFactorEnrolled;
@@ -247,7 +248,7 @@ Route::middleware('guest')->group(function () {
     Route::livewire('/two-factor-challenge', TwoFactorChallenge::class)->name('two-factor.challenge')->middleware('throttle:30,1');
 });
 
-Route::middleware(['auth', EnsureUserIsActive::class, EnsureInternalUser::class, EnsureTwoFactorEnrolled::class])->group(function () {
+Route::middleware(['auth', EnsureUserIsActive::class, EnsureInternalUser::class, EnsureHasRole::class, EnsureTwoFactorEnrolled::class])->group(function () {
     Route::redirect('/', '/dashboard');
     Route::livewire('/dashboard', Dashboard::class)->name('dashboard');
 

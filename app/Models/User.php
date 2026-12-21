@@ -155,6 +155,12 @@ class User extends Authenticatable
         return array_intersect(array_column($roles, 'value'), array_column($this->roles(), 'value')) !== [];
     }
 
+    /** An employee the administrator has not given a role yet: only the instructions page works. */
+    public function awaitsRole(): bool
+    {
+        return $this->isInternal() && $this->roles() === [];
+    }
+
     /** Role names for display, e.g. "Manager, Accountant"; empty when the user has none. */
     public function rolesLabel(): string
     {

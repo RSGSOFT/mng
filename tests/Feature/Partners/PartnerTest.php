@@ -101,7 +101,7 @@ class PartnerTest extends TestCase
         $this->assertNull(Customer::query()->find($partner->id));
         $this->assertSame(0, CustomerOutboxEntry::query()->where('customer_id', $partner->id)->count());
         $this->actingAs($purchaser)->get(route('partners.create', ['role' => 'carrier']))->assertOk();
-        $this->actingAs(User::factory()->withoutRoles()->create())->get(route('partners.create'))->assertForbidden();
+        $this->actingAs(User::factory()->withoutRoles()->create())->get(route('partners.create'))->assertRedirect(route('guide'));
     }
 
     public function test_existing_tax_id_is_refused_and_the_role_can_be_added_instead(): void

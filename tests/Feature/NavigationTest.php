@@ -157,16 +157,6 @@ class NavigationTest extends TestCase
             ->assertDontSee(route('assistant.articles'), false);
     }
 
-    public function test_a_user_without_catalogue_access_sees_no_catalogue_section(): void
-    {
-        $this->actingAs(User::factory()->withoutRoles()->create())
-            ->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee(__('nav.overview'))
-            ->assertDontSee(__('nav.catalog_section'))
-            ->assertDontSee(route('labels.print'), false);
-    }
-
     public function test_the_warehouse_section_follows_the_way_goods_move(): void
     {
         $this->actingAs(User::factory()->warehouseOperator()->create())
